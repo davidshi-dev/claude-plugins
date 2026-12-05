@@ -1,6 +1,6 @@
 {
   "name": "trip-planner",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Plans a trip once flights and dates are set: where to stay, a loose paced day-by-day plan, routes, costs and a book-by list.",
   "author": { "name": "davidshi96", "url": "https://github.com/davidshi96" }
 }
