@@ -34,13 +34,14 @@ Get these facts before you plan:
 - Destinations, dates, flight times and airports. A morning arrival and an evening arrival give different first days.
 - Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
 - Travellers: the number of people, the ages of children, and mobility limits.
+- Budget style: budget, mid-range, value or luxury (section 4, "Money"), or a total amount.
+- Pace: slow (1 or 2 items a day), balanced (2 or 3 items) or full (3 or 4 items and an evening item).
 
-If one of these facts is missing, ask for all missing facts in one message. Give short options (example: "Pace: slow / balanced / full?").
+If memory or the conversation gives one of these facts, use it. If one of these facts is missing, ask for all missing facts in one message. Give short options (example: "Pace: slow / balanced / full?").
 
 For other facts, use these defaults and tell the traveller:
 
-- Budget: the value tier (section 4, "Money"). If the traveller gives a total amount, ask if it is per person and if flights and accommodation are included. If they are included, subtract the money already spent. Plan with the amount that is left, and show that calculation.
-- Pace: full. Plan 3 or 4 items and an evening item each day.
+- Budget amount: if the traveller gives a total amount, ask if it is per person and if flights and accommodation are included. If they are included, subtract the money already spent. Plan with the amount that is left, and show that calculation.
 - Flights and trains: booked.
 - Accommodation: not booked.
 - Must-do items, a skip list, dietary needs, and other bookings: none. Items on the skip list never anchor a day.
@@ -48,7 +49,7 @@ For other facts, use these defaults and tell the traveller:
 
 What the traveller asks for always replaces a default. Example: "quiet evenings" replaces the evening item.
 
-**Activity trips.** If one activity fills each day (skiing, diving, golf, surfing), plan the days around that activity. Each activity day has the activity, meals, and the traveller's choice for the evening. The pace rule (3 or 4 items) does not apply. Do not add sightseeing items. In route optimisation step 1, search only for evening and bad-weather options. Lifts and gondolas are part of the activity, not transit. Research these facts for the activity:
+**Activity trips.** If one activity fills each day (skiing, diving, golf, surfing), plan the days around that activity. Each activity day has the activity, meals, and the traveller's choice for the evening. The pace rule does not apply. Do not add sightseeing items. In route optimisation step 1, search only for evening and bad-weather options. Lifts and gondolas are part of the activity, not transit. Research these facts for the activity:
 
 - Operating hours, and the last way back (example: the last lift down).
 - Areas that suit the traveller's level, and the ways back to the base at that level.
@@ -111,7 +112,7 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 - **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
 - **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day.
-- **Middle days:** plan 3 or 4 items, with meals and buffers. Add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
+- **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
@@ -187,8 +188,8 @@ For each journey, compare the options door to door. Include the walks, the wait 
 - **Time:** a range, and how often the service runs. For an evening journey, give the time of the last service.
 - **Cost:** per person, and how to pay (contactless, transit card, cash or app). If a day pass costs less than single tickets that day, say so.
 - **Taxi or private transfer, or not:** calculate the extra cost for each person for each hour saved. Recommend the faster option only if that cost is below the limit for the tier:
-  - Budget tier: £10 an hour.
-  - Mid-range and value tiers: £25 an hour. On the value tier, also pay more if the cheap option is unsafe or very tiring (example: 3 changes with heavy bags).
+  - Budget tier: £10 an hour, or the same amount in the traveller's currency.
+  - Mid-range and value tiers: £25 an hour, or the same amount in the traveller's currency. On the value tier, also pay more if the cheap option is unsafe or very tiring (example: 3 changes with heavy bags).
   - Luxury tier: no limit.
   - Show the calculation in one line. Example: "Private transfer: +€120 for 2 to save 45 min = €80 an hour each. Take the train."
   - If two options are almost equal, show both on one line.
