@@ -392,22 +392,26 @@ When planning ends, put the plan in a Google Sheet. The traveller uses the sheet
 ### Layout
 Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid reads the list with formulas, so only the list needs edits.
 
-**Fastest way:** if the traveller has an earlier trip sheet with this layout, copy that sheet. Clear `Plan!A2:F`, write the new rows, set `Plan!I1` and `Plan!I2`, and change the base names in `Itinerary!B3:O3`.
+**Fastest way:** if the traveller has an earlier trip sheet with this layout, copy that sheet. Clear `Plan!A2:J`, write the new rows, set `Plan!M1` and `Plan!M2`, and change the base names in `Itinerary!B3:O3`.
 
 **Plan tab (details).** Freeze row 1. Columns:
-`Day | Start | End | Activity | Category | Notes`
+`Day | Start | End | Activity | Category | Getting there | Cost pp | Booking | If closed, wet or late | Notes`
 
 - Day: "Sun 27 Dec". This text must match the grid headers.
 - Start and End: times, as numbers with the format `hh:mm`. Use times on the half hour (example: 09:00, 09:30). If an item goes past midnight, end it at 23:59.
 - Activity: the item name, short.
 - Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
-- Notes: one line with the cost, "⚠️ Book by <date>" or "Booked", hours to know, the backup if closed or wet, "If late: …" and "Extra: …".
+- Getting there: method, time and cost from the previous stop (example: "🚆 40 min · €2.50").
+- Cost pp: the cost for each person, "Free", or a price band (£, ££, £££).
+- Booking: "✅ Booked", "⚠️ By <date>", "⚠️ Book today", or empty.
+- If closed, wet or late: the backup, or the cut ("Late: skip, keep the castle").
+- Notes: short. Hours to know, the reason to go, "❓" checks, and "Extra: …".
 - One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
-- `H1` "Trip starts", `I1` the first date. `H2` "Number of days", `I2` the number of days.
+- `L1` "Trip starts", `M1` the first date. `L2` "Number of days", `M2` the number of days. Leave column K empty.
 
 **Itinerary tab (overview grid).** Freeze 3 rows and column A. Hide the gridlines.
 
-- `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$I$1="","",Plan!$I$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
+- `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$M$1="","",Plan!$M$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
 - Row 3: the base for each night, written in.
 - `A4`: `=TIME(6,0,0)`. `A5` to `A39`: the cell above + `TIME(0,30,0)`. This gives 06:00 to 23:30.
 - `B4`: one formula fills the grid. The item name goes in its start row, and "hh:mm to hh:mm" goes in the next row:
