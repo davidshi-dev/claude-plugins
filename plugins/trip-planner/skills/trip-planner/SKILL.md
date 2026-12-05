@@ -390,7 +390,8 @@ When planning ends, put the plan in a Google Sheet. The traveller uses the sheet
 - Make the sheet when the traveller accepts the plan (examples: "looks good", "done", "make the sheet").
 - If the traveller does not say, ask one time when the plan has no open decisions: "Make the trip sheet now?"
 - Make a new spreadsheet with the name "<Destination> <Mon YYYY> trip". Never overwrite a sheet that you did not make, unless the traveller asks.
-- Put the sheet in the traveller's travel folder in Google Drive (example: "Vacation"), if one exists. If not, make a folder named "Vacation".
+- If the traveller names a Drive folder for trips, or memory gives one, put the sheet there. If not, put the sheet in the top folder of their Drive.
+- Do not read, search or copy the traveller's other sheets. Use only the template in this skill.
 - If no Google Sheets or Google Drive connector is available, tell the traveller. Give each tab as a CSV block to import.
 
 ### Layout
@@ -400,7 +401,13 @@ Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid
 
 Write plain text only. Do not use emojis anywhere in the sheet.
 
-**Fastest way:** search Drive for an earlier trip sheet with the tabs "Itinerary" and "Plan", and copy the newest one. Clear `Plan!A2:J`, write the new rows, set `Plan!M1` and `Plan!M2`, and change the base names in `Itinerary!B3:O3`.
+**Make the sheet from the template.** The file `assets/trip-sheet-template.xlsx` in this skill is an empty sheet with this layout: tabs, formulas, colours and dropdowns.
+
+1. Upload the template with the Google Drive connector: content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, conversion to Google Sheets on, title "<Destination> <Mon YYYY> trip".
+2. Write the rows to `Plan!A2:J`. Set `Plan!M1` (first date) and `Plan!M2` (number of days). Write the base for each night in `Itinerary!B3:O3`.
+3. Read `Itinerary!A1:O39` and check that the grid shows the items.
+
+If the connector cannot upload files, make an empty spreadsheet and build the layout below with the Sheets connector.
 
 **Plan tab (details).** Freeze row 1. Columns:
 `Day | Start | End | Activity | Category | Getting there | Cost pp | Booking | If closed, wet or late | Notes`
