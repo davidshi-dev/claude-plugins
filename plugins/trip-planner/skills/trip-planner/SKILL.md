@@ -21,7 +21,6 @@ Use the facts that the conversation or memory already gives. Do not ask for them
 - Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
 - Budget: a total amount, or a tier (budget, mid-range, value or luxury). For a total, ask if flights are included. If the traveller gives no budget, use the value tier and do not ask.
 - Travellers: number of people, children's ages and mobility limits.
-- Car or no car.
 
 **Optional facts.** If a fact is missing, use the default and tell the traveller:
 
@@ -30,7 +29,7 @@ Use the facts that the conversation or memory already gives. Do not ask for them
 - Must-do items.
 - A skip list. Items on the skip list never anchor a day.
 - Dietary needs.
-- Bookings already made.
+- Bookings already made, including a hire car.
 - Whether the accommodation is already booked.
 
 If essentials are missing, ask for all of them in one message, with short options (example: "Pace: slow / balanced / full?"). If only optional facts are missing, make the plan now and list your assumptions at the end.
@@ -107,6 +106,23 @@ Do these steps before you put items on days:
 7. If a must-see or unique place breaks the limit, do not remove it. Keep it as an option and give the cost in one line (example: "Évora: +3h by train"). The traveller decides.
 8. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
+### Car or no car
+Recommend car hire only after you plan the zones. Do not ask the traveller. If a car is already booked, plan with the car.
+
+Decide for each part of the trip, not for the whole trip. Example: "Car for the 3 Highland days. No car in Edinburgh."
+
+Compare the two options for each part:
+
+- **Car cost:** hire, one-way fee, fuel, parking at each base and stop, tolls, low-emission zone charges, and insurance excess cover.
+- **No-car cost:** trains, buses, tours and taxis for the same plan.
+- **Time:** door-to-door time for each day. Include parking and car collection and return.
+- **Access:** places that public transport cannot reach, or reaches with fewer than 3 services a day.
+- **Stress:** city driving, winter roads, driving on the other side, and 2 drivers or 1.
+
+Recommend a car if it gives access to unique places or saves 1 hour or more each day, and the extra cost is acceptable for the tier. Recommend no car in cities with good transit and expensive parking. If the car is needed for only 1 or 2 days, compare a short hire and a guided tour.
+
+Show the result in 3 lines after "Where to stay": the recommendation, the cost of each option, and the time difference. Put the collection and return points and times into the day blocks.
+
 ### Transport between places
 For each journey, compare the options door to door. Include the walk to the stop, the wait, the changes and the walk at the end. Recommend one option and give:
 
@@ -181,10 +197,13 @@ The traveller reads the plan on a phone:
 Keep the whole plan short. Write a maximum of 150 words for each day. Put each alternative and each extra on one short line. Give more detail only when the traveller asks for a day.
 
 ### Summary
-Write the summary last, after the days and the budget. Put it first in the output. Write 6 to 8 lines: urgent bookings first, then the bases, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
+Write the summary last, after the days and the budget. Put it first in the output. Write 6 to 8 lines: urgent bookings first, then the bases, the car decision, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
 
 ### Where to stay
 Give the recommendation and alternatives from section 3. Write a maximum of 4 lines for each base.
+
+### Car or no car
+Give the 3-line car recommendation.
 
 ### Day by day
 Write one block for each day. Example:
