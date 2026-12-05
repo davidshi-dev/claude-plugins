@@ -389,13 +389,18 @@ When planning ends, put the plan in a Google Sheet. The traveller uses the sheet
 ### When to make the sheet
 - Make the sheet when the traveller accepts the plan (examples: "looks good", "done", "make the sheet").
 - If the traveller does not say, ask one time when the plan has no open decisions: "Make the trip sheet now?"
-- Make a new spreadsheet with the name "<Destination> <Mon YYYY> trip". Never overwrite a sheet that you did not make.
+- Make a new spreadsheet with the name "<Destination> <Mon YYYY> trip". Never overwrite a sheet that you did not make, unless the traveller asks.
+- Put the sheet in the traveller's travel folder in Google Drive (example: "Vacation"), if one exists. If not, make a folder named "Vacation".
 - If no Google Sheets or Google Drive connector is available, tell the traveller. Give each tab as a CSV block to import.
 
 ### Layout
+This layout is the default for every trip sheet. Use another layout only if the traveller asks.
+
 Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid reads the list with formulas, so only the list needs edits.
 
-**Fastest way:** if the traveller has an earlier trip sheet with this layout, copy that sheet. Clear `Plan!A2:J`, write the new rows, set `Plan!M1` and `Plan!M2`, and change the base names in `Itinerary!B3:O3`.
+Write plain text only. Do not use emojis anywhere in the sheet.
+
+**Fastest way:** search Drive for an earlier trip sheet with the tabs "Itinerary" and "Plan", and copy the newest one. Clear `Plan!A2:J`, write the new rows, set `Plan!M1` and `Plan!M2`, and change the base names in `Itinerary!B3:O3`.
 
 **Plan tab (details).** Freeze row 1. Columns:
 `Day | Start | End | Activity | Category | Getting there | Cost pp | Booking | If closed, wet or late | Notes`
@@ -404,11 +409,11 @@ Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid
 - Start and End: times, as numbers with the format `hh:mm`. Use times on the half hour (example: 09:00, 09:30). If an item goes past midnight, end it at 23:59.
 - Activity: the item name, short.
 - Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
-- Getting there: method, time and cost from the previous stop (example: "🚆 40 min · €2.50").
+- Getting there: method, time and cost from the previous stop (examples: "Train 40 min · €2.50", "Walk 10 min", "Drive ~25 min").
 - Cost pp: the cost for each person, "Free", or a price band (£, ££, £££).
-- Booking: "✅ Booked", "⚠️ By <date>", "⚠️ Book today", or empty.
+- Booking: "Booked", "By <date>", "Book today", or empty.
 - If closed, wet or late: the backup, or the cut ("Late: skip, keep the castle").
-- Notes: short. Hours to know, the reason to go, "❓" checks, and "Extra: …".
+- Notes: short. Hours to know, the reason to go, facts not verified ("(to confirm)"), and "Extra: …".
 - One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
 - `L1` "Trip starts", `M1` the first date. `L2` "Number of days", `M2` the number of days. Leave column K empty.
 
