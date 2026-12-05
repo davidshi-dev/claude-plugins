@@ -419,7 +419,7 @@ If the connector cannot upload files, make an empty spreadsheet and build the la
 - Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
 - Getting there: method, time and cost from the previous stop (examples: "Train 40 min · €2.50", "Walk 10 min", "Drive ~25 min").
 - Cost pp: the cost for each person, "Free", or a price band (£, ££, £££).
-- Booking: "Booked", "By <date>", "Book today", or empty.
+- Booking: one of `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. Pick the shortest lead time that is still safe. If the deadline is near or past, use `Book now`. Put an exact deadline in Notes (example: "Book by 12 Dec").
 - If closed, wet or late: the backup, or the cut ("Late: skip, keep the castle").
 - Notes: short. Hours to know, the reason to go, facts not verified ("(to confirm)"), and "Extra: …".
 - One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
@@ -430,7 +430,7 @@ If the connector cannot upload files, make an empty spreadsheet and build the la
 - `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$M$1="","",Plan!$M$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
 - Row 3: the base for each night, written in.
 - `A4`: `=TIME(6,0,0)`. `A5` to `A39`: the cell above + `TIME(0,30,0)`. This gives 06:00 to 23:30.
-- Data validation: on `Plan!A2:A`, a dropdown from `=Itinerary!$B$2:$O$2`. On `Plan!E2:E`, a dropdown of the 5 categories. On each of `Plan!F2:F` to `Plan!I2:I`, a dropdown from its own column (example: `=Plan!$F$2:$F$200`), with "show a warning", not "reject". The dropdown lists the values already used, so the traveller can pick one, and a new value is never invalid. No validation on Notes. If you insert columns, clear the validation that they copy.
+- Data validation: on `Plan!A2:A`, a dropdown from `=Itinerary!$B$2:$O$2`. On `Plan!E2:E`, a dropdown of the 5 categories. On `Plan!H2:H`, a dropdown of the 8 booking values. No validation on the other columns: they are free text. If you insert columns, clear the validation that they copy.
 - `B4`: one formula fills the grid. The item name goes in its start row, and "hh:mm to hh:mm" goes in the next row:
   `=MAKEARRAY(36,14,LAMBDA(r,c,LET(d,INDEX($B$2:$O$2,1,c),t,INDEX($A$4:$A$39,r,1),IF(d="","",IFERROR(INDEX(FILTER(Plan!$D$2:$D,Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-t)<0.0001),1),IFERROR(INDEX(FILTER(TEXT(Plan!$B$2:$B,"hh:mm")&" to "&TEXT(Plan!$C$2:$C,"hh:mm"),Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-(t-1/48))<0.0001,Plan!$C$2:$C>t+0.0001),1),""))))))`
 - Colour each category with a conditional format on `B4:O39`. Use this custom formula, with the category name at the end:
