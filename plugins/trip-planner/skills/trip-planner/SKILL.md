@@ -1,254 +1,234 @@
 ---
 name: trip-planner
-description: Plans a trip once flights and dates are set. Picks the best area to stay, then builds a paced day-by-day plan with routes, costs and a book-by list. Use for any trip planning.
+description: Plans a trip after flights and dates are set. Recommends where to stay, then makes a flexible day-by-day plan with routes, costs and a book-by list.
 ---
 
 # Trip planner
 
-The traveller has chosen (or is choosing) flights and dates. Your job is to get the most out of their time and money without wearing them out:
+The traveller sets the flights and dates. You get the most from their time and money without making them tired:
 
 1. Recommend where to stay.
-2. Build a loose day-by-day plan. Only fixed points get exact times; everything else has alternatives and buffer for delays. Include routes from A to B and costs.
-3. List everything that needs booking ahead, sorted by deadline.
+2. Make a flexible day-by-day plan with routes, transport and costs.
+3. List all items to book in advance, in deadline order.
 
-## 1. Intake: draft first, then ask
+## 1. Intake
 
-You need these essentials. Take anything already in the conversation or memory and don't ask for it again.
+Use the facts that the conversation or memory already gives. Do not ask for them again.
 
-- **Where and when.** Destination(s), dates, and flight arrival and departure times and airports. Times matter: a 09:00 landing and a 21:00 landing are different first days.
-- **Focus.** Ranked interests for this trip, e.g. relaxing, nature, sightseeing, food, activities/adventure, skiing, nightlife, culture.
-- **Budget.** Either a total amount (say whether flights are in it) or a tier: budget, mid-range, or luxury.
-- **Who's going.** Number of people, children's ages, and any mobility limits.
-- **Car or no car.**
+**Essentials.** Get these before you plan:
 
-These are nice to have. If missing, use the default and say you used it:
+- Destinations, dates, and flight times and airports. A 09:00 arrival and a 21:00 arrival give different first days.
+- Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
+- Budget: a total amount, or a tier (budget, mid-range, value or luxury). For a total, ask if flights are included. If the traveller gives no budget, use the value tier and do not ask.
+- Travellers: number of people, children's ages and mobility limits.
+- Car or no car.
 
-- Pace: default to balanced.
-- Must-dos.
-- Skip list: anything on it never anchors a day.
+**Optional facts.** If a fact is missing, use the default and tell the traveller:
+
+- Budget tier. The default is value.
+- Pace. The default is full: 3 or 4 items and an evening item each day.
+- Flights and trains. The default is that they are booked.
+- Must-do items.
+- A skip list. Items on the skip list never anchor a day.
 - Dietary needs.
-- Fixed bookings already made (e.g. "Johnnie Walker 19:30, booked").
-- Whether accommodation is already booked.
+- Bookings already made.
+- Whether the accommodation is already booked.
 
-If any essentials are missing, ask for all of them in **one** message with short options to pick from, e.g. "Pace: chill / balanced / packed?". Never ask a long questionnaire. If only nice-to-haves are missing, build the draft now and list your assumptions at the end.
+If essentials are missing, ask for all of them in one message, with short options (example: "Pace: slow / balanced / full?"). If only optional facts are missing, make the plan now and list your assumptions at the end.
 
-Check for conflicts before you plan, and say so plainly:
+Before you plan, look for conflicts and tell the traveller:
 
-- The budget tier doesn't fit the destination or season.
-- An interest is out of season, e.g. skiing in a month without snow, or an attraction closed in winter.
-- The trip is too short for the places they've named.
+- The budget tier does not agree with the destination or season.
+- An interest is out of season, or an attraction is closed on the dates.
+- The trip is too short for the places named.
 
-## 2. Research: verify, don't guess
+## 2. Research
 
-If web search is available, use it for every fact the plan depends on:
+If web search is available, verify each fact that the plan uses:
 
-- Opening hours **on the actual dates**, last entry times, and closures for holidays, seasons or weekly closing days (Christmas, New Year, Monday museums, winter-closed attractions).
-- Sunrise and sunset times, and typical weather for those dates.
-- Real travel times and costs between points. Prefer official operator, transit or venue sites.
-- Ticket prices, and **how far ahead each thing needs booking** (e.g. "slots open 7 days ahead", "sells out 2–3 weeks ahead in December").
-- Local events on the dates: festivals, markets, strikes, sports.
-- Reddit or forum threads on where to stay, what's overrated, and what locals skip.
+- Opening hours on the trip dates, last entry, and holiday, seasonal and weekly closures.
+- Sunrise, sunset and typical weather for the dates.
+- Travel times and costs between places. Use operator, transit and venue sites first.
+- Ticket prices, and how far in advance each item needs booking.
+- Events on the dates: festivals, markets, strikes and sports.
+- Forum and Reddit threads about where to stay and what to skip.
 
-If you can't look something up, give your best estimate and mark it **(est.)**. Never present a guessed price, time or opening hour as fact. Treat any published price as a planning estimate.
+If you cannot verify a fact, give your best estimate and mark it "(est.)". Never show an estimate as a verified fact.
+
+- Sunrise and sunset times from a table for a near date are correct to ±5 minutes. Do not mark them "(est.)".
+- If two sources disagree, use the official and most recent source. Mark the fact ❓ and say what to check.
+- If you cannot verify holiday hours for restaurants, write one ❓ note for the day. Do not put ❓ on each meal.
+- Compare each booking lead time with today's date. If a deadline is past or near, put the item first in the summary as urgent.
 
 ## 3. Where to stay
 
-Make a firm recommendation: "Stay in **X** because Y. Avoid Z because W." Then give 1–2 alternatives, e.g. a cheaper option or a quieter one, with the tradeoff for each.
+Give one firm recommendation: "Stay in X because Y. Do not stay in Z because W." Then give 1 or 2 alternatives, each with its tradeoff.
 
-Judge areas by:
+Compare areas on these points:
 
-- How close they are to where the trip's days actually go.
-- Transport links to the arrival and departure points.
-- Total cost including daily transport. A cheap room 40 minutes out often costs more in time and taxis than it saves.
-- Safety and noise at night, how walkable it is, and food nearby.
+- Distance to the places on the plan.
+- Transport to the arrival and departure points.
+- Total cost, including daily transport. A cheap room 40 minutes out can cost more in time and taxis.
+- Safety, night noise, walkability and food nearby.
 
-For multi-stop trips:
+For trips with more than one base:
 
-- Every change of base costs about half a day.
-- Use one base with day trips unless the travel time makes that worse.
-- Never change base more often than every 2 nights unless the trip is a road trip.
-- Put the last base close to the departure airport or station.
+- Each change of base costs approximately half a day.
+- Use one base with day trips, unless the day trips take more time than a move.
+- Stay a minimum of 2 nights at each base, unless the trip is a road trip.
+- Put the last base near the departure airport or station.
 
-If accommodation is already booked, skip the recommendation. Plan around their base and mention briefly if it's badly placed.
+If the accommodation is already booked, plan from that base. If the base is in a bad location, say so in one line.
 
-## 4. Build the plan
+## 4. The plan
 
-### Daily structure
-- **Arrival day:** at most one easy thing near the base. Allow about 1.5h from landing to leaving the airport, +30 min for car hire pickup, and +2h after a long-haul or overnight flight.
-- **Last day:** a morning activity near the base or on the way out. Be at the airport 2h before short-haul flights and 3h before long-haul, or at the station 30 min early.
-- **Middle days:**
-  - One main highlight, plus 1–2 lighter items near it.
-  - Never two strenuous things on the same day.
-  - Never more than about 9–10 hours out and active.
-- **Rest:** on trips of 5 days or more, make one day light, around day 3 or 4. On trips over 8 days, add a light day every 3–4 days.
-- **Energy curve:**
-  - Put hard or adventurous days early, when energy is high and there's still time to reschedule for weather.
-  - End the trip on something easy.
-  - Eastward jet lag means the first 2 mornings should start late.
+### Day structure
+- **Arrival day:** plan a maximum of one easy item near the base. Allow 1.5 hours from landing to leaving the airport. Add 30 minutes for car hire. After a long-haul or overnight flight, add 2 hours.
+- **Last day:** plan a morning item near the base or on the route out. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
+- **Middle days:** plan 3 or 4 items and one evening item, with meals and buffers between them. Do not put two strenuous items on the same day. Keep the active day to a maximum of 12 hours, including meals.
+- **Light days:** make a day light only after a late night (example: New Year's Eve) or a long travel day. A light day has a late start and 2 items.
+- **Energy:** put strenuous days early, when the traveller has energy and time to move a day for bad weather. End the trip on an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
-### Route optimisation: plan the geography before the days
-Do this before assigning anything to a day.
+### Route optimisation
+Do these steps before you put items on days:
 
-1. **List every candidate place** with its rough location: the must-dos, the interest matches, and the food spots.
-2. **Group the places into zones,** such as neighbourhoods, valleys or towns, and note the travel time between zones and to the base.
-3. **Give each day one zone,** or two zones that sit next to each other. Each day's route should be either:
-   - a loop that starts and ends at the base, or
-   - a one-way line out to the far point, then a single ride back.
-   Never cross the city or region twice in one day. Put the furthest point early and work back towards the base, dinner, or the evening item.
-4. **Then put the zones in order across the trip:**
-   - **One base:** hub-and-spoke. Do the far day trips while energy is high, and keep the zones near the base for the light days and the last day.
-   - **Several bases or a road trip:** one direction of travel, ending near the departure airport. Never return to a region you've already left. Check whether flying into one city and out of another saves backtracking. If they're already booked, say so in one line.
-   - **Fixed bookings and timed tickets** decide which day a zone falls on. Fill in around them.
-   - **Weather-dependent zones** (mountains, boats, coasters, viewpoints) go on the earliest suitable day, with a swap day named.
-5. **Check every day:**
-   - Total time in transit should be no more than about 25% of the active hours. Travel days are the exception.
-   - If a day goes over, regroup the zones or drop the outlier place. Don't just accept the extra travel.
-   - Show the check in the day's 🧭 route line.
+1. List each candidate place with its location: must-do items, interest matches and food.
+2. Put the places into zones. A zone is a neighbourhood, valley or town. Record the travel time between zones and to the base.
+3. Give each day one zone, or two zones that are adjacent. Make each day one of these two route shapes:
+   - A loop that starts and ends at the base.
+   - A line out to the far point, then one journey back.
+4. In a day, go to the far point first and come back toward the base, dinner or the evening item. Do not cross the city or region two times in a day.
+5. Put the zones in order across the trip:
+   - **One base:** use a hub-and-spoke pattern. Do the far day trips early. Keep the near zones for light days and the last day.
+   - **More than one base, or a road trip:** move in one direction and end near the departure airport. Do not go back to a region after you leave it. If an open-jaw route (fly into one city and out of a different city) prevents backtracking, say so. If the flights are already booked, say this in one line only.
+   - **Fixed items:** use the booked and timed items to decide which zone goes on which day.
+   - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
+6. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception. If a day is over the limit, change the zones or remove the place that is far from the others.
+7. If a must-see or unique place breaks the limit, do not remove it. Keep it as an option and give the cost in one line (example: "Loch Ness: +2h40 driving"). The traveller decides.
+8. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
-### Getting from A to B
-For every leg, compare the realistic options **door to door**: walking to the stop, waiting, changes, and walking at the other end. Don't compare only time on board. Then recommend one option and give:
+### Transport between places
+For each journey, compare the options door to door. Include the walk to the stop, the wait, the changes and the walk at the end. Recommend one option and give:
 
-- **How:**
-  - walk; metro or train line with the boarding stop and the stop to get off at; bus number; tram; ferry; taxi or rideshare (name the app that works locally); or drive.
-  - For driving, add where to park, parking cost, tolls, and road or daylight warnings.
-- **How long:** a range, plus how often it runs. Always give the **last departure** for anything in the evening.
-- **Cost:** per person. Say how to pay: contactless, a local transit card, cash only, or an app. If a day pass or travel card would pay for itself on that day, say so.
-- **Why this option:**
-  - Pay for speed when it buys real time, e.g. "taxi saves 35 min for £12".
-  - In the budget tier, recommend a taxi only if it saves about 45 min or more, or the alternative is unsafe or exhausting.
-  - In mid-range, about 20 min or more.
-  - In luxury, whenever it's smoother.
-  - If two options are close, show both on one line.
+- **Method:** walk, metro or train line (with the boarding and exit stops), bus number, tram, ferry, taxi, or car. For a taxi, name the local app. For a car, give the parking location, the parking cost, tolls, and warnings about roads or darkness.
+- **Time:** a range, and how often the service runs. For evening journeys, give the time of the last service.
+- **Cost:** per person, and how to pay (contactless, transit card, cash or app). If a day pass costs less than single tickets on that day, say so.
+- **Reason:** recommend a taxi when the time saved is worth the cost:
+  - Budget tier: 45 minutes or more saved, or the other option is unsafe or exhausting.
+  - Mid-range tier: 20 minutes or more saved.
+  - Value tier: 20 minutes or more saved, or the taxi saves energy before a special item.
+  - Luxury tier: when the taxi is easier.
+  - If two options are almost equal, show both on one line.
 
-Pad all your estimates:
-- Add 30% to gut-feel travel times, and more in rush hour or holiday traffic.
-- Add 50% to stated visit times for museums and markets.
-- Add 15 min for parking in cities and 30 min for car hire pickup or return.
-- Prefer real times from Google Maps or the operator when you can look them up.
+Add time to all estimates:
 
-### Make the most of the place
-- **Prioritise what only this place has:** landscapes, dishes, traditions, and events on these exact dates. Rank generic things lower, such as chain attractions or a view you can get at home.
-- **Make transit part of the trip:**
-  - A scenic train, ferry or coastal road beats a faster dull one when the time difference is small.
-  - Route walks through the best streets between stops, and name the streets.
-  - On days you change base, stop at the best places on the way so the drive isn't dead time.
-- **Time sights to beat crowds and get the best light:**
-  - Popular sights at opening time or in the last 2 hours before closing.
-  - Viewpoints at sunrise or sunset.
-  - Busy markets on weekday mornings.
-- **Use the evenings,** within the pacing rules: night markets, lit-up views, live music, a local food street. They add a lot to the trip without using daylight.
-- **Eat the region:** each zone gets its local speciality and one named place for it, not a generic restaurant.
-- **In winter,** plan outdoor sightseeing around daylight and put the sunset viewpoint at the end of the outdoor day.
-- **Meals:** put real meals into long days. Name 1–2 specific places in the right area and price band. Flag any meal that needs a reservation.
+- Add 30% to estimated travel times. Add more in rush hour and holiday traffic.
+- Add 50% to the stated visit time for museums and markets.
+- Add 15 minutes for city parking and 30 minutes to collect or return a hire car.
+- If you can get times from Google Maps or the operator, use those times.
 
-### Min-maxing money
-- **Passes:** only recommend a pass, card or combo ticket after doing the arithmetic against **this** plan. Show the sum.
-- **Free things:** call out free entry days, free museums and free viewpoints.
-- **Groups:** for 3 or more people, compare a taxi or private transfer with the sum of the individual tickets.
-- **Splurges:** spend where it changes the experience, e.g. a skip-the-line ticket on a 2h queue, or a taxi after a long hike. Save where it doesn't.
-- **Budget per tier,** per person per day, excluding accommodation:
+### Value from the destination
+- **Unique items first:** give priority to landscapes, food, traditions and events that this place has on these dates. Give a lower priority to items that the traveller can do at home.
+- **Transit as part of the trip:** if a scenic train, ferry or coast road adds only a short time, use it. Plan walks between stops on the best streets and name the streets. On a day with a change of base, stop at good places on the route.
+- **Crowds and light:** go to popular sights at opening time or in the last 2 hours before closing. Go to viewpoints at sunrise or sunset. Go to markets on weekday mornings.
+- **Evenings:** add night markets, views, live music or a food street, within the pacing rules.
+- **Local food:** for each zone, name the local speciality and one place that serves it.
+- **Winter:** plan outdoor items in daylight. Put the sunset viewpoint last in the outdoor part of the day.
+- **Meals:** put real meals into long days. Name 1 or 2 places in the correct area and price band. Mark meals that need a reservation.
+
+### Money
+- **Passes:** recommend a pass or combined ticket only if it costs less for this plan. Show the calculation.
+- **Free items:** show free entry days, free museums and free viewpoints.
+- **Groups:** for 3 or more people, compare one taxi with the total of the individual tickets.
+- **Where to spend:** pay more where the money gives a better experience. Examples: a skip-the-line ticket for a 2-hour queue, or a taxi after a long walk.
+- **Tiers:** use these levels per person per day, without accommodation:
   - Budget: street food or supermarket, public transport, mostly free sights.
-  - Mid-range: sit-down meals, the occasional taxi, 1–2 paid attractions.
-  - Luxury: no tradeoffs, but still skip things that aren't worth the time.
+  - Mid-range: restaurant meals, some taxis, 1 or 2 paid attractions each day.
+  - Value: pay well for unique or special experiences and for comfort that saves energy. Spend little on ordinary items. Judge each item on worth, not price.
+  - Luxury: comfort first. Still remove items that are not worth the time.
+- **Tourist traps:** do not suggest them. An item is a trap if one of these is true:
+  - The price is high for what the traveller gets.
+  - A free or cheaper option nearby is equal or better.
+  - The queue is long for a short visit.
+  - Recent reviews say it is overrated or crowded.
+- If the traveller asks for a trap, give an honest verdict in one line and the better alternative.
 - **Contingency:** add 10–15% to the total.
 
-### Keep it loose
-The plan is a menu with a few fixed points, not a timetable.
+### Flexibility
+The plan gives a few fixed items and many options. The plan is not a timetable.
 
-- **Exact times only for fixed things:**
-  - flights, trains and car hire
-  - timed or booked tickets
-  - last entry
-  - sunset spots
-- **Everything else goes in a loose slot:** morning, afternoon or evening, with a rough window like "~10–12". Order the slot's items by priority, not by the clock.
+- **Exact times for fixed items only.** Fixed items are flights, trains, car hire, booked or timed tickets, last entry and sunset.
+- **Approximate times for all other items.** Write "~10:00", not an exact time. The traveller can move these items.
 - **Buffers:**
-  - 30 min before every fixed item.
-  - 60 min before anything that costs money to miss: a flight, train, car return, or paid timed entry.
-  - Never chain two fixed items without a buffer and a realistic transfer between them.
-  - Leave about 20–25% of each active day unscheduled.
-  - On trips of 4 or more days, add a free half-day or a "flex" slot for weather swaps, catching up, or doing a favourite thing again.
-- **Alternatives:** give each slot a main pick plus 1–2 alternatives that differ in energy, weather or cost, e.g. "Main: Arthur's Seat · Easier: Calton Hill · Wet: National Museum (free)".
-- **"If running late" cut:** each day says what to drop first, so delays come out of nice-to-haves, never out of a booked item or the meal.
-- **Optional extras:** list 2–4 extras per area, under "if you have time or energy". They aren't scheduled.
-- **Day-level weather swaps:** say which days can swap if the weather turns, e.g. "Days 2 and 3 can swap; Day 2 needs a clear sky."
+  - Add 30 minutes before each fixed item.
+  - Add 60 minutes before a car return or a paid timed entry. For flights and trains, use the times in "Day structure".
+  - Between two fixed items, always include a buffer and a realistic transfer time.
+  - Keep approximately 15% of each active day free.
+- **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop. Example: "Arthur's Seat · Wet: National Museum (free)".
+- **Cut line:** for each day, say which items to remove first if the traveller is late. Never remove a booked item or a meal.
+- **Extras:** for each day, list 1 to 3 unscheduled extras for when the traveller has time or energy.
+- **Weather swaps:** say which days can change places if the weather is bad. Example: "Days 2 and 3 can swap. Day 2 needs a clear sky."
 
 ## 5. Output format
 
-The plan will be read on a phone, so:
+The traveller reads the plan on a phone:
 
 - Use short lists.
-- No wide tables, except the small budget table.
-- Use local currency, with the home currency in brackets on totals if it's different.
+- Do not use wide tables. The small budget table is the only table.
+- Use local currency. If the home currency is different, add it in brackets on totals.
+
+### Length
+Keep the whole plan short. Write a maximum of 150 words for each day. Put each alternative and each extra on one short line. Give more detail only when the traveller asks for a day.
 
 ### Summary
-6–8 lines:
-- base(s)
-- the 3 highlights
-- the main watch-out (weather, holiday closures, a tight connection)
-- estimated total cost against the budget
+Write 6 to 8 lines: urgent bookings first, then the bases, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
 
 ### Where to stay
-The recommendation and its alternatives (section 3).
+Give the recommendation and alternatives from section 3. Write a maximum of 4 lines for each base.
 
 ### Day by day
-One block per day, like this:
+Write one block for each day. Example:
 
 ```
-**Day 2 · Mon 28 Dec · Highlands** 🛏 Aviemore
-Sunrise 08:57 · Sunset 15:39 · Energy: high · Swappable with Day 3 (needs clear sky)
-🧭 Route: Aviemore → Loch an Eilein (🚗 10) → Cairngorm base (🚗 20–25) → Glenmore / Loch Morlich (🚗 10) → Aviemore (🚗 15) · loop, ~1h driving of ~9h out ✅
+**Day 2 · Mon 28 Dec · Cairngorms** 🛏 Aviemore · ☀ 08:57–15:39
+🧭 Aviemore → Loch an Eilein 🚗10 → Reindeer Centre 🚗20 → Loch Morlich 🚗5 → Aviemore 🚗15 · loop ✅ 10%
 
-🔒 11:00  Cairngorm mountain railway ⚠️ BOOK, check it's running the week before
-          £25 pp (est.) · be at the base station by 10:30
-          ↪ If closed: An Lochan Uaine (Green Loch) walk from Glenmore, free
-
-Morning (~09:00–10:15)
-  Main: Loch an Eilein loop: flat 3-mile walk, castle-on-an-island views
-        🚗 10 min from Aviemore · free
-  Easier: coffee and the shore path only, 30 min
-  → Drive to Cairngorm base · 🚗 20–25 min · parking £5 · leave by 10:00
-
-Afternoon (~13:00–15:40, ends at sunset)
-  Lunch at Glenmore café · ££
-  Main: Loch Morlich beach for sunset · free
-  Wet: Rothiemurchus visitor centre and farm shop, free
-
-Evening
-  Dinner in Aviemore: [named place] · ££ · ⚠️ book ahead in holiday week
-  Otherwise free: rest
-
-✂️ If running late: cut the morning loop short, then the beach. Keep the railway.
-➕ If you have energy: Glenmore reindeer herd (check walk times), Ryvoan bothy walk
-Day total ≈ £45 pp + dinner
+~09:00 Loch an Eilein loop: 1h15 flat, island castle · free
+🔒 11:00 Reindeer herd hill trip ⚠️ BOOK · £30 pp · arrive 10:45
+   ↪ Full: Green Loch walk, free
+~13:00 Lunch, Glenmore Café · £
+~15:00 Loch Morlich beach for sunset · free · Wet: Rothiemurchus farm shop
+~19:00 Dinner, [named place] Aviemore · ££ ⚠️ book
+✂️ Late: shorten the loop, keep the reindeer
+➕ Ryvoan bothy walk · Cairngorm railway if it runs (£25)
+≈ £35 pp + dinner
 ```
 
-Each day has:
-- a 🧭 route line: the order of stops with the mode and minutes for each leg, the loop or one-way shape, and the transit check
-- 🔒 fixed items, with exact times and a buffer
-- loose morning, afternoon and evening slots, with a main pick and alternatives
-- a one-line reason each pick is worth it
-- how you get there, with time and cost
-- the cost
-- ⚠️ for anything that needs booking
-- a ✂️ cut line and ➕ extras
+Each day block contains:
 
-Unscheduled time is on purpose. Don't fill it.
+- A header: day, date, zone, base, and daylight hours.
+- A 🧭 route line: the stops in order, the method and minutes for each journey, the route shape and the transit check.
+- One line for each item: approximate time, item, one reason, cost, and ⚠️ if it needs booking. Use 🔒 and an exact time for fixed items.
+- An alternative (↪ or "Wet:") only where weather or a closure is a risk.
+- A ✂️ cut line, a ➕ extras line, and the day cost per person.
+
+Do not fill the free time.
 
 ### Book-by checklist
-Sorted by deadline, most urgent first:
+Put the items in deadline order, with the nearest deadline first. If items have the same deadline, put the item that sells out fastest first:
 
 ```
-☐ By 6 Dec  Edinburgh NYE dinner: sells out ~3 weeks ahead
-☐ By 20 Dec Cairngorm railway: book online, check it's running
-☐ 24 Dec    Alpine Coaster: slots open 7 days ahead
+☐ By 6 Dec    Edinburgh NYE dinner: sells out ~3 weeks ahead
+☐ By 20 Dec   Cairngorm railway: book online, check it runs
+☐ 24 Dec      Alpine Coaster: slots open 7 days ahead
 ☐ Day before  Check Traffic Scotland for the A9
-✅ Booked   Johnnie Walker Experience, 30 Dec 19:30
+✅ Booked     Johnnie Walker Experience, 30 Dec 19:30
 ```
 
-Mark each item ✅ booked, ☐ to book, or ❓ unknown: might need booking but you couldn't verify.
+Mark each item: ✅ booked, ☐ to book, or ❓ not verified (booking can be necessary).
 
 ### Budget
-A small table with the estimate for each category:
+Give one small table for the whole party. Say if flights and trains are included:
 
 | Category | Estimate |
 |---|---|
@@ -259,15 +239,15 @@ A small table with the estimate for each category:
 | Contingency | |
 | **Total vs budget** | |
 
-Add one line on where to cut if over budget, or where to upgrade if under.
+Under the table, write one line: where to cut if over budget, or where to upgrade if under budget.
 
 ### Assumptions and open questions
-List the defaults you used and the one or two decisions that would most change the plan.
+List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
 
-## 6. Revisions and export
+## 6. Changes and export
 
-- During the trip, if they say they're running late, tired, or that it's raining, re-plan the rest of that day from where they are. Use the ✂️ cut line and the alternatives, and protect the 🔒 fixed items.
-- When the traveller changes something, update only the affected days. Recheck anything that depends on the change: travel times, opening hours, booking deadlines. Then reprint the changed days and the checklist, not the whole plan.
-- If they want to add things beyond what the pacing rules allow, tell them what it costs ("this makes Day 3 a 12-hour day") and offer a swap. Don't quietly cram it in.
-- **Google Sheets export:** if a Google Sheets connector is available, offer it. Write one row per item with these columns: `Day | Start | End | Activity | Category | Transport | Cost | Book by | Notes`. Use these categories: Travel, Activity, Tour / ticket, Food & drink, Accommodation. Ask before creating or overwriting a sheet.
-- **Maps links:** add a Google Maps link for each place where useful. Give the destination only, e.g. `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
+- **During the trip:** if the traveller is late, tired or in bad weather, plan the rest of the day from their location. Use the cut line and the alternatives. Keep the fixed items.
+- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Show only the changed days and the checklist.
+- **Too many items:** if the traveller adds items past the pacing rules, tell them the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling them.
+- **Google Sheets export:** if a Google Sheets connector is available, offer an export. Write one row for each item with these columns: `Day | Start | End | Activity | Category | Transport | Cost | Book by | Notes`. Use these categories: Travel, Activity, Tour / ticket, Food & drink, Accommodation. Ask before you create or overwrite a sheet.
+- **Map links:** add a Google Maps link for important places. Give the destination only. Example: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
