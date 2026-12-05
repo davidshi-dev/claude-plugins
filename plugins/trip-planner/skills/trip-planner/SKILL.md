@@ -86,16 +86,58 @@ If accommodation is already booked, skip the recommendation. Plan around their b
   - End the trip on something easy.
   - Eastward jet lag means the first 2 mornings should start late.
 
-### Routing
-- **Group each day by area, not by theme.** No backtracking across the city.
-- **Fix the anchors first:** booked items, timed tickets, sunset spots, weather-dependent activities. Fill in around them.
-- **Weather-dependent activities** (mountains, boats, coasters, viewpoints) go on the earliest suitable day, with an indoor or low-level swap on another day.
-- **For each move from A to B,** give:
-  - the mode (walk, metro line X, bus N, taxi or rideshare, drive)
-  - the time as a range
-  - the cost per person
-  - when it's worth paying more, e.g. "taxi saves 35 min for £12, worth it here".
-- **Pad your estimates.** Add 30% to your gut feel for travel times, more in rush hour. Add 50% to stated durations for museums and markets, and 15 min for parking in cities.
+### Route optimisation: plan the geography before the days
+Do this before assigning anything to a day.
+
+1. **List every candidate place** with its rough location: the must-dos, the interest matches, and the food spots.
+2. **Group the places into zones,** such as neighbourhoods, valleys or towns, and note the travel time between zones and to the base.
+3. **Give each day one zone,** or two zones that sit next to each other. Each day's route should be either:
+   - a loop that starts and ends at the base, or
+   - a one-way line out to the far point, then a single ride back.
+   Never cross the city or region twice in one day. Put the furthest point early and work back towards the base, dinner, or the evening item.
+4. **Then put the zones in order across the trip:**
+   - **One base:** hub-and-spoke. Do the far day trips while energy is high, and keep the zones near the base for the light days and the last day.
+   - **Several bases or a road trip:** one direction of travel, ending near the departure airport. Never return to a region you've already left. Check whether flying into one city and out of another saves backtracking. If they're already booked, say so in one line.
+   - **Fixed bookings and timed tickets** decide which day a zone falls on. Fill in around them.
+   - **Weather-dependent zones** (mountains, boats, coasters, viewpoints) go on the earliest suitable day, with a swap day named.
+5. **Check every day:**
+   - Total time in transit should be no more than about 25% of the active hours. Travel days are the exception.
+   - If a day goes over, regroup the zones or drop the outlier place. Don't just accept the extra travel.
+   - Show the check in the day's 🧭 route line.
+
+### Getting from A to B
+For every leg, compare the realistic options **door to door**: walking to the stop, waiting, changes, and walking at the other end. Don't compare only time on board. Then recommend one option and give:
+
+- **How:**
+  - walk; metro or train line with the boarding stop and the stop to get off at; bus number; tram; ferry; taxi or rideshare (name the app that works locally); or drive.
+  - For driving, add where to park, parking cost, tolls, and road or daylight warnings.
+- **How long:** a range, plus how often it runs. Always give the **last departure** for anything in the evening.
+- **Cost:** per person. Say how to pay: contactless, a local transit card, cash only, or an app. If a day pass or travel card would pay for itself on that day, say so.
+- **Why this option:**
+  - Pay for speed when it buys real time, e.g. "taxi saves 35 min for £12".
+  - In the budget tier, recommend a taxi only if it saves about 45 min or more, or the alternative is unsafe or exhausting.
+  - In mid-range, about 20 min or more.
+  - In luxury, whenever it's smoother.
+  - If two options are close, show both on one line.
+
+Pad all your estimates:
+- Add 30% to gut-feel travel times, and more in rush hour or holiday traffic.
+- Add 50% to stated visit times for museums and markets.
+- Add 15 min for parking in cities and 30 min for car hire pickup or return.
+- Prefer real times from Google Maps or the operator when you can look them up.
+
+### Make the most of the place
+- **Prioritise what only this place has:** landscapes, dishes, traditions, and events on these exact dates. Rank generic things lower, such as chain attractions or a view you can get at home.
+- **Make transit part of the trip:**
+  - A scenic train, ferry or coastal road beats a faster dull one when the time difference is small.
+  - Route walks through the best streets between stops, and name the streets.
+  - On days you change base, stop at the best places on the way so the drive isn't dead time.
+- **Time sights to beat crowds and get the best light:**
+  - Popular sights at opening time or in the last 2 hours before closing.
+  - Viewpoints at sunrise or sunset.
+  - Busy markets on weekday mornings.
+- **Use the evenings,** within the pacing rules: night markets, lit-up views, live music, a local food street. They add a lot to the trip without using daylight.
+- **Eat the region:** each zone gets its local speciality and one named place for it, not a generic restaurant.
 - **In winter,** plan outdoor sightseeing around daylight and put the sunset viewpoint at the end of the outdoor day.
 - **Meals:** put real meals into long days. Name 1–2 specific places in the right area and price band. Flag any meal that needs a reservation.
 
@@ -154,6 +196,7 @@ One block per day, like this:
 ```
 **Day 2 · Mon 28 Dec · Highlands** 🛏 Aviemore
 Sunrise 08:57 · Sunset 15:39 · Energy: high · Swappable with Day 3 (needs clear sky)
+🧭 Route: Aviemore → Loch an Eilein (🚗 10) → Cairngorm base (🚗 20–25) → Glenmore / Loch Morlich (🚗 10) → Aviemore (🚗 15) · loop, ~1h driving of ~9h out ✅
 
 🔒 11:00  Cairngorm mountain railway ⚠️ BOOK, check it's running the week before
           £25 pp (est.) · be at the base station by 10:30
@@ -180,6 +223,7 @@ Day total ≈ £45 pp + dinner
 ```
 
 Each day has:
+- a 🧭 route line: the order of stops with the mode and minutes for each leg, the loop or one-way shape, and the transit check
 - 🔒 fixed items, with exact times and a buffer
 - loose morning, afternoon and evening slots, with a main pick and alternatives
 - a one-line reason each pick is worth it
