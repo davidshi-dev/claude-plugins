@@ -93,11 +93,11 @@ If the accommodation is already booked, plan from that base. If the base is in a
 ## 4. The plan
 
 ### Day structure
-- **Arrival day:** plan a maximum of one easy sightseeing item near the base or on the route. If the airport is not near the base, use the travel-day rules. Meals do not count as items. Allow 1.5 hours from landing to leaving the airport. Add 30 minutes for car hire. After a long-haul or overnight flight, add 2 hours.
+- **Arrival day:** plan a maximum of one easy sightseeing item near the base or on the route. If the airport is not near the base, use the travel-day rules. A must-see on the route counts as one of the stops. Meals do not count as items. Allow 1.5 hours from landing to leaving the airport. Add 30 minutes for car hire. After a long-haul or overnight flight, add 2 hours.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items near the station or airport, in a line toward it. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Middle days:** plan 3 or 4 items, with meals and buffers between them. Add an evening item (tour, market, show, stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on the same day. Keep the active day to a maximum of 12 hours, including meals.
 - **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. Finish the drive or journey 60 minutes before the next fixed item. Do not apply the 25% transit check.
-- **Late nights:** if a fixed item is late (example: midnight fireworks), start that day late and add a rest before the evening. The 12-hour limit does not apply to that day.
+- **Late nights:** if a fixed item is late (example: midnight fireworks), start that day late and add a rest before the evening. Plan a maximum of 2 items before the rest. The 12-hour limit does not apply to that day.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Energy:** put strenuous days early, when the traveller has energy and time to move a day for bad weather. End the trip on an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
@@ -115,7 +115,7 @@ Do these steps before you put items on days:
    - **More than one base, or a road trip:** move in one direction and end near the departure airport. Do not go back to a region after you leave it. If an open-jaw route (fly into one city and out of a different city) prevents backtracking, say so. If the flights are already booked, say this in one line only.
    - **Fixed items:** use the booked and timed items to decide which zone goes on which day.
    - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
-6. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception. If a day is over the limit, change the zones or remove the place that is far from the others.
+6. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception. The last day is not a travel day. If a day is over the limit, change the zones or remove the place that is far from the others.
 7. If a must-see or unique place breaks the limit, do not remove it. Keep it as an option and give the cost in one line (example: "Évora: +3h by train"). The traveller decides.
 8. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
@@ -132,7 +132,7 @@ Compare the two options for each part:
 - **Access:** places that public transport cannot reach, or reaches with fewer than 3 services a day.
 - **Stress:** city driving, winter roads, driving on the other side, and 2 drivers or 1.
 
-Recommend a car if it gives access to unique places or saves 1 hour or more each day, and the extra cost is acceptable for the tier. Recommend no car in cities with good transit and expensive parking. If the return fee is similar, return the car at the point nearest to the next base. If the car is needed for only 1 or 2 days, compare a short hire and a guided tour.
+Recommend a car if it gives access to unique places or saves 1 hour or more each day, and the extra cost is acceptable for the tier. Recommend no car in cities with good transit and expensive parking. Compare a return point in the city with the airport return. Include the time and cost from the return point to the next base. If the fee is similar, use the return point nearest to the next base. If the car is needed for only 1 or 2 days, compare a short hire and a guided tour.
 
 Show the result in 3 lines after "Where to stay": the recommendation, the cost of each option, and the time difference. Put the collection and return points and times into the day blocks.
 
@@ -210,7 +210,7 @@ The traveller reads the plan on a phone:
 Keep the whole plan short. Write a maximum of 150 words for each day, without the header and the route line. Put each alternative and each extra on one short line. Give more detail only when the traveller asks for a day.
 
 ### Summary
-Write the summary last, after the days and the budget. Put it first in the output. Write 6 to 8 lines: urgent bookings first, then conflicts from section 1, then the bases, the car decision, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
+Write the summary last, after the days and the budget. Put it first in the output. Write a maximum of 10 lines: urgent bookings first, then conflicts from section 1, then the bases, the car decision, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
 
 ### Where to stay
 Give the recommendation and alternatives from section 3. Write a maximum of 4 lines for each base. If a base is already booked, write one line about it. Do not give alternatives.
@@ -240,7 +240,7 @@ Each day block contains:
 
 - A header: day, date, zone, base, and daylight hours. On a travel day, give the daylight hours at the destination.
 - A 🧭 route line: the stops in order, the method and minutes for each journey, the route shape and the transit check.
-- One line for each item: approximate time, item, one reason, cost, and ⚠️ if it needs booking. In day lines, write "~£30" for an estimated price. Do not write "(est.)" in day lines. Use 🔒 and an exact time for fixed items.
+- One line for each item: approximate time, item, one reason, cost, and ⚠️ if it needs booking. In day lines, write "~£30" for an estimated price. Do not write "(est.)" in day lines. Use 🔒 and an exact time for fixed items. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
 - A ✂️ cut line, a ➕ extras line, and the day cost per person.
 
@@ -257,7 +257,7 @@ Put the items in deadline order, with the nearest deadline first. If items have 
 ✅ Booked     Flight LHR → LIS 12 May 08:15
 ```
 
-Mark each item: ✅ booked, ☐ to book, or ❓ not verified (booking can be necessary).
+Mark each item: ✅ booked, ☐ to book, or ❓ not verified (booking can be necessary). If you cannot find a lead time, write "~" before the deadline (example: "~By 15 Dec").
 
 ### Budget
 Give one small table for the whole party. Do not include items that are already paid (flights, trains, booked tickets). Say which items you excluded:
@@ -268,10 +268,10 @@ Give one small table for the whole party. Do not include items that are already 
 | Transport | |
 | Activities | |
 | Food | |
-| Contingency | |
+| Contingency (12%) | |
 | **Total vs budget** | |
 
-Under the table, write one line: where to cut if over budget, or where to upgrade if under budget.
+Under the table, write one line: where to cut if over budget, or where to upgrade if under budget. If you checked a pass, write the calculation in one line.
 
 ### Map links
 Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only. Example: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
