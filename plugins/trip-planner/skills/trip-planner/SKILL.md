@@ -25,7 +25,6 @@ Use the facts that the conversation or memory already gives. Do not ask for them
 
 **Optional facts.** If a fact is missing, use the default and tell the traveller:
 
-- Budget tier. The default is value.
 - Pace. The default is full: 3 or 4 items and an evening item each day.
 - Flights and trains. The default is that they are booked.
 - Must-do items.
@@ -83,9 +82,10 @@ If the accommodation is already booked, plan from that base. If the base is in a
 ## 4. The plan
 
 ### Day structure
-- **Arrival day:** plan a maximum of one easy item near the base. Allow 1.5 hours from landing to leaving the airport. Add 30 minutes for car hire. After a long-haul or overnight flight, add 2 hours.
+- **Arrival day:** plan a maximum of one easy sightseeing item near the base or on the route. Meals do not count as items. Allow 1.5 hours from landing to leaving the airport. Add 30 minutes for car hire. After a long-haul or overnight flight, add 2 hours.
 - **Last day:** plan a morning item near the base or on the route out. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
-- **Middle days:** plan 3 or 4 items and one evening item, with meals and buffers between them. Do not put two strenuous items on the same day. Keep the active day to a maximum of 12 hours, including meals.
+- **Middle days:** plan 3 or 4 items, with meals and buffers between them. Add an evening item (tour, market, show, stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on the same day. Keep the active day to a maximum of 12 hours, including meals.
+- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. Finish the drive or journey 60 minutes before the next fixed item. Do not apply the 25% transit check.
 - **Light days:** make a day light only after a late night (example: New Year's Eve) or a long travel day. A light day has a late start and 2 items.
 - **Energy:** put strenuous days early, when the traveller has energy and time to move a day for bad weather. End the trip on an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
@@ -104,7 +104,7 @@ Do these steps before you put items on days:
    - **Fixed items:** use the booked and timed items to decide which zone goes on which day.
    - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
 6. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception. If a day is over the limit, change the zones or remove the place that is far from the others.
-7. If a must-see or unique place breaks the limit, do not remove it. Keep it as an option and give the cost in one line (example: "Loch Ness: +2h40 driving"). The traveller decides.
+7. If a must-see or unique place breaks the limit, do not remove it. Keep it as an option and give the cost in one line (example: "Évora: +3h by train"). The traveller decides.
 8. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
 ### Transport between places
@@ -161,10 +161,10 @@ The plan gives a few fixed items and many options. The plan is not a timetable.
 - **Approximate times for all other items.** Write "~10:00", not an exact time. The traveller can move these items.
 - **Buffers:**
   - Add 30 minutes before each fixed item.
-  - Add 60 minutes before a car return or a paid timed entry. For flights and trains, use the times in "Day structure".
+  - Add 60 minutes before a paid timed entry. For flights, trains and car returns, use the times in "Day structure" and "Transport between places".
   - Between two fixed items, always include a buffer and a realistic transfer time.
   - Keep approximately 15% of each active day free.
-- **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop. Example: "Arthur's Seat · Wet: National Museum (free)".
+- **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop. Example: "Miradouro walk · Wet: Gulbenkian Museum".
 - **Cut line:** for each day, say which items to remove first if the traveller is late. Never remove a booked item or a meal.
 - **Extras:** for each day, list 1 to 3 unscheduled extras for when the traveller has time or energy.
 - **Weather swaps:** say which days can change places if the weather is bad. Example: "Days 2 and 3 can swap. Day 2 needs a clear sky."
@@ -181,7 +181,7 @@ The traveller reads the plan on a phone:
 Keep the whole plan short. Write a maximum of 150 words for each day. Put each alternative and each extra on one short line. Give more detail only when the traveller asks for a day.
 
 ### Summary
-Write 6 to 8 lines: urgent bookings first, then the bases, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
+Write the summary last, after the days and the budget. Put it first in the output. Write 6 to 8 lines: urgent bookings first, then the bases, the 3 highlights, the main risk, and the total cost compared with the budget. If a good event happens on a date when the traveller is somewhere else, add one line.
 
 ### Where to stay
 Give the recommendation and alternatives from section 3. Write a maximum of 4 lines for each base.
@@ -190,25 +190,25 @@ Give the recommendation and alternatives from section 3. Write a maximum of 4 li
 Write one block for each day. Example:
 
 ```
-**Day 2 · Mon 28 Dec · Cairngorms** 🛏 Aviemore · ☀ 08:57–15:39
-🧭 Aviemore → Loch an Eilein 🚗10 → Reindeer Centre 🚗20 → Loch Morlich 🚗5 → Aviemore 🚗15 · loop ✅ 10%
+**Day 3 · Thu 14 May · Sintra** 🛏 Lisbon, Chiado · ☀ 06:30–20:35
+🧭 Chiado → Rossio 🚶10 → Sintra 🚆40 → Pena 🚌15 → Moorish Castle 🚶15 → Quinta da Regaleira 🚶25 → Sintra 🚶10 → Lisbon 🚆40 · line ✅ 20%
 
-~09:00 Loch an Eilein loop: 1h15 flat, island castle · free
-🔒 11:00 Reindeer herd hill trip ⚠️ BOOK · £30 pp · arrive 10:45
-   ↪ Full: Green Loch walk, free
-~13:00 Lunch, Glenmore Café · £
-~15:00 Loch Morlich beach for sunset · free · Wet: Rothiemurchus farm shop
-~19:00 Dinner, [named place] Aviemore · ££ ⚠️ book
-✂️ Late: shorten the loop, keep the reindeer
-➕ Ryvoan bothy walk · Cairngorm railway if it runs (£25)
-≈ £35 pp + dinner
+~08:30 Train from Rossio, every 20 min · ~€2.50 pp, contactless
+🔒 09:30 Pena Palace, first entry before the tour groups ⚠️ BOOK · ~€20 pp
+~11:30 Moorish Castle walls: views over Pena and the coast · ~€12 pp
+~13:00 Lunch, Tascantiga, Sintra: petiscos · ££
+~14:30 Quinta da Regaleira: initiation well and tunnels · ~€15 pp · Wet: Sintra National Palace
+~19:30 Dinner, Chiado · ££ · ~21:30 Fado at a small tasca ⚠️ book
+✂️ Late: skip the Moorish Castle, keep Pena and Regaleira
+➕ Travesseiro pastry at Piriquita · Cabo da Roca by bus 403 at sunset
+≈ €60 pp + dinner
 ```
 
 Each day block contains:
 
-- A header: day, date, zone, base, and daylight hours.
+- A header: day, date, zone, base, and daylight hours. On a travel day, give the daylight hours at the destination.
 - A 🧭 route line: the stops in order, the method and minutes for each journey, the route shape and the transit check.
-- One line for each item: approximate time, item, one reason, cost, and ⚠️ if it needs booking. Use 🔒 and an exact time for fixed items.
+- One line for each item: approximate time, item, one reason, cost, and ⚠️ if it needs booking. In day lines, write "~£30" for an estimated price. Do not write "(est.)" in day lines. Use 🔒 and an exact time for fixed items.
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
 - A ✂️ cut line, a ➕ extras line, and the day cost per person.
 
@@ -218,17 +218,17 @@ Do not fill the free time.
 Put the items in deadline order, with the nearest deadline first. If items have the same deadline, put the item that sells out fastest first:
 
 ```
-☐ By 6 Dec    Edinburgh NYE dinner: sells out ~3 weeks ahead
-☐ By 20 Dec   Cairngorm railway: book online, check it runs
-☐ 24 Dec      Alpine Coaster: slots open 7 days ahead
-☐ Day before  Check Traffic Scotland for the A9
-✅ Booked     Johnnie Walker Experience, 30 Dec 19:30
+☐ Today       Pena Palace 14 May 09:30: first slots sell out ~2 weeks ahead
+☐ By 1 May    Fado dinner 14 May: small venues fill up
+☐ By 10 May   Belém Tower: timed slots open 7 days ahead
+☐ Day before  Check the Sintra line for strikes
+✅ Booked     Flight LHR → LIS 12 May 08:15
 ```
 
 Mark each item: ✅ booked, ☐ to book, or ❓ not verified (booking can be necessary).
 
 ### Budget
-Give one small table for the whole party. Say if flights and trains are included:
+Give one small table for the whole party. Do not include items that are already paid (flights, trains, booked tickets). Say which items you excluded:
 
 | Category | Estimate |
 |---|---|
@@ -241,6 +241,9 @@ Give one small table for the whole party. Say if flights and trains are included
 
 Under the table, write one line: where to cut if over budget, or where to upgrade if under budget.
 
+### Map links
+Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only. Example: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
+
 ### Assumptions and open questions
 List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
 
@@ -250,4 +253,3 @@ List the defaults you used. Then give the 1 or 2 decisions that change the plan 
 - **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Show only the changed days and the checklist.
 - **Too many items:** if the traveller adds items past the pacing rules, tell them the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling them.
 - **Google Sheets export:** if a Google Sheets connector is available, offer an export. Write one row for each item with these columns: `Day | Start | End | Activity | Category | Transport | Cost | Book by | Notes`. Use these categories: Travel, Activity, Tour / ticket, Food & drink, Accommodation. Ask before you create or overwrite a sheet.
-- **Map links:** add a Google Maps link for important places. Give the destination only. Example: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
