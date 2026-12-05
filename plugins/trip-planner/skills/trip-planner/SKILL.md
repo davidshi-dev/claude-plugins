@@ -61,6 +61,7 @@ If web search is available, verify each fact that the plan uses:
 - Sunrise, sunset and typical weather for the dates.
 - Travel times and costs between places. Use operator, transit and venue sites first.
 - Ticket prices, and how far in advance each item needs booking.
+- Operating days for items that run only on some days (example: a wildlife hide that opens 3 evenings a week). Check the exact trip date.
 - Events on the dates: festivals, markets, strikes and sports.
 - Forum and Reddit threads about where to stay and what to skip.
 
@@ -98,14 +99,20 @@ If the accommodation is already booked, plan from that base. If the base is in a
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items near the station or airport, in a line toward it. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Middle days:** plan 3 or 4 items, with meals and buffers between them. Add an evening item (tour, market, show, stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on the same day. Keep the active day to a maximum of 12 hours, including meals.
 - **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. Finish the drive or journey 60 minutes before the next fixed item. Do not apply the 25% transit check.
-- **Late nights:** if a fixed item is late (example: midnight fireworks), start that day late and add a rest before the evening. Plan a maximum of 2 items before the rest. The 12-hour limit does not apply to that day.
+- **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a rest of 2 hours before the evening. The next day starts late. The 12-hour limit does not apply to the late-night day.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
+- **Day shape:** put active items in the morning. Close a busy day with a relaxing item at sunset (example: a lochside sauna, a spa, a viewpoint).
 - **Energy:** put strenuous days early, when the traveller has energy and time to move a day for bad weather. End the trip on an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
 ### Route optimisation
 Do these steps before you put items on days:
 
-1. List each candidate place with its location: must-do items, interest matches and food.
+1. List each candidate place with its location: must-do items, interest matches and food. Make the list wide before you choose. Search for each of these:
+   - The top things to do, and the unusual or local things to do.
+   - Activities for each interest (example: "light activities": coasters, farms, boat trips).
+   - Things to do in this season and on the trip dates.
+   - Evening things to do (example: tours, shows, markets).
+   Make the list 2 to 3 times longer than the slots in the plan. Then choose.
 2. Put the places into zones. A zone is a neighbourhood, valley or town. Record the travel time between zones and to the base.
 3. Give each day one zone, or two zones that are adjacent. Make each day one of these two route shapes:
    - A loop that starts and ends at the base.
@@ -133,7 +140,7 @@ Compare the two options for each part:
 - **Access:** places that public transport cannot reach, or reaches with fewer than 3 services a day.
 - **Stress:** city driving, winter roads, driving on the other side, and 2 drivers or 1.
 
-Recommend a car if it gives access to unique places or saves 1 hour or more each day, and the extra cost is acceptable for the tier. Recommend no car in cities with good transit and expensive parking. Compare a return point in the city with the airport return. Include the time and cost from the return point to the next base. If the fee is similar, use the return point nearest to the next base. If the car is needed for only 1 or 2 days, compare a short hire and a guided tour.
+Recommend a car if it gives access to unique places or saves 1 hour or more each day, and the extra cost is acceptable for the tier. Recommend no car in cities with good transit and expensive parking. Recommend the return point. If the next base is in a city centre, return the car at the branch nearest the base, usually at the main train station. Return the car before the city sightseeing starts, so the car does not use sightseeing time. Recommend an airport return only if the next base is near the airport, or the city return costs much more. Give the reason in one line, with the time from the return point to the base. Check the branch hours on the return date. If the car is needed for only 1 or 2 days, compare a short hire and a guided tour.
 
 Show the result in 3 lines after "Where to stay": the recommendation, the cost of each option, and the time difference. Put the collection and return points and times into the day blocks.
 
@@ -163,7 +170,12 @@ Add time to all estimates:
 - **Crowds and light:** go to popular sights at opening time or in the last 2 hours before closing. Go to viewpoints at sunrise or sunset. Go to markets on weekday mornings.
 - **Evenings:** add night markets, views, live music or a food street, within the pacing rules.
 - **Local food:** for each zone, name the local speciality and one place that serves it.
-- **Winter:** plan outdoor items in daylight. Put the sunset viewpoint last in the outdoor part of the day.
+- **Daylight:** use the sunrise and sunset times for each day. Put each item in one of these groups:
+  - Needs daylight: views, walks, scenic drives, outdoor sights. Finish the item before sunset. Plan scenic drives in daylight, and unfamiliar winter roads in daylight if possible.
+  - Better at dusk or in the dark: nocturnal wildlife hides, stargazing, lit streets, night views, ghost tours.
+  - Any time: museums, indoor attractions, spas, meals.
+  Fill the daylight with the daylight items first. Use the dark hours for the dark and any-time items. If an item depends on light, say so in the item line (example: "floodlit hide, best after dark").
+- **Sunset:** put the sunset viewpoint or sunset item last in the outdoor part of the day.
 - **Meals:** put real meals into long days. Name 1 or 2 places in the correct area and price band. Mark meals that need a reservation.
 
 ### Money
@@ -279,6 +291,9 @@ Give Google Maps links for a maximum of 6 places that are hard to find. Give the
 
 ### Assumptions and open questions
 List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
+
+### Left out
+List the well-known items for the destination that you did not plan, and each item the traveller named that you did not plan. Give each item one line with the reason: tourist trap, daylight, distance, pace, closed, or cost. Example: "Camera Obscura: tourist trap, £22 for 1 hour; Calton Hill gives a better view free." Keep the list to a maximum of 6 lines.
 
 ## 6. Changes
 
