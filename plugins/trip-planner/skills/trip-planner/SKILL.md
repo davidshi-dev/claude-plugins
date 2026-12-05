@@ -97,8 +97,8 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 ### Day structure
 
-- **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the airport is far from the base, use the travel-day rules. A must-see on the route is one of the stops.
-- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. Arrive 60 minutes before the next fixed item.
+- **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes, use the travel-day rules instead. A must-see on the route is one of the stops.
+- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day.
 - **Middle days:** plan 3 or 4 items, with meals and buffers. Add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
@@ -133,7 +133,7 @@ Do these steps before you put items on days:
 
 ### Car or no car
 
-Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car.
+Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car. If the return point is not chosen, recommend it.
 
 Decide for each part of the trip. Example: "Car for the 3 days in the mountains. No car in the city."
 
@@ -214,7 +214,7 @@ The plan has a few fixed items and many options. It is not a timetable.
 - **Exact times for fixed items only:** flights, trains, car hire, booked or timed tickets, last entry and sunset.
 - **Approximate times for all other items:** write "~10:00". The traveller can move these items.
 - **Buffers:**
-  - Add 30 minutes before each fixed item, and 60 minutes before a paid timed entry.
+  - Arrive 15 minutes before a timed entry. If the journey to it is more than 30 minutes or uses a car, arrive 30 minutes before.
   - For flights, trains and car returns, use the times in "Day structure" and "Transport between places".
   - Between two fixed items, always include a buffer and the transfer time.
   - Keep approximately 15% of each active day free.
@@ -237,7 +237,7 @@ Write a maximum of 150 words for each day, without the header and the route line
 ### Summary
 Write the summary last, and put it first in the output. Write a maximum of 10 lines, in this order:
 
-1. Urgent bookings.
+1. The 3 most urgent bookings. The checklist has the full list.
 2. Conflicts from section 1.
 3. The bases and the car decision.
 4. The 3 highlights.
@@ -277,7 +277,7 @@ Each day block contains:
   - Write "~€20" for an estimated price.
   - Use 🔒 and an exact time for a fixed item. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
-- A ✂️ cut line, a ➕ extras line, and the day cost for each person.
+- A ✂️ cut line, a ➕ extras line, and the day cost for each person. Put hill climbs and other harder options in the ➕ extras line.
 
 Do not fill the free time.
 
@@ -309,13 +309,13 @@ Give one table for the whole group. Do not include items that are paid (flights,
 Under the table, write one line: where to cut if over budget, or where to upgrade if under budget. If you checked a pass, write the calculation in one line.
 
 ### Map links
-Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=transit`.
+Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=<mode>`. Use `driving` for places that the traveller drives to. Use `walking` or `transit` for other places.
 
 ### Assumptions and open questions
 List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
 
 ### Left out
-List the well-known items that you did not plan, and each item that the traveller named and you did not plan. Give one line for each item with the reason: tourist trap, daylight, distance, pace, closed or cost. Example: "Tower viewing deck: tourist trap, €25 for 20 minutes; the hill park nearby has the same view free." Write a maximum of 6 lines.
+List each item that the traveller named and you did not plan. Then list the strongest items from the long list (route optimisation, step 1) that match the interests and that you did not plan. Include seasonal events and evening items. Give one line for each item with the reason: tourist trap, daylight, distance, pace, closed or cost. Example: "Tower viewing deck: tourist trap, €25 for 20 minutes; the hill park nearby has the same view free." Write a maximum of 6 lines.
 
 ## 6. Changes
 
