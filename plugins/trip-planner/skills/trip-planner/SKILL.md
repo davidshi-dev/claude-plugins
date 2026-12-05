@@ -400,7 +400,7 @@ Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid
 **Plan tab (details).** Freeze row 1. Columns:
 `Day | Start | End | Activity | Category | Getting there | Cost pp | Booking | If closed, wet or late | Notes`
 
-- Day: "Sun 27 Dec". This text must match the grid headers.
+- Day: a real date (a number), with the format `ddd d mmm` so that it shows "Sun 27 Dec". Do not write the day as text: text dates do not sort.
 - Start and End: times, as numbers with the format `hh:mm`. Use times on the half hour (example: 09:00, 09:30). If an item goes past midnight, end it at 23:59.
 - Activity: the item name, short.
 - Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
@@ -417,10 +417,11 @@ Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid
 - `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$M$1="","",Plan!$M$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
 - Row 3: the base for each night, written in.
 - `A4`: `=TIME(6,0,0)`. `A5` to `A39`: the cell above + `TIME(0,30,0)`. This gives 06:00 to 23:30.
+- Data validation: on `Plan!A2:A`, a dropdown from `=Itinerary!$B$2:$O$2`. On `Plan!E2:E`, a dropdown of the 5 categories. No validation on the other columns. If you insert columns, clear the validation that they copy.
 - `B4`: one formula fills the grid. The item name goes in its start row, and "hh:mm to hh:mm" goes in the next row:
-  `=MAKEARRAY(36,14,LAMBDA(r,c,LET(d,INDEX($B$1:$O$1,1,c),t,INDEX($A$4:$A$39,r,1),IF(d="","",IFERROR(INDEX(FILTER(Plan!$D$2:$D,Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-t)<0.0001),1),IFERROR(INDEX(FILTER(TEXT(Plan!$B$2:$B,"hh:mm")&" to "&TEXT(Plan!$C$2:$C,"hh:mm"),Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-(t-1/48))<0.0001,Plan!$C$2:$C>t+0.0001),1),""))))))`
+  `=MAKEARRAY(36,14,LAMBDA(r,c,LET(d,INDEX($B$2:$O$2,1,c),t,INDEX($A$4:$A$39,r,1),IF(d="","",IFERROR(INDEX(FILTER(Plan!$D$2:$D,Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-t)<0.0001),1),IFERROR(INDEX(FILTER(TEXT(Plan!$B$2:$B,"hh:mm")&" to "&TEXT(Plan!$C$2:$C,"hh:mm"),Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-(t-1/48))<0.0001,Plan!$C$2:$C>t+0.0001),1),""))))))`
 - Colour each category with a conditional format on `B4:O39`. Use this custom formula, with the category name at the end:
-  `=COUNTIFS(INDIRECT("Plan!$A$2:$A"),B$1,INDIRECT("Plan!$B$2:$B"),"<="&($A4+0.0001),INDIRECT("Plan!$C$2:$C"),">"&($A4+0.0001),INDIRECT("Plan!$E$2:$E"),"Travel")>0`
+  `=COUNTIFS(INDIRECT("Plan!$A$2:$A"),B$2,INDIRECT("Plan!$B$2:$B"),"<="&($A4+0.0001),INDIRECT("Plan!$C$2:$C"),">"&($A4+0.0001),INDIRECT("Plan!$E$2:$E"),"Travel")>0`
   Colours: Travel blue `#D5E3EF`, Activity green `#D9EAD2`, Food & drink orange `#FBE4CD`, Tour / ticket purple `#E3D6EF`, Accommodation grey `#E8E8E8`.
 - Header rows 1 and 2: dark blue `#1F3863`, white bold text. Row 3: light blue `#DCE2ED`. Column A: light grey, size 9. Grid cells: size 9, wrapped, top aligned. Columns: A 110 px, the days 165 px.
 
