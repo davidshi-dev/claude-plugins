@@ -47,14 +47,14 @@ For other facts, use these defaults and tell the traveller:
 
 What the traveller asks for always replaces a default. Example: "quiet evenings" replaces the evening item.
 
-**Activity trips.** If one activity fills each day (skiing, diving, golf, surfing), plan the days around that activity. Each activity day has the activity, meals, and the traveller's choice for the evening. Do not add sightseeing items. Research these facts for the activity:
+**Activity trips.** If one activity fills each day (skiing, diving, golf, surfing), plan the days around that activity. Each activity day has the activity, meals, and the traveller's choice for the evening. The pace rule (3 or 4 items) does not apply. Do not add sightseeing items. In route optimisation step 1, search only for evening and bad-weather options. Lifts and gondolas are part of the activity, not transit. Research these facts for the activity:
 
 - Operating hours, and the last way back (example: the last lift down).
 - Areas that suit the traveller's level, and the ways back to the base at that level.
 - Lessons: the days they run, group or private, and booking lead times.
-- Equipment hire: where, the price, and the best time to collect it.
+- Equipment hire: where, the price, and the best time to collect it. If the shop lets you collect the evening before at no extra charge, plan that.
 - Passes: what each person needs, how to collect or redeem it, and the cheapest valid combination. If the access depends on the pass type (example: full pass or local pass), ask the traveller which type they have.
-- Lessons: compare group and private lessons. Recommend group lessons unless the budget allows private lessons or no group fits the dates.
+- Lessons: compare group and private lessons by the price for each person. If the traveller states a preference, follow it. If not, recommend the cheaper option for each person. If no group fits the dates, say so and give the cheapest other option.
 
 If a unique item is past a mobility limit, show the item as an option with an easier alternative. Do not make the item a main item.
 
@@ -108,7 +108,7 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 ### Day structure
 
-- **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes, use the travel-day rules instead. A must-see on the route is one of the stops.
+- **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
 - **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day.
 - **Middle days:** plan 3 or 4 items, with meals and buffers. Add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
@@ -225,11 +225,11 @@ Add time to all estimates:
   - The queue is long for a short visit.
   - Recent reviews say it is overrated or too crowded.
   If the traveller asks for a trap, give your opinion in one line and give a better alternative.
-- **Passes:** recommend a pass or combined ticket only if it costs less for this plan. Show the calculation, and give the saving as one number in local and home currency. Do not count a refund or discount that you did not verify.
+- **Passes:** recommend a pass or combined ticket only if it costs less for this plan. Show the calculation, and give the saving as one number in local and home currency. Do not count a refund or discount that you did not verify: use the full price, and add the refund as a note.
 - **Free items:** show free entry days, free museums and free viewpoints.
 - **Groups:** for 3 or more people, compare one taxi with the total of the tickets.
 - **Where to spend:** pay more where the money makes the experience better. Examples: a skip-the-line ticket for a 2-hour queue, or a taxi after a long walk.
-- **Contingency:** add 10–15% to the total.
+- **Contingency:** add 12% to the total.
 
 ### Flexibility
 
