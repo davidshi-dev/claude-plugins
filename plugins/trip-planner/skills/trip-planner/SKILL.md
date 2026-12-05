@@ -110,26 +110,29 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 Do these steps before you put items on days:
 
-1. Make a long list of candidate places, with their locations. Search for each of these:
-   - The top things to do, and the unusual or local things to do.
-   - Activities for each interest (example: for "light activities": coasters, farms, boat trips).
-   - Things to do in this season and on the trip dates.
-   - Things to do in the evening: tours, shows, markets.
+1. Make a long list of candidate places, with their locations. Do a separate search for each of these, in each zone:
+   - The top things to do.
+   - Unique things: experiences that only this destination has. Examples: local animals (farm visits, herds, hides), local history and legends (ghost tours, underground streets), local traditions.
+   - Activities and adventure: coasters, toboggans, zip lines, boat trips, guided outdoor trips, at the traveller's level.
+   - Nature: walks, lochs and lakes, beaches, viewpoints, wildlife.
+   - Seasonal events on the trip dates: Christmas markets, festivals, light shows, seasonal openings.
+   - Evening things to do: tours, shows, markets, night views.
    - Food: local dishes and the places that serve them.
-   Make the list 2 to 3 times longer than the plan needs. Then choose.
-2. Put the places into zones. A zone is a neighbourhood, valley or town. Record the travel time between zones and to the base.
-3. Give each day one zone, or two adjacent zones. Use one of these two route shapes for each day:
+   Do one more search for each interest that the traveller gives. Make the list 2 to 3 times longer than the plan needs. Then choose.
+2. Check the coverage before you choose. Each interest that the traveller gives must have items in the plan in proportion to its priority. Each seasonal event on the dates near a base must be in the plan, in the extras, or in "Left out". If the traveller asks for unique things, give each day a minimum of one unique item.
+3. Put the places into zones. A zone is a neighbourhood, valley or town. Record the travel time between zones and to the base.
+4. Give each day one zone, or two adjacent zones. Use one of these two route shapes for each day:
    - A loop that starts and ends at the base.
    - A line out to the far point, then one journey back.
-4. In a day, go to the far point first. Then come back toward the base, dinner or the evening item. Do not cross the city or region two times in a day.
-5. Put the zones in order across the trip:
+5. In a day, go to the far point first. Then come back toward the base, dinner or the evening item. Do not cross the city or region two times in a day.
+6. Put the zones in order across the trip:
    - **One base:** use a hub-and-spoke pattern. Do the far day trips early. Keep the near zones for light days and the last day.
    - **More than one base, or a road trip:** move in one direction and end near the departure airport. Do not go back to a region. If an open-jaw route (into one city and out of a different city) stops backtracking, say so. If the flights are booked, say this in one line only.
    - **Fixed items:** use the booked and timed items to put zones on days.
    - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
-6. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception, but the last day is not. If a day is over the limit, change the zones or remove the place that is far from the others.
-7. If a must-see or unique place is over the limit, do not remove it. Show it as an option with its cost in one line (example: "+3 h by train"). The traveller decides.
-8. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
+7. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception, but the last day is not. If a day is over the limit, change the zones or remove the place that is far from the others.
+8. If a must-see or unique place is over the limit, do not remove it. Show it as an option with its cost in one line (example: "+3 h by train"). The traveller decides.
+9. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
 ### Car or no car
 
@@ -147,10 +150,18 @@ Compare these points for each part:
 
 Recommend a car if it gets to unique places or saves 1 hour or more each day. The cost must be acceptable for the tier. Recommend no car in a city with good transit and expensive parking. If the car is necessary for only 1 or 2 days, compare a short hire with a guided tour.
 
+Plan the hire times to pay for the fewest days. Hire companies charge for each 24-hour period from the collection time:
+
+- Count the 24-hour periods from the collection time to the return time. Give the count in the car section.
+- Plan the return before the end of the last period. Example: collect at 12:30, return by 12:30 on the last car day.
+- If a return 1 or 2 hours later adds a full day, move items so that the car goes back in time. Use the company's grace period only if you verified it.
+- If one extra day costs less than the time it saves (example: a taxi and a train), say so and recommend it.
+- Collect the car when the plan first needs it, not on arrival, if that removes a day.
+
 Recommend the return point:
 
 - If the next base is in a city centre, return the car at the branch nearest to the base. This is usually at the main train station.
-- Return the car before the city sightseeing starts.
+- Return the car before the city sightseeing starts, and before the end of the last 24-hour period.
 - Recommend an airport return only if the next base is near the airport, or the city return costs much more.
 - Check the branch hours on the return date. Give the time from the return point to the base.
 
