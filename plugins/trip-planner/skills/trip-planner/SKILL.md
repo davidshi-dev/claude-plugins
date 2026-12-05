@@ -16,6 +16,7 @@ The traveller sets the flights and dates. You get the most from their time and m
 
 Compare today's date and time with the trip dates. Then use one mode:
 
+- **Open dates:** the traveller has not chosen the dates. Read [references/open-dates.md](references/open-dates.md) and use it.
 - **Planning:** the trip starts in more than 7 days. Use sections 1 to 5.
 - **Final check:** the trip starts in 7 days or less. Use section 7, "Final check".
 - **On the trip:** today is a trip date. Use section 7, "On the trip". Do not show the full plan again.
