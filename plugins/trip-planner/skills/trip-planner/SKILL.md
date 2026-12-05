@@ -389,27 +389,36 @@ When planning ends, put the plan in a Google Sheet. The traveller uses the sheet
 - Make a new spreadsheet with the name "<Destination> <Mon YYYY> trip". Never overwrite a sheet that you did not make.
 - If no Google Sheets or Google Drive connector is available, tell the traveller. Give each tab as a CSV block to import.
 
-### Tabs
-Make 3 tabs. Freeze the header row and make it bold. Wrap the text. Give one row for each item, in date and time order.
+### Layout
+Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid reads the list with formulas, so only the list needs edits.
 
-**Plan.** Columns:
-`Day | Date | Time | Fixed | Item | Why | Getting there | Cost pp | Booking | If closed or wet | Map | Status | Notes`
+**Fastest way:** if the traveller has an earlier trip sheet with this layout, copy that sheet. Clear `Plan!A2:F`, write the new rows, set `Plan!I1` and `Plan!I2`, and change the base names in `Itinerary!B3:O3`.
 
-- Day: "Day 3 · Thu 14 May".
-- Time: "~09:00" for an approximate time, "09:30" for a fixed item.
-- Fixed: "🔒" for a fixed item. Other items have an empty cell.
-- Getting there: the method, time and cost from the previous stop (example: "🚆 40 min · €2.50").
-- Booking: "✅ booked", "⚠️ book by 1 May", or empty.
-- Map: a Google Maps link with the destination only.
-- Status: empty at first. During the trip: "Done", "Skipped" or "Moved to Day 5".
-- Put the cut line and the extras in rows with the item names "✂️ If late" and "➕ Extras".
+**Plan tab (details).** Freeze row 1. Columns:
+`Day | Start | End | Activity | Category | Notes`
 
-**Bookings.** Columns: `Deadline | Item | Date used | Status | Cost | Link | Notes`. Use the book-by checklist, in deadline order.
+- Day: "Sun 27 Dec". This text must match the grid headers.
+- Start and End: times, as numbers with the format `hh:mm`. Use times on the half hour (example: 09:00, 09:30). If an item goes past midnight, end it at 23:59.
+- Activity: the item name, short.
+- Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
+- Notes: one line with the cost, "⚠️ Book by <date>" or "Booked", hours to know, the backup if closed or wet, "If late: …" and "Extra: …".
+- One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
+- `H1` "Trip starts", `I1` the first date. `H2` "Number of days", `I2` the number of days.
 
-**Info.** Rows for: each base with its address and check-in time, car collection and return (place, time, phone), the budget table, the weather swaps, and local emergency numbers.
+**Itinerary tab (overview grid).** Freeze 3 rows and column A. Hide the gridlines.
+
+- `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$I$1="","",Plan!$I$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
+- Row 3: the base for each night, written in.
+- `A4`: `=TIME(6,0,0)`. `A5` to `A39`: the cell above + `TIME(0,30,0)`. This gives 06:00 to 23:30.
+- `B4`: one formula fills the grid. The item name goes in its start row, and "hh:mm to hh:mm" goes in the next row:
+  `=MAKEARRAY(36,14,LAMBDA(r,c,LET(d,INDEX($B$1:$O$1,1,c),t,INDEX($A$4:$A$39,r,1),IF(d="","",IFERROR(INDEX(FILTER(Plan!$D$2:$D,Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-t)<0.0001),1),IFERROR(INDEX(FILTER(TEXT(Plan!$B$2:$B,"hh:mm")&" to "&TEXT(Plan!$C$2:$C,"hh:mm"),Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-(t-1/48))<0.0001,Plan!$C$2:$C>t+0.0001),1),""))))))`
+- Colour each category with a conditional format on `B4:O39`. Use this custom formula, with the category name at the end:
+  `=COUNTIFS(INDIRECT("Plan!$A$2:$A"),B$1,INDIRECT("Plan!$B$2:$B"),"<="&($A4+0.0001),INDIRECT("Plan!$C$2:$C"),">"&($A4+0.0001),INDIRECT("Plan!$E$2:$E"),"Travel")>0`
+  Colours: Travel blue `#D5E3EF`, Activity green `#D9EAD2`, Food & drink orange `#FBE4CD`, Tour / ticket purple `#E3D6EF`, Accommodation grey `#E8E8E8`.
+- Header rows 1 and 2: dark blue `#1F3863`, white bold text. Row 3: light blue `#DCE2ED`. Column A: light grey, size 9. Grid cells: size 9, wrapped, top aligned. Columns: A 110 px, the days 165 px.
 
 ### After the sheet exists
 - Give the link in the chat. Tell the traveller to save the link on their phone.
 - When the plan changes in the chat, update the changed rows. Do not make a new sheet.
-- During the trip, update the sheet after each change: set the status, change the times, and add the moved items. Do not ask before you update the trip sheet. Do not edit other sheets.
+- During the trip, update the `Plan` tab after each change: change the times, add the moved items, and add "Done" or "Skipped" to the notes. Do not ask before you update the trip sheet. Do not edit other sheets.
 - If the traveller edits the sheet, the sheet is correct. Read the sheet again before you change it.
