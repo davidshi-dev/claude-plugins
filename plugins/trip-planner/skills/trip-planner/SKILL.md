@@ -146,7 +146,7 @@ Do these steps before you put items on days:
 
 ### Car or no car
 
-Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car. If the return point is not chosen, recommend it.
+Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car. If the times or the return point can still change, recommend them.
 
 Decide for each part of the trip. Example: "Car for the 3 days in the mountains. No car in the city."
 
@@ -167,6 +167,7 @@ Plan the hire times to pay for the fewest days. Hire companies charge for each 2
 - If a return 1 or 2 hours later adds a full day, move items so that the car goes back in time. Use the company's grace period only if you verified it.
 - If one extra day costs less than the time it saves (example: a taxi and a train), say so and recommend it.
 - Collect the car when the plan first needs it, not on arrival, if that removes a day.
+- Fewer hire days wins over the travel-day stops. Offer the extra day as an option with its cost and what it adds.
 
 Recommend the return point:
 
@@ -263,8 +264,7 @@ Write the summary last, and put it first in the output. Write a maximum of 10 li
 3. The bases and the car decision.
 4. The 3 highlights.
 5. The main risk.
-6. The total cost compared with the budget.
-7. If a good event happens on a date when the traveller is in a different place, one line.
+6. The total cost compared with the budget. If the traveller gives no budget, give the total only.
 
 ### Where to stay
 Give the recommendation and the alternatives from section 3, in a maximum of 4 lines for each base. For a booked base, write one line and no alternatives.
@@ -273,7 +273,7 @@ Give the recommendation and the alternatives from section 3, in a maximum of 4 l
 Write 3 lines: the recommendation with the return point, the cost of each option, and the time difference.
 
 ### Day by day
-Write one block for each day. Example:
+Write one block for each day. Use the local currency, not the currency in this example:
 
 ```
 **Day 3 · Thu 14 May · Sintra** 🛏 Lisbon, Chiado · ☀ 06:30–20:35
