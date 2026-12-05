@@ -1,12 +1,12 @@
 # Open dates
 
-Use this file when the traveller has not chosen the dates. The result is 2 or 3 date windows, a recommended trip length, flight prices, a high-level outline of what is possible, and where to stay.
+Use this file when the traveller has not chosen the dates. Give 2 or 3 date windows, a recommended trip length, flight prices, a high-level outline of what is possible, and where to stay.
 
-Do not make a day-by-day plan in this mode. Do not give times, a book-by checklist for activities, or a detailed budget. Make the day-by-day plan with SKILL.md sections 1 to 5 only when the dates are fixed and the flights and accommodation are booked.
+Do not make a day-by-day plan in this mode. Do not give times, a book-by checklist for activities, or a detailed budget. Make the day-by-day plan with SKILL.md sections 1 to 5 only after the traveller books the flights and the accommodation.
 
 ## Intake
 
-Get these facts. Use facts that the conversation or memory already gives.
+Get these facts. Use the facts that the conversation or memory gives.
 
 - Origin city and region. Public holidays can change by region (example: England and Scotland have different bank holidays).
 - Destination, or a list of destinations to compare.
@@ -24,7 +24,7 @@ For the destination and the interests, find the good and bad months:
 - Weather for the interests (example: snow depth for skiing, rain season, daylight hours).
 - Events and festivals that add value, and events that make prices high.
 - Seasonal closures (example: mountain passes, island ferries, attractions closed in winter).
-- Crowds and prices: peak, shoulder and low season. Shoulder season is usually the best value.
+- Crowds and prices: peak, shoulder and low season. The shoulder season usually gives the most for the money.
 - If the travellers have no school-age children, avoid the origin's school holidays. Prices are higher then.
 
 Keep only the months that are good for the main interests.
@@ -38,7 +38,7 @@ Use the route optimisation in SKILL.md section 4. List the zones that match the 
 - If the flight is 8 hours or more, or crosses 5 or more time zones, add 1 day for recovery.
 - Give 3 lengths: minimum (only the top zones), recommended, and ideal (all the zones without rush).
 
-Do not recommend a length that is shorter than the recommended length only to use less annual leave. Say what each extra day adds (example: "+1 day: Isle of Skye").
+Do not recommend a length that is shorter than the recommended length only to use less annual leave. Say what each extra day adds (example: "+1 day: a second island").
 
 ## 3. Use public holidays to save annual leave
 
@@ -58,11 +58,11 @@ Search Google Flights, Skyscanner and Momondo for each candidate window:
 - Use the flexible date or month view to find the cheapest days near each window.
 - Check all the airports near the origin and the destination. Check open-jaw routes (into one city, out of another) if the trip moves in one direction.
 - Compare direct flights and flights with 1 stop. Count the total time door to door, the connection risk and the bag fees.
-- On the value tier, show the business price for flights of 6 hours or more. Recommend business if the price difference is worth the saved energy (example: a lie-flat seat on a night flight saves a recovery day).
+- On the value tier, show the business price for flights of 6 hours or more. Recommend business if the energy it saves is worth the price difference. Example: a lie-flat seat on a night flight saves a recovery day.
 - Write the date and time when you checked the prices. Prices change.
 - Check the accommodation price for each window. A cheap flight in an expensive event week is not good value.
 
-If you cannot get a live price from a site, give your best estimate with "~" and give a search link for each window:
+If a site does not give a live price, give your best estimate with "~". Then give a search link for each window:
 
 - Google Flights: `https://www.google.com/travel/flights?q=Flights+from+<ORIGIN>+to+<DEST>+on+<YYYY-MM-DD>+returning+<YYYY-MM-DD>`
 - Skyscanner: `https://www.skyscanner.net/transport/flights/<origin>/<dest>/<yymmdd>/<yymmdd>/`
@@ -72,10 +72,10 @@ If you cannot get a live price from a site, give your best estimate with "~" and
 Keep the output short. Use this form for each window:
 
 ```
-**Option A · Thu 1 Apr – Mon 12 Apr 2027 · 12 days · 4 leave days (3.0 days/leave day)**
+**Option A · Fri 26 Mar – Sun 4 Apr 2027 · 10 days · 4 leave days (2.5 days/leave day)**
 Uses Good Friday and Easter Monday. Shoulder season: ~16°C, few crowds.
 ✈️ LHR → KIX direct · ~£780 economy · ~£2,900 business (lie-flat, night flight) · checked 5 Dec 18:00
-🏨 Hotels ~normal price · Cherry blossom peak ~3–10 Apr
+🏨 Hotels ~normal price · Cherry blossom peak ~late Mar–early Apr
 Verdict: best value. Business worth it on the way out (night flight, saves day 1).
 ```
 
