@@ -1,6 +1,8 @@
 # Open dates
 
-Use this file when the traveller has not chosen the dates. The result is 2 or 3 date windows, a recommended trip length, and flight prices. When the traveller chooses a window, plan the trip with SKILL.md sections 1 to 5.
+Use this file when the traveller has not chosen the dates. The result is 2 or 3 date windows, a recommended trip length, flight prices, a high-level outline of what is possible, and where to stay.
+
+Do not make a day-by-day plan in this mode. Do not give times, a book-by checklist for activities, or a detailed budget. Make the day-by-day plan with SKILL.md sections 1 to 5 only when the dates are fixed and the flights and accommodation are booked.
 
 ## Intake
 
@@ -81,4 +83,8 @@ Then give:
 
 - The recommended trip length with the 3 lengths and what each extra day adds.
 - One recommendation: "Go in Option A because …".
-- The next step: "Book the flights, then I plan the trip." When the traveller confirms the dates, continue with SKILL.md section 1.
+- **What is possible:** a high-level outline for the recommended length. Give one line for each base or zone, with the number of nights and the main reasons to go. Example: "Kyoto, 4 nights: temples at opening time, Arashiyama, a kaiseki dinner." Do not put items on days. If a window changes what is possible (example: cherry blossom, a festival, a closed pass), say so in one line for each window.
+- **Where to stay:** for each base, give the recommended area and 1 alternative, using SKILL.md section 3. Give the price level for the recommended window.
+- **Car or no car:** one line, using SKILL.md section 4 "Car or no car".
+- **Book now:** only the items that the dates depend on: flights, accommodation, and events that sell out before the trip can be planned (example: festival tickets).
+- **Next step:** "Book the flights and the accommodation. Then send me the booked dates, flight times and hotel areas, and I make the day-by-day plan." Do not start SKILL.md sections 1 to 5 before the bookings are confirmed.
