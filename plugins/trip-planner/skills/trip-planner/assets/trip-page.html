@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip plan</title>
+</head>
+<body>
+<script id="logic">
+const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+const fmt = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, n = ((m % 60) + 60) % 60; return String(h).padStart(2, '0') + ':' + String(n).padStart(2, '0'); };
+const ceil5 = m => Math.ceil(m / 5) * 5;
+
+// Items of one day, main and not skipped, sorted by order. Order is the traveller's: fixed items are never re-sorted.
+function layoutDay(dayStart, items, opts = {}) {
+  const sunset = opts.sunset ? toMin(opts.sunset) : null;
+  let cursor = toMin(dayStart), prev = 'base';
+  return items.map(it => {
+    const travel = it.travelMin || 0, arrive = cursor + travel;
+    let start, clashMin = 0;
+    if (it.fixedTime) {
+      start = toMin(it.fixedTime);
+      const buffer = travel > 30 || it.travelMode === 'car' ? 30 : 15;
+      clashMin = Math.max(0, arrive + buffer - start);
+    } else start = ceil5(arrive);
+    const end = start + (it.durationMin || 0);
+    const row = {
+      id: it.id, start, end, fixed: !!it.fixedTime, clashMin,
+      staleTravel: (it.travelFrom ?? prev) !== prev,
+      afterDark: !!(it.outdoor && sunset !== null && end > sunset),
+    };
+    cursor = end; prev = it.id;
+    return row;
+  });
+}
+
+function nextOrder(before, after) {
+  if (before === undefined && after === undefined) return 1;
+  if (before === undefined) return after - 1;
+  if (after === undefined) return before + 1;
+  return (before + after) / 2;
+}
+
+const ll = p => p.lat + ',' + p.lng;
+function mapsDayUrl(base, items, mode) {
+  const stops = items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
+  const q = new URLSearchParams({ api: '1' });
+  if (base && typeof base.lat === 'number') q.set('origin', ll(base));
+  if (stops.length) q.set('destination', ll(stops[stops.length - 1]));
+  if (stops.length > 1) q.set('waypoints', stops.slice(0, -1).map(ll).join('|'));
+  if (mode) q.set('travelmode', mode);
+  return 'https://www.google.com/maps/dir/?' + q.toString();
+}
+
+// Equirectangular, x scaled by cos(mean latitude), fitted to the box with north up.
+function project(points, w, h, pad) {
+  if (!points.length) return [];
+  const k = Math.cos(points.reduce((s, p) => s + p.lat, 0) / points.length * Math.PI / 180);
+  const xs = points.map(p => p.lng * k), ys = points.map(p => p.lat);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = Math.min((w - 2 * pad) / ((x1 - x0) || 1e-9), (h - 2 * pad) / ((y1 - y0) || 1e-9));
+  const ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+  return points.map((p, i) => ({ x: ox + (xs[i] - x0) * s, y: h - oy - (ys[i] - y0) * s }));
+}
+
+const DONE = new Set(['Booked', 'No booking needed']);
+function bookBy(items) {
+  const key = i => [i.booking === 'Book now' ? 0 : 1, i.bookBy || '9999', i.day || '9999'];
+  return items.filter(i => i.booking && !DONE.has(i.booking)).sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let n = 0; n < 3; n++) if (ka[n] !== kb[n]) return ka[n] < kb[n] ? -1 : 1;
+    return 0;
+  });
+}
+</script>
+</body>
+</html>

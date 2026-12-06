@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../skills/trip-planner/assets/trip-page.html', import.meta.url), 'utf8');
+const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
+const L = vm.createContext({ URLSearchParams });
+// top-level const/let are not context properties; expose them for the tests
+vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt})', L);
+const pick = (rows, k) => rows.map(r => [r.id, L.fmt(r.start), L.fmt(r.end), r[k]]);
+
+test('items follow each other with travel, rounded up to 5 minutes', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'a', durationMin: 60 },
+    { id: 'b', durationMin: 30, travelMin: 12, travelFrom: 'a' },
+  ]);
+  assert.deepEqual(pick(rows, 'staleTravel'), [['a', '09:00', '10:00', false], ['b', '10:15', '10:45', false]]);
+});
+
+test('a reachable fixed item keeps its time with no clash', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'a', durationMin: 60 },
+    { id: 'p', fixedTime: '11:00', durationMin: 120, travelMin: 20, travelFrom: 'a' },
+  ]);
+  assert.deepEqual(pick(rows, 'clashMin')[1], ['p', '11:00', '13:00', 0]);
+  assert.equal(rows[1].fixed, true);
+});
+
+test('a fixed item before the day can reach it clashes by the shortfall plus 15 min buffer', () => {
+  const rows = L.layoutDay('10:00', [{ id: 'p', fixedTime: '09:30', durationMin: 60 }]);
+  assert.deepEqual(pick(rows, 'clashMin'), [['p', '09:30', '10:30', 45]]);
+});
+
+test('travel over 30 min or by car uses a 30 min buffer', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'a', durationMin: 60 },
+    { id: 'p', fixedTime: '11:00', durationMin: 60, travelMin: 40, travelMode: 'car', travelFrom: 'a' },
+  ]);
+  assert.equal(rows[1].clashMin, 10);
+});
+
+test('travel measured from another item is stale after a reorder', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'a', durationMin: 60 },
+    { id: 'b', durationMin: 30, travelMin: 10, travelFrom: 'x' },
+  ]);
+  assert.equal(rows[1].staleTravel, true);
+});
+
+test('an empty day lays out to nothing', () => {
+  assert.deepEqual(L.layoutDay('09:00', []), []);
+});
+
+test('an outdoor item ending after sunset is after dark', () => {
+  const rows = L.layoutDay('15:00', [
+    { id: 'w', durationMin: 120, outdoor: true },
+    { id: 'd', durationMin: 60 },
+  ], { sunset: '15:45' });
+  assert.equal(rows[0].afterDark, true);
+  assert.equal(rows[1].afterDark, false);
+});
+
+test('nextOrder puts an item between, before or after its neighbours', () => {
+  assert.equal(L.nextOrder(1, 2), 1.5);
+  assert.equal(L.nextOrder(undefined, 1), 0);
+  assert.equal(L.nextOrder(3), 4);
+  assert.equal(L.nextOrder(), 1);
+});
+
+test('mapsDayUrl routes from the base through placed stops only', () => {
+  const url = L.mapsDayUrl({ lat: 57.19, lng: -3.83 }, [
+    { lat: 57.13, lng: -3.67 },
+    { title: 'Rest at the base' },
+    { lat: 57.2, lng: -3.8 },
+    { lat: 57.3, lng: -3.9 },
+  ], 'transit');
+  const u = new URL(url);
+  assert.equal(u.searchParams.get('origin'), '57.19,-3.83');
+  assert.equal(u.searchParams.get('destination'), '57.3,-3.9');
+  assert.equal(u.searchParams.get('waypoints'), '57.13,-3.67|57.2,-3.8');
+  assert.equal(u.searchParams.get('travelmode'), 'transit');
+});
+
+test('project fits points in the box and keeps west to east order', () => {
+  const pts = L.project([{ lat: 55.95, lng: -3.19 }, { lat: 57.19, lng: -3.83 }, { lat: 56.4, lng: -3.4 }], 300, 200, 20);
+  for (const p of pts) {
+    assert.ok(p.x >= 20 && p.x <= 280, `x ${p.x}`);
+    assert.ok(p.y >= 20 && p.y <= 180, `y ${p.y}`);
+  }
+  assert.ok(pts[1].x < pts[2].x && pts[2].x < pts[0].x);
+  assert.ok(pts[1].y < pts[0].y, 'north is up');
+});
+
+test('bookBy lists open bookings with Book now first', () => {
+  const list = L.bookBy([
+    { id: 'f', booking: 'Booked' },
+    { id: 'a', booking: 'Book 1 week before', bookBy: '2026-12-21', day: '2026-12-28' },
+    { id: 'n', booking: 'No booking needed' },
+    { id: 'b', booking: 'Book now', day: '2026-12-31' },
+  ]);
+  assert.deepEqual(list.map(i => i.id), ['b', 'a']);
+});
