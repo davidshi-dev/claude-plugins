@@ -75,6 +75,8 @@ If web search is available, verify each fact that the plan uses:
 - Sunrise, sunset and typical weather for the dates.
 - Travel times and costs. Use operator, transit and venue sites first.
 - Ticket prices, and how far in advance each item needs booking.
+- Availability of each bookable item (tours, timed tickets, lessons, classes): open the operator's booking calendar and check the exact trip date. If the date is full, sold out or not running, do not plan the item: choose a different item, and add the first one to "Left out" with the reason. If you cannot see the calendar, mark the item ❓ and say what to check.
+- The operator's own booking page for each bookable item. Use the operator's site, not a reseller, unless the operator sells only through a reseller.
 - Events on the dates: festivals, markets, strikes and sports.
 - Forum threads about where to stay and what to skip.
 
@@ -116,7 +118,7 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
-- **Day shape:** put active items in the morning. End a busy day with a relaxing item at sunset (example: a sauna, a spa or a viewpoint).
+- **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base. Do not suggest a paid sauna or spa unless the traveller asks for one.
 - **Energy:** put strenuous days early in the trip. The traveller has more energy, and has time to move a day for bad weather. End the trip with an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
 ### Route optimisation
@@ -299,7 +301,7 @@ Each day block contains:
 
 - A header: day, date, zone, base and daylight hours. On a travel day, give the daylight hours at the destination.
 - A 🧭 route line: the stops in order, the method and minutes for each journey, the route shape and the transit check.
-- One line for each item: time, item, one reason, cost, and ⚠️ if it needs booking. If the travellers pay different amounts, give the cost for each person.
+- One line for each item: time, item, one reason, cost, and ⚠️ if it needs booking. For an item that needs booking, add the operator's booking link. If the travellers pay different amounts, give the cost for each person.
   - Write "~€20" for an estimated price.
   - Use 🔒 and an exact time for a fixed item. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
@@ -319,7 +321,7 @@ Put the nearest deadline first. If two items have the same deadline, put first t
 ✅ Booked     Flight LHR → LIS 12 May 08:15
 ```
 
-Mark each item ✅ booked, ☐ to book, or ❓ not verified. If you cannot find a lead time, write "~" before the deadline.
+Mark each item ✅ booked, ☐ to book, or ❓ not verified. If you cannot find a lead time, write "~" before the deadline. Give the operator's booking link on each ☐ line.
 
 ### Budget
 Give one table for the whole group. Do not include items that are paid (flights, trains, booked tickets), and name them under the table:
@@ -421,7 +423,8 @@ If the connector cannot upload files, make an empty spreadsheet and build the la
 - Cost pp: the cost for each person, "Free", or a price band (£, ££, £££).
 - Booking: one of `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. Pick the shortest lead time that is still safe. If the deadline is near or past, use `Book now`. Put an exact deadline in Notes (example: "Book by 12 Dec").
 - If closed, wet or late: the backup, or the cut ("Late: skip, keep the castle").
-- Notes: short. Hours to know, the reason to go, facts not verified ("(to confirm)"), and "Extra: …".
+- Notes: short. Hours to know, the reason to go, facts not verified ("(to confirm)"), "Extra: …", and the operator's booking link for an item that needs booking.
+- Leave a cell empty when it has nothing useful. Do not write "-", "n/a", "None" or a repeat of another cell. Example: a meal at the base has no Getting there, Booking or backup.
 - One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
 - `L1` "Trip starts", `M1` the first date. `L2` "Number of days", `M2` the number of days. Leave column K empty.
 
