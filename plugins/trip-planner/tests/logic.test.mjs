@@ -101,3 +101,11 @@ test('bookBy lists open bookings with Book now first', () => {
   ]);
   assert.deepEqual(list.map(i => i.id), ['b', 'a']);
 });
+
+test('bookBy works out the deadline from the lead time when no date is given', () => {
+  const list = L.bookBy([
+    { id: 'late', booking: 'Book 1 week before', day: '2026-12-31' },
+    { id: 'early', booking: 'Book 1 month before', day: '2026-12-31' },
+  ]);
+  assert.deepEqual(list.map(i => [i.id, i.deadline]), [['early', '2026-12-01'], ['late', '2026-12-24']]);
+});
