@@ -390,7 +390,7 @@ function viewDay(main) {
   const skipped = itemsOf(day).filter(i => i.status === 'skipped');
   main.append(h('div', { class: 'foot' },
     d.routeText && h('p', {}, h('span', { class: 'lbl' }, 'Route'), d.routeText + (changed ? ' (day changed: ask Claude to recheck)' : '')),
-    d.cutText && h('p', {}, h('span', { class: 'lbl' }, 'If late'), d.cutText),
+    d.cutText && h('p', {}, h('span', { class: 'lbl' }, 'Cut first'), d.cutText),
     extras.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Extras'), h('div', { class: 'extras' }, extras.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, '+ ' + x.title)))),
     skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title)))),
     d.swapText && h('p', {}, h('span', { class: 'lbl' }, 'Weather'), d.swapText),
