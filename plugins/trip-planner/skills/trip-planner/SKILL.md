@@ -23,7 +23,7 @@ Compare today's date with the trip dates. Then use one mode:
 - **On the trip:** today is a trip date. Use section 7. Do not show the full plan again.
 - **After the trip:** do not plan. Answer the question.
 
-If a trip page exists (section 8), the trip page is the plan. Read its data first. To find it, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
+If a trip page exists (section 8), the trip page is the plan. Read its data first. To find it, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
 
 ## 1. Intake
 
@@ -76,7 +76,7 @@ If web search is available, verify each fact that the plan uses:
 - Ticket prices, and how far in advance each item needs booking.
 - Availability of each bookable item (tours, timed tickets, lessons, classes): open the operator's booking calendar and check the exact trip date. If the date is full, sold out or not running, do not plan the item: choose a different item, and add the first one to "Left out" with the reason. If you cannot see the calendar, mark the item ❓ and say what to check.
 - The operator's own booking page for each bookable item. Use the operator's site, not a reseller, unless the operator sells only through a reseller.
-- Events on the dates: festivals, markets, strikes and sports.
+- Events on the dates: festivals, markets, strikes and sports, and the road closures and ticketed areas that they bring.
 - Forum threads about where to stay and what to skip.
 
 Use these rules for facts:
@@ -111,10 +111,10 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 ### Day structure
 
-- **Arrival day:** plan a maximum of one easy sightseeing item. Meals are not items. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
-- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day.
+- **Arrival day:** plan a maximum of one easy sightseeing item. Meals do not count as items for the pace. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. If the car collection time is booked, use the booked time. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
+- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day. If booked items make the day longer, say so in one line and add a rest of 1 to 2 hours.
 - **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
-- **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
+- **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening (an `Accommodation` item; it does not count for the pace). The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base.
@@ -145,7 +145,7 @@ Do these steps before you put items on days:
    - **More than one base, or a road trip:** move in one direction and end near the departure airport. Do not go back to a region. If an open-jaw route (into one city and out of a different city) stops backtracking, say so. If the flights are booked, say this in one line only.
    - **Fixed items:** use the booked and timed items to put zones on days.
    - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
-7. Check each day. Time in transit must be a maximum of 25% of the active hours. Travel days are the exception, but the last day is not. Do not count the journey to the departure airport or station. If a day is over the limit, change the zones or remove the place that is far from the others.
+7. Check each day. Time in transit must be a maximum of 25% of the active hours (from the day start to the end of the last item). Travel days are the exception, but the last day is not. Do not count the journey to the departure airport or station. If a day is over the limit, change the zones or remove the place that is far from the others.
 8. If a must-see or unique place is over the limit, do not remove it. Show it as an option with its cost in one line (example: "+3 h by train"). The traveller decides.
 9. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 

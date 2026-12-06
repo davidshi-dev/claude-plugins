@@ -25,7 +25,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `title` | The zone or theme of the day. Example: "Cairngorms" |
 | `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night, and its position |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
-| `start` | When the day starts. Default "09:00" |
+| `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
 | `routeText` | The 🧭 route line from section 5, as text |
 | `cutText` | The ✂️ cut line |
 | `swapText` | Weather swaps. Example: "Can swap with Wed. Needs a clear sky." |
@@ -43,11 +43,11 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `title`, `reason` | The item name, and one reason to go |
 | `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation` |
 | `durationMin` | Minutes at the item |
-| `fixedTime` | "HH:MM" for a booked or timed item (🔒). The page never moves it. If the traveller cannot arrive in time, the page shows a clash. If less than the buffer is left (section 4, "Flexibility"), the page shows "Tight" |
+| `fixedTime` | "HH:MM", the start of a booked or timed item (🔒). For a deadline ("return the car by 12:30"), set `fixedTime` to the deadline minus the time the item takes (12:00 for a 30-minute return). The page never moves it. If the traveller cannot arrive in time, the page shows a clash. If less than the buffer is left (section 4, "Flexibility"), the page shows "Tight" |
 | `notBefore` | "HH:MM" for an item that belongs to a time of day: a meal, a sunset item, an evening item, or an item after planned free time. The item never starts earlier. It starts later if the day runs late |
 | `lastStart` | "HH:MM", the last entry. The page shows a warning if the item starts later |
-| `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from last night's base for the first item. Not for a `Travel` item: its duration is the journey. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
-| `travelFrom` | The id of the item that the journey starts from, or `"base"`. If the order changes, the page shows the journey as "recheck" |
+| `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from last night's base for the first item. Not for a `Travel` item: its duration is the journey. The page does not check the buffer after a `Travel` item, so end a `Travel` item before a fixed item with the buffer to spare. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
+| `travelFrom` | The id of the item that the journey starts from, or `"base"`. Always write it: the page compares it with the item above to see that the order changed, and then shows the journey as "recheck" |
 | `lat`, `lng` | The position. Leave them out for an item with no place (example: a rest at the base). The page shows each placed item on the map |
 | `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Not for items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
@@ -63,10 +63,10 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}}` on the new artifact.
+2. Declare the capabilities `{"db": {}, "user": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct.
 3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
-5. Give the link. Tell the traveller to save the link on the phone.
+5. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
 
 ## Change the plan
 
