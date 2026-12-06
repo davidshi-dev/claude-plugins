@@ -1,6 +1,6 @@
 ---
 name: trip-planner
-description: Plans a trip. Recommends dates, where to stay and car hire, makes a flexible day-by-day plan with routes and costs, and changes the plan during the trip.
+description: Use when someone wants a trip planned or changed - dates, where to stay, car hire, a day-by-day plan with routes and costs, booking deadlines, the trip page they rearrange on a phone, or replanning during the trip.
 ---
 
 # Trip planner
@@ -45,7 +45,7 @@ For other facts, use these defaults and tell the traveller:
 - Flights and trains: booked.
 - Accommodation: not booked.
 - Must-do items, a skip list, dietary needs, and other bookings: none. Items on the skip list never anchor a day.
-- Done before: none. If memory or the conversation shows that the traveller did a once-only activity (examples: husky sledding, a reindeer visit, bungee jumping, skydiving, a hot-air balloon), do not suggest it again. In the first message with questions, ask: "Anything you have done before and do not want to repeat?"
+- Done before: none. If memory or the conversation shows that the traveller did a once-only activity (example: a skydive), do not suggest it again. In the first message with questions, ask: "Anything you have done before and do not want to repeat?"
 
 What the traveller asks for always replaces a default. Example: "quiet evenings" replaces the evening item.
 
@@ -53,10 +53,9 @@ What the traveller asks for always replaces a default. Example: "quiet evenings"
 
 - Operating hours, and the last way back (example: the last lift down).
 - Areas that suit the traveller's level, and the ways back to the base at that level.
-- Lessons: the days they run, group or private, and booking lead times.
 - Equipment hire: where, the price, and the best time to collect it. If the shop lets you collect the evening before at no extra charge, plan that.
 - Passes: what each person needs, how to collect or redeem it, and the cheapest valid combination. If the access depends on the pass type (example: full pass or local pass), ask the traveller which type they have.
-- Lessons: compare group and private lessons by the price for each person. If the traveller states a preference, follow it. If not, recommend the cheaper option for each person. If no group fits the dates, say so and give the cheapest other option.
+- Lessons: the days they run and the booking lead times. Compare group and private lessons by the price for each person. If the traveller states a preference, follow it. If not, recommend the cheaper option for each person. If no group fits the dates, say so and give the cheapest other option.
 
 If a unique item is past a mobility limit, show the item as an option with an easier alternative. Do not make the item a main item.
 
@@ -118,7 +117,7 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening. The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
-- **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base. Do not suggest a paid sauna or spa unless the traveller asks for one.
+- **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base.
 - **Energy:** put strenuous days early in the trip. The traveller has more energy, and has time to move a day for bad weather. End the trip with an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
 ### Route optimisation
@@ -127,8 +126,8 @@ Do these steps before you put items on days:
 
 1. Make a long list of candidate places, with their locations. Do a separate search for each of these, in each zone:
    - The top things to do.
-   - Unique things: experiences that only this destination has, or that it is known for. Examples: native or iconic animals (Highland cows in Scotland, a badger hide), local history and legends (ghost tours, underground streets), local traditions.
-     An activity that many places offer is not unique (examples: husky rides, reindeer visits, beach saunas, zip lines). Suggest it only if the traveller asks for it, or as an extra.
+   - Unique things: experiences that only this destination has, or that it is known for. Examples: native or iconic animals, local history and legends, local traditions.
+     An activity that many places offer is not unique. Suggest it only if the traveller asks for it, or as an extra.
    - Activities and adventure: coasters, toboggans, zip lines, boat trips, guided outdoor trips, at the traveller's level.
    - Nature: walks, lochs and lakes, beaches, viewpoints, wildlife.
    - Seasonal events on the trip dates: Christmas markets, festivals, light shows, seasonal openings.
@@ -307,8 +306,7 @@ Each day block contains:
   - Write "~€20" for an estimated price.
   - Use 🔒 and an exact time for a fixed item. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
-- A ✂️ cut line, a ➕ extras line, and the day cost for each person. Put long or steep hill walks (more than 2 hours) in the ➕ extras line. A short climb to one of the destination's top viewpoints (example: Lycabettus Hill, Athens) can be a main item if the traveller has no mobility limit. Give the time, the daylight it needs, and the easy alternative.
-- Do not plan a cold-water dip, a winter sea swim or a similar hard item unless the traveller asks for it.
+- A ✂️ cut line, a ➕ extras line, and the day cost for each person. Put hard items (walks of more than 2 hours, steep climbs, cold-water swims) in the ➕ extras line unless the traveller asks for them. A short climb to a top viewpoint can be a main item if the traveller has no mobility limit: give the time, the daylight it needs, and the easy alternative.
 
 Do not fill the free time.
 
