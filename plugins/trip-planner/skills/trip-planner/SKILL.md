@@ -11,7 +11,7 @@ Get the most from the traveller's time and money, and do not make the traveller 
 2. Make a flexible day-by-day plan with routes, transport and costs.
 3. List the items to book in advance, in deadline order.
 4. During the trip, change the plan for the current time, place, weather and energy.
-5. Put the plan in a trip sheet that the traveller uses during the trip.
+5. Put the plan on a trip page that the traveller changes on a phone during the trip.
 
 ## 0. Mode
 
@@ -23,7 +23,7 @@ Compare today's date with the trip dates. Then use one mode:
 - **On the trip:** today is a trip date. Use section 7. Do not show the full plan again.
 - **After the trip:** do not plan. Answer the question.
 
-If a trip sheet exists (section 8), the trip sheet is the plan. Read the trip sheet first. If you cannot find a plan, ask for the trip sheet link or the plan. If no plan exists, make a plan with sections 1 to 5.
+If a trip page exists (section 8), the trip page is the plan. Read its data first. To find it, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
 
 ## 1. Intake
 
@@ -254,6 +254,8 @@ The plan has a few fixed items and many options. It is not a timetable.
 
 ## 5. Output format
 
+The day-by-day plan goes on the trip page (section 8). Write the day blocks below in the chat only for the first draft, and only if the traveller wants to see it before the page exists. When the page exists, the chat gives the summary, where to stay, car or no car, the book-by checklist, the budget, the open questions, the left-out list, and the link. The day blocks are also the format for the item fields on the page and for the export.
+
 The traveller reads the plan on a phone:
 
 - Use short lists.
@@ -348,7 +350,7 @@ List each item that the traveller named and you did not plan. Then list the stro
 
 ## 6. Changes
 
-- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Show only the changed days and the checklist.
+- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page ([references/trip-page.md](references/trip-page.md), "Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link.
 - **Too many items:** if the traveller adds items past the pacing rules, give the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling the traveller.
 
 ## 7. Final check and on the trip
@@ -359,12 +361,12 @@ In the 7 days before the trip, do these steps:
 1. Get the weather forecast for each trip day. Move weather-dependent items to the days with the best forecast.
 2. Check closures, strikes, road works and timetable changes for the trip dates.
 3. Find the booking windows that open now (example: "slots open 7 days ahead"). Put them first.
-4. Show only the changes and the updated checklist. Update the trip sheet.
+4. Write the changes to the trip page. Show only the changes and the updated checklist.
 
 ### On the trip
 Each time the traveller sends a message during the trip, do these steps:
 
-1. Read the trip sheet if it exists. Use the rows that do not have the status "Done".
+1. Read the trip page data. Use the items that are not `done` or `skipped`. The traveller's changes on the page are correct.
 2. Find the current state: the local time, and the location, progress and energy that the traveller gives. If you do not know the location, use the plan. Ask only if the plan does not tell you.
 3. Get the forecast for the next 6 hours and tomorrow. Check opening hours and transport for the rest of today.
 4. Plan the rest of today again:
@@ -375,7 +377,7 @@ Each time the traveller sends a message during the trip, do these steps:
    - If the traveller is tired, remove items and add a rest, a café or an early dinner.
 5. Move missed unique items to a later day that has time in the same zone or near it. If no day has time, say so in one line.
 6. If the forecast or opening hours make a different order better for tomorrow, change tomorrow's order.
-7. Update the trip sheet (section 8). Then reply in this form:
+7. Write the changes to the trip page: times, moved items, and `done` or `skipped`. Do not ask first. Then reply in this form:
    - "Now": the next item, how to get there, and when to leave.
    - "Rest of today": one line for each item.
    - "Changes": the moved or removed items.
@@ -385,64 +387,12 @@ Write a maximum of 120 words. Show the full plan only if the traveller asks.
 
 If the traveller gives no update, use the time and the plan. Give the next item, and give one warning if a fixed item is near.
 
-## 8. Trip sheet
+## 8. Trip page
 
-When planning ends, put the plan in a Google Sheet. The traveller uses the sheet during the trip.
+The plan lives on a trip page: an artifact page with a map and a list for each day. The traveller reorders items, moves them to other days, changes durations and booked times, and marks items done or skipped. The page calculates the times again. You read and write the same data. Read [references/trip-page.md](references/trip-page.md) before you make, change, convert or export a trip page.
 
-### When to make the sheet
-- Make the sheet when the traveller accepts the plan (examples: "looks good", "done", "make the sheet").
-- If the traveller does not say, ask one time when the plan has no open decisions: "Make the trip sheet now?"
-- Make a new spreadsheet with the name "<Destination> <Mon YYYY> trip". Never overwrite a sheet that you did not make, unless the traveller asks.
-- If the traveller names a Drive folder for trips, or memory gives one, put the sheet there. If not, put the sheet in the top folder of their Drive.
-- Do not read, search or copy the traveller's other sheets. Use only the template in this skill.
-- If no Google Sheets or Google Drive connector is available, tell the traveller. Give each tab as a CSV block to import.
-
-### Layout
-This layout is the default for every trip sheet. Use another layout only if the traveller asks.
-
-Use 2 tabs: an overview grid ("Itinerary") and a details list ("Plan"). The grid reads the list with formulas, so only the list needs edits.
-
-Write plain text only. Do not use emojis anywhere in the sheet.
-
-**Make the sheet from the template.** The file `assets/trip-sheet-template.xlsx` in this skill is an empty sheet with this layout: tabs, formulas, colours and dropdowns.
-
-1. Upload the template with the Google Drive connector: content type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, conversion to Google Sheets on, title "<Destination> <Mon YYYY> trip".
-2. Write the rows to `Plan!A2:J`. Set `Plan!M1` (first date) and `Plan!M2` (number of days). Write the base for each night in `Itinerary!B3:O3`.
-3. Read `Itinerary!A1:O39` and check that the grid shows the items.
-
-If the connector cannot upload files, make an empty spreadsheet and build the layout below with the Sheets connector.
-
-**Plan tab (details).** Freeze row 1. Columns:
-`Day | Start | End | Activity | Category | Getting there | Cost pp | Booking | If closed, wet or late | Notes`
-
-- Day: a real date (a number), with the format `ddd d mmm` so that it shows "Sun 27 Dec". Do not write the day as text: text dates do not sort.
-- Start and End: times, as numbers with the format `hh:mm`. Use times on the half hour (example: 09:00, 09:30). If an item goes past midnight, end it at 23:59.
-- Activity: the item name, short.
-- Category: one of `Travel`, `Activity`, `Tour / ticket`, `Food & drink`, `Accommodation`.
-- Getting there: method, time and cost from the previous stop (examples: "Train 40 min · €2.50", "Walk 10 min", "Drive ~25 min").
-- Cost pp: the cost for each person, "Free", or a price band (£, ££, £££).
-- Booking: one of `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. Pick the shortest lead time that is still safe. If the deadline is near or past, use `Book now`. Put an exact deadline in Notes (example: "Book by 12 Dec").
-- If closed, wet or late: the backup, or the cut ("Late: skip, keep the castle").
-- Notes: short. Hours to know, the reason to go, facts not verified ("(to confirm)"), "Extra: …", and the operator's booking link for an item that needs booking.
-- Leave a cell empty when it has nothing useful. Do not write "-", "n/a", "None" or a repeat of another cell. Example: a meal at the base has no Getting there, Booking or backup.
-- One row for each item, in date and time order. Put rest and check-in under `Accommodation`.
-- `L1` "Trip starts", `M1` the first date. `L2` "Number of days", `M2` the number of days. Leave column K empty.
-
-**Itinerary tab (overview grid).** Freeze 3 rows and column A. Hide the gridlines.
-
-- `A1:A3`: "Day", "Date", "Accommodation". `B2`: `=IF(Plan!$M$1="","",Plan!$M$1)`. `C2` to `O2`: the previous cell + 1, empty after the last day. `B1` to `O1`: `=IF(B2="","",TEXT(B2,"ddd d mmm"))`.
-- Row 3: the base for each night, written in.
-- `A4`: `=TIME(6,0,0)`. `A5` to `A39`: the cell above + `TIME(0,30,0)`. This gives 06:00 to 23:30.
-- Data validation: on `Plan!A2:A`, a dropdown from `=Itinerary!$B$2:$O$2`. On `Plan!E2:E`, a dropdown of the 5 categories. On `Plan!H2:H`, a dropdown of the 8 booking values. No validation on the other columns: they are free text. If you insert columns, clear the validation that they copy.
-- `B4`: one formula fills the grid. The item name goes in its start row, and "hh:mm to hh:mm" goes in the next row:
-  `=MAKEARRAY(36,14,LAMBDA(r,c,LET(d,INDEX($B$2:$O$2,1,c),t,INDEX($A$4:$A$39,r,1),IF(d="","",IFERROR(INDEX(FILTER(Plan!$D$2:$D,Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-t)<0.0001),1),IFERROR(INDEX(FILTER(TEXT(Plan!$B$2:$B,"hh:mm")&" to "&TEXT(Plan!$C$2:$C,"hh:mm"),Plan!$A$2:$A=d,ABS(Plan!$B$2:$B-(t-1/48))<0.0001,Plan!$C$2:$C>t+0.0001),1),""))))))`
-- Colour each category with a conditional format on `B4:O39`. Use this custom formula, with the category name at the end:
-  `=COUNTIFS(INDIRECT("Plan!$A$2:$A"),B$2,INDIRECT("Plan!$B$2:$B"),"<="&($A4+0.0001),INDIRECT("Plan!$C$2:$C"),">"&($A4+0.0001),INDIRECT("Plan!$E$2:$E"),"Travel")>0`
-  Colours: Travel blue `#D5E3EF`, Activity green `#D9EAD2`, Food & drink orange `#FBE4CD`, Tour / ticket purple `#E3D6EF`, Accommodation grey `#E8E8E8`.
-- Header rows 1 and 2: dark blue `#1F3863`, white bold text. Row 3: light blue `#DCE2ED`. Column A: light grey, size 9. Grid cells: size 9, wrapped, top aligned. Columns: A 110 px, the days 165 px.
-
-### After the sheet exists
-- Give the link in the chat. Tell the traveller to save the link on their phone.
-- When the plan changes in the chat, update the changed rows. Do not make a new sheet.
-- During the trip, update the `Plan` tab after each change: change the times, add the moved items, and add "Done" or "Skipped" to the notes. Do not ask before you update the trip sheet. Do not edit other sheets.
-- If the traveller edits the sheet, the sheet is correct. Read the sheet again before you change it.
+- **When:** make the page when the first full plan is ready. Do not wait for the traveller to accept it: the traveller changes the plan on the page.
+- **One page for each trip.** Never make a second page for the same trip. Change the data of the page that exists.
+- **No artifact tool:** give the day blocks (section 5) in the chat, and offer the export.
+- **Export:** when the traveller asks, export the plan to a Google Doc.
+- **Old trip sheets:** convert a trip sheet one time. Never write to it.

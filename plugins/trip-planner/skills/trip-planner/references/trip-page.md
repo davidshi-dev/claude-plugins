@@ -1,0 +1,102 @@
+# Trip page
+
+The trip page is the plan. It is an artifact page that the traveller opens on a phone. The traveller drags items to change the order, moves items to other days, and marks items done. The page calculates the times again after each change. You read and write the same data with your db tools.
+
+The page code is `assets/trip-page.html`. Do not change it for a trip. All trip data goes in the page's database.
+
+## Data
+
+Write the data with your db write action: `db_write` (Claude Code) or `write_db` (the Claude app). Read it with `db_get`, `db_list` or `db_query` (`read_db` in the Claude app). Times are "HH:MM" (24 hours). Dates are "YYYY-MM-DD". Prices are text in local currency.
+
+**`trip/meta`** (one document)
+
+| Field | Meaning |
+|---|---|
+| `title` | "<Destination> <Mon YYYY> trip" |
+| `destination` | Example: "Scotland" |
+| `firstDate`, `numDays` | The first trip date and the number of days |
+| `currency`, `homeCurrency` | Example: "GBP", "EUR" |
+| `travellers` | Short text. Example: "2 adults" |
+
+**`days/<YYYY-MM-DD>`** (one document for each day)
+
+| Field | Meaning |
+|---|---|
+| `title` | The zone or theme of the day. Example: "Cairngorms" |
+| `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night, and its position |
+| `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
+| `start` | When the day starts. Default "09:00" |
+| `routeText` | The 🧭 route line from section 5, as text |
+| `cutText` | The ✂️ cut line |
+| `swapText` | Weather swaps. Example: "Can swap with Wed. Needs a clear sky." |
+| `dayCostText` | Example: "≈ £60 pp + dinner" |
+| `updatedBy` | "claude" when you write. The page writes "page" when the traveller changes the day. Then the page shows the route and the day cost as "recheck" |
+
+**`items/<id>`** (one document for each item). Use short ids that do not change, such as `d1-pena`.
+
+| Field | Meaning |
+|---|---|
+| `day` | The date, or `null` for "Unscheduled" |
+| `order` | A number. The page sorts each day by it. Leave gaps (10, 20, 30). To put an item between two items, use the number halfway between |
+| `kind` | `main`, or `extra` for the ➕ extras of the day |
+| `status` | `planned`, `done` or `skipped` |
+| `title`, `reason` | The item name, and one reason to go |
+| `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation` |
+| `durationMin` | Minutes at the item |
+| `fixedTime` | "HH:MM" for a booked or timed item (🔒). The page never moves it. `null` for other items |
+| `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from the base for the first item. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
+| `travelFrom` | The id of the item that the journey starts from, or `"base"`. If the order changes, the page shows the journey as "recheck" |
+| `lat`, `lng` | The position. Leave them out for an item with no place (example: a rest at the base). The page shows each placed item on the map |
+| `outdoor` | `true` for an outdoor item. The page shows "After dark" if it ends after sunset |
+| `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
+| `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
+| `backup` | The alternative or the cut. Example: "Wet: National Museum" |
+| `notes` | Short. Hours to know and facts not verified ("(to confirm)") |
+| `updatedBy` | "claude" |
+
+Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
+
+Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
+
+## Make the page
+
+1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
+2. Declare the capabilities `{"db": {}, "user": {}}` on the new artifact.
+3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
+4. Read `items` and `days` back. Check that the number of items and days is correct.
+5. Give the link. Tell the traveller to save the link on the phone.
+
+## Change the plan
+
+The traveller can change the page at any time. The page is always correct.
+
+1. Read the documents that you will change. Every write to a document that exists needs its version from your read. If the write is refused, the traveller changed the document: read it again, and make your change on the new data.
+2. Write only the documents that change. Use `merge` and set `updatedBy` to "claude".
+3. If the order of a day changed, check the journeys again from the new previous item. Set `travelMin`, `travelMode`, `travelText` and `travelFrom` again. Write the day's `routeText` and `dayCostText` again, with `updatedBy: "claude"`. This removes "recheck" from the page.
+4. To move an item to another day, set `day` and an `order` after the last item of that day.
+
+## Convert a trip sheet
+
+Version 1 of this skill put the plan in a Google Sheet. If the traveller gives a trip sheet link, or a sheet exists and no page exists, convert the sheet one time:
+
+1. Read `Plan!A1:M` and `Itinerary!A1:O3`. Never write to the sheet.
+2. Make one item for each row:
+   - `day`: the date in Day. If Day is text such as "Mon 28 Dec", get the year from `M1` ("Trip starts").
+   - `durationMin`: End minus Start.
+   - `title`, `category`, `cost`, `booking` and `backup`: copy them.
+   - `travelText`: Getting there. Get `travelMin` and `travelMode` from it if you can (example: "Drive 15 min" gives 15 and `car`).
+   - `notes`: Notes. A booking link in Notes goes to `bookingUrl`. An exact deadline ("Book by 12 Dec") goes to `bookBy`.
+   - `fixedTime`: Start, if Booking is `Booked` or the item has a timed entry. Other items get no fixed time.
+   - `order`: 10, 20, 30… for each day, in Start order. `travelFrom`: the id of the previous item of the day, or "base".
+3. Find `lat` and `lng` for each place. Make one `days` document for each day: the base from `Itinerary` row 3, the daylight, and `start` from the first Start of the day.
+4. Make the page (above). Then compare: for each day, the page's times must be within 30 minutes of the sheet's times. Tell the traveller each difference, and why (example: "the sheet had no time for the drive").
+5. Tell the traveller that the sheet is not updated from now on.
+
+## Export
+
+When the traveller asks to export or save the plan as a document:
+
+1. Read `trip/meta`, `days` and `items`.
+2. Make a Google Doc with the Google Drive connector, named "<Destination> <Mon YYYY> trip". If the traveller gave a folder for trips, or memory gives one, put the document there.
+3. Write in it: the summary, one day block for each day in the section 5 format with the times as the page shows them, the book-by list, and the budget. Mark items done or skipped. Do not use tables except the budget table.
+4. If there is no Google Drive connector, give the text in the chat.
