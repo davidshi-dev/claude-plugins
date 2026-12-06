@@ -25,19 +25,63 @@ test('a reachable fixed item keeps its time with no clash', () => {
   ]);
   assert.deepEqual(pick(rows, 'clashMin')[1], ['p', '11:00', '13:00', 0]);
   assert.equal(rows[1].fixed, true);
+  assert.equal(rows[1].tight, false);
 });
 
-test('a fixed item before the day can reach it clashes by the shortfall plus 15 min buffer', () => {
+test('a fixed item the day cannot reach in time clashes by the minutes late', () => {
   const rows = L.layoutDay('10:00', [{ id: 'p', fixedTime: '09:30', durationMin: 60 }]);
-  assert.deepEqual(pick(rows, 'clashMin'), [['p', '09:30', '10:30', 45]]);
+  assert.deepEqual(pick(rows, 'clashMin'), [['p', '09:30', '10:30', 30]]);
 });
 
-test('travel over 30 min or by car uses a 30 min buffer', () => {
+test('a fixed item right after the previous one at the same place is neither late nor tight', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'f', fixedTime: '09:00', durationMin: 150 },
+    { id: 'l', durationMin: 60 },
+    { id: 'c', fixedTime: '12:30', durationMin: 30 },
+  ]);
+  assert.deepEqual(rows.map(r => [r.clashMin, r.tight]), [[0, false], [0, false], [0, false]]);
+});
+
+test('travel over 30 min or by car to a fixed item is tight with less than 30 min to spare', () => {
   const rows = L.layoutDay('09:00', [
     { id: 'a', durationMin: 60 },
     { id: 'p', fixedTime: '11:00', durationMin: 60, travelMin: 40, travelMode: 'car', travelFrom: 'a' },
   ]);
-  assert.equal(rows[1].clashMin, 10);
+  assert.deepEqual([rows[1].clashMin, rows[1].tight], [0, true]);
+});
+
+test('other travel to a fixed item is tight with less than 15 min to spare', () => {
+  const rows = L.layoutDay('09:00', [
+    { id: 'a', durationMin: 60 },
+    { id: 'p', fixedTime: '10:20', durationMin: 60, travelMin: 10, travelMode: 'walk', travelFrom: 'a' },
+    { id: 'q', fixedTime: '11:50', durationMin: 30, travelMin: 10, travelMode: 'walk', travelFrom: 'p' },
+  ]);
+  assert.deepEqual(rows.slice(1).map(r => r.tight), [true, false]);
+});
+
+test('an item with a not-before time waits for it and is not a clash', () => {
+  const rows = L.layoutDay('10:30', [
+    { id: 'b', durationMin: 60 },
+    { id: 'd', durationMin: 90, notBefore: '18:00' },
+  ]);
+  assert.deepEqual(pick(rows, 'clashMin')[1], ['d', '18:00', '19:30', 0]);
+});
+
+test('an item with a not-before time starts later when the day runs late', () => {
+  const rows = L.layoutDay('17:00', [
+    { id: 'b', durationMin: 90 },
+    { id: 'd', durationMin: 60, notBefore: '18:00' },
+  ]);
+  assert.equal(L.fmt(rows[1].start), '18:30');
+});
+
+test('an item that starts after its last entry is too late', () => {
+  const rows = L.layoutDay('15:00', [
+    { id: 'x', durationMin: 90 },
+    { id: 'c', durationMin: 60, lastStart: '16:00' },
+    { id: 'k', durationMin: 60, lastStart: '18:00' },
+  ]);
+  assert.deepEqual(rows.map(r => r.tooLate), [false, true, false]);
 });
 
 test('travel measured from another item is stale after a reorder', () => {
@@ -52,13 +96,13 @@ test('an empty day lays out to nothing', () => {
   assert.deepEqual(L.layoutDay('09:00', []), []);
 });
 
-test('an outdoor item ending after sunset is after dark', () => {
-  const rows = L.layoutDay('15:00', [
-    { id: 'w', durationMin: 120, outdoor: true },
+test('an item that needs daylight is after dark when it ends over 15 min after sunset', () => {
+  const rows = L.layoutDay('14:30', [
+    { id: 'w', durationMin: 75, needsDaylight: true },
+    { id: 'x', durationMin: 30, needsDaylight: true },
     { id: 'd', durationMin: 60 },
   ], { sunset: '15:45' });
-  assert.equal(rows[0].afterDark, true);
-  assert.equal(rows[1].afterDark, false);
+  assert.deepEqual(rows.map(r => r.afterDark), [false, true, false]);
 });
 
 test('nextOrder puts an item between, before or after its neighbours', () => {

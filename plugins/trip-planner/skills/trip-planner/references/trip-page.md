@@ -43,11 +43,13 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `title`, `reason` | The item name, and one reason to go |
 | `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation` |
 | `durationMin` | Minutes at the item |
-| `fixedTime` | "HH:MM" for a booked or timed item (🔒). The page never moves it. `null` for other items |
-| `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from the base for the first item. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
+| `fixedTime` | "HH:MM" for a booked or timed item (🔒). The page never moves it. If the traveller cannot arrive in time, the page shows a clash. If less than the buffer is left (section 4, "Flexibility"), the page shows "Tight" |
+| `notBefore` | "HH:MM" for an item that belongs to a time of day: a meal, a sunset item, an evening item, or an item after planned free time. The item never starts earlier. It starts later if the day runs late |
+| `lastStart` | "HH:MM", the last entry. The page shows a warning if the item starts later |
+| `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from last night's base for the first item. Not for a `Travel` item: its duration is the journey. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
 | `travelFrom` | The id of the item that the journey starts from, or `"base"`. If the order changes, the page shows the journey as "recheck" |
 | `lat`, `lng` | The position. Leave them out for an item with no place (example: a rest at the base). The page shows each placed item on the map |
-| `outdoor` | `true` for an outdoor item. The page shows "After dark" if it ends after sunset |
+| `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Not for items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
 | `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
 | `backup` | The alternative or the cut. Example: "Wet: National Museum" |
@@ -81,15 +83,17 @@ Version 1 of this skill put the plan in a Google Sheet. If the traveller gives a
 
 1. Read `Plan!A1:M` and `Itinerary!A1:O3`. Never write to the sheet.
 2. Make one item for each row:
-   - `day`: the date in Day. If Day is text such as "Mon 28 Dec", get the year from `M1` ("Trip starts").
+   - `day`: the date in Day. If Day is text such as "Fri 1 Jan", get the year from `M1` ("Trip starts"). If the month is before the month in `M1`, use the next year.
    - `durationMin`: End minus Start.
    - `title`, `category`, `cost`, `booking` and `backup`: copy them.
-   - `travelText`: Getting there. Get `travelMin` and `travelMode` from it if you can (example: "Drive 15 min" gives 15 and `car`).
+   - `travelText`: Getting there. Get `travelMin` and `travelMode` from it if you can (example: "Drive 15 min" gives 15 and `car`). For a `Travel` row, put Getting there in `notes`, and do not set `travelMin`.
    - `notes`: Notes. A booking link in Notes goes to `bookingUrl`. An exact deadline ("Book by 12 Dec") goes to `bookBy`.
-   - `fixedTime`: Start, if Booking is `Booked` or the item has a timed entry. Other items get no fixed time.
+   - `fixedTime`: Start, if Booking is `Booked` or the item has a set start (a slot, a tour, a show, a departure). Restaurants are fixed only when booked.
+   - `notBefore`: Start, for meals, sunset items, evening items, and items that start 30 minutes or more after the previous item ends (the sheet planned free time).
+   - `lastStart`: from "Last entry" in Notes.
    - `order`: 10, 20, 30… for each day, in Start order. `travelFrom`: the id of the previous item of the day, or "base".
 3. Find `lat` and `lng` for each place. Make one `days` document for each day: the base from `Itinerary` row 3, the daylight, and `start` from the first Start of the day.
-4. Make the page (above). Then compare: for each day, the page's times must be within 30 minutes of the sheet's times. Tell the traveller each difference, and why (example: "the sheet had no time for the drive").
+4. Make the page (above). Then compare: for each day, the page's times must be within 30 minutes of the sheet's times. Tell the traveller each difference, and why (example: "the sheet had no time for the drive"). Also tell the traveller each clash, "Tight" and "After dark" that the page shows: these are problems in the old plan.
 5. Tell the traveller that the sheet is not updated from now on.
 
 ## Export

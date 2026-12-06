@@ -101,22 +101,25 @@ const fmt = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, n = ((m
 const ceil5 = m => Math.ceil(m / 5) * 5;
 
 // Items of one day, main and not skipped, sorted by order. Order is the traveller's: fixed items are never re-sorted.
+// fixedTime: booked, never moves; late = clash. notBefore: waits for that time (meals, sunset). lastStart: last entry.
 function layoutDay(dayStart, items, opts = {}) {
   const sunset = opts.sunset ? toMin(opts.sunset) : null;
   let cursor = toMin(dayStart), prev = 'base';
   return items.map(it => {
     const travel = it.travelMin || 0, arrive = cursor + travel;
-    let start, clashMin = 0;
+    let start, clashMin = 0, tight = false;
     if (it.fixedTime) {
       start = toMin(it.fixedTime);
+      clashMin = Math.max(0, arrive - start);
       const buffer = travel > 30 || it.travelMode === 'car' ? 30 : 15;
-      clashMin = Math.max(0, arrive + buffer - start);
-    } else start = ceil5(arrive);
+      tight = clashMin === 0 && travel > 0 && start - arrive < buffer;
+    } else start = ceil5(Math.max(arrive, it.notBefore ? toMin(it.notBefore) : 0));
     const end = start + (it.durationMin || 0);
     const row = {
-      id: it.id, start, end, fixed: !!it.fixedTime, clashMin,
+      id: it.id, start, end, fixed: !!it.fixedTime, clashMin, tight,
+      tooLate: !!(it.lastStart && start > toMin(it.lastStart)),
       staleTravel: (it.travelFrom ?? prev) !== prev,
-      afterDark: !!(it.outdoor && sunset !== null && end > sunset),
+      afterDark: !!(it.needsDaylight && sunset !== null && end > sunset + 15), // 15 min: a sunset item ends at sunset by design
     };
     cursor = end; prev = it.id;
     return row;
@@ -297,7 +300,9 @@ function drawMap(pts, opts) {
 }
 const catColour = c => getComputedStyle(document.documentElement).getPropertyValue(CAT[c] || '--t-stay').trim() || '#8f9594';
 function dayMap(day) {
-  const d = dayDoc(day), { m, rows } = layoutOf(day);
+  const { m, rows } = layoutOf(day), ids = dayIds(), k = ids.indexOf(day);
+  // the day starts where the traveller slept: the previous night's base. The first day starts at its first item.
+  const d = k > 0 ? dayDoc(ids[k - 1]) : {};
   const pts = [];
   if (typeof d.baseLat === 'number') pts.push({ lat: d.baseLat, lng: d.baseLng, base: true });
   let prevPlaced = pts.length > 0;
@@ -351,11 +356,13 @@ function itemRow(it, r, n) {
   const open = it.booking && !['Booked', 'No booking needed'].includes(it.booking);
   const link = safe(it.bookingUrl);
   li.append(
-    h('div', { class: 'tm' }, h('span', { class: 't' }, (r.fixed ? '' : '~') + fmt(r.start)), h('small', {}, (r.fixed ? 'fixed · ' : '') + dur(it.durationMin || 0))),
+    h('div', { class: 'tm' }, h('span', { class: 't' }, (r.fixed ? '' : '~') + fmt(r.start)), h('small', {}, (r.fixed ? 'fixed · ' : it.notBefore ? 'after ' + it.notBefore + ' · ' : '') + dur(it.durationMin || 0))),
     h('div', { class: 'body', role: 'button', tabindex: 0, on: { click: () => sheet(it.id), keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
       h('div', { class: 'ti' }, n + '. ' + (it.title || 'Untitled')),
       h('div', { class: 'meta' },
         r.clashMin > 0 && h('span', { class: 'flag bad' }, 'Clash: ' + r.clashMin + ' min late'),
+        r.tight && h('span', { class: 'flag bad' }, 'Tight'),
+        r.tooLate && h('span', { class: 'flag bad' }, 'After last entry ' + it.lastStart),
         r.afterDark && h('span', { class: 'flag bad' }, 'After dark'),
         it.status === 'done' && h('span', { class: 'flag book' }, 'Done'),
         it.cost && h('span', {}, it.cost),
@@ -516,6 +523,7 @@ function sheet(id) {
     h('p', { class: 'meta' }, [it.category, it.cost, it.travelText && 'Getting there: ' + it.travelText].filter(Boolean).join(' · ')),
     it.booking && h('p', {}, h('span', { class: 'lbl' }, 'Booking'), it.booking + (it.bookBy ? ' · by ' + it.bookBy : ''), safe(it.bookingUrl) ? ' · ' : '', safe(it.bookingUrl) && h('a', { href: it.bookingUrl, target: '_blank', rel: 'noopener' }, 'Book ↗')),
     it.backup && h('p', {}, h('span', { class: 'lbl' }, 'If closed, wet or late'), it.backup),
+    it.lastStart && h('p', {}, h('span', { class: 'lbl' }, 'Last entry'), it.lastStart),
     it.notes && h('p', {}, h('span', { class: 'lbl' }, 'Notes'), it.notes),
     (placed(it) || it.mapsQuery) && h('p', {}, h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placed(it) ? it.lat + ',' + it.lng : it.mapsQuery), target: '_blank', rel: 'noopener' }, 'Open in Google Maps ↗')),
   ];
@@ -527,6 +535,8 @@ function sheet(id) {
   const setDur = d => { const v = Math.max(15, (S.items[id].durationMin || 0) + d); act('Duration ' + dur(v), [{ path: p, patch: { durationMin: v } }]); durTxt.textContent = dur(v); };
   const fixed = h('input', { type: 'time', value: it.fixedTime || '', step: 300 });
   fixed.addEventListener('change', () => act(fixed.value ? 'Fixed at ' + fixed.value : 'Time no longer fixed', [{ path: p, patch: { fixedTime: fixed.value || null } }]));
+  const notBefore = h('input', { type: 'time', value: it.notBefore || '', step: 300 });
+  notBefore.addEventListener('change', () => act(notBefore.value ? 'Not before ' + notBefore.value : 'No earliest time', [{ path: p, patch: { notBefore: notBefore.value || null } }]));
   const sel = h('select', { 'aria-label': 'Day' }, dayIds().map(d => h('option', { value: d, selected: d === it.day }, dayLabel(d))), h('option', { value: '', selected: !it.day }, 'Unscheduled'));
   sel.addEventListener('change', async () => {
     const to = sel.value || null; if (to === (it.day ?? null)) return;
@@ -537,6 +547,7 @@ function sheet(id) {
   openDlg(h('label', {}, 'Title'), title, info,
     h('div', { class: 'dur' }, h('button', { class: 'btn', 'aria-label': 'Shorter by 15 minutes', on: { click: () => setDur(-15) } }, '−15'), durTxt, h('button', { class: 'btn', 'aria-label': 'Longer by 15 minutes', on: { click: () => setDur(15) } }, '+15')),
     h('label', {}, 'Fixed time (booked or timed entry). Empty: moves with the day'), fixed,
+    !it.fixedTime && h('label', {}, 'Not before (meals, sunset). Empty: as early as the day allows'), !it.fixedTime && notBefore,
     h('label', {}, 'Day'), sel,
     h('div', { class: 'grid' },
       btn(it.status === 'done' ? 'Not done' : 'Done', () => act(it.status === 'done' ? 'Marked not done' : 'Done', [{ path: p, patch: { status: it.status === 'done' ? 'planned' : 'done' } }])),
