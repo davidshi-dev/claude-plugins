@@ -35,6 +35,12 @@ a{color:inherit}
 .mapwrap{background:var(--map);position:relative;height:clamp(190px,34vh,320px)}
 .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
 .mapwrap .glink{position:absolute;right:10px;bottom:10px;background:var(--deep-ink);color:var(--deep);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
+.mapwrap .attr{position:absolute;left:8px;bottom:4px;font-size:11px;color:var(--deep-ink);opacity:.75}
+.mapwrap .stale-map{position:absolute;left:8px;top:8px;font-size:13px;background:var(--deep);color:var(--deep-ink);border-radius:8px;padding:4px 8px}
+.ask{margin-top:8px;width:100%}
+.ask-out{white-space:pre-wrap;font-size:15px}
+.ask-out ul{margin:6px 0;padding-left:20px}
+textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink)}
 .empty-map{position:absolute;inset:0;display:grid;place-items:center;color:var(--deep-ink);opacity:.7;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
 .note{font-size:14px;color:var(--soft);padding:4px 4px 10px}
@@ -145,14 +151,46 @@ function mapsDayUrl(base, items, mode) {
 }
 
 // Equirectangular, x scaled by cos(mean latitude), fitted to the box with north up.
-function project(points, w, h, pad) {
-  if (!points.length) return [];
+// fit returns the projection, so a background map can share it with the pins.
+function fit(points, w, h, pad) {
   const k = Math.cos(points.reduce((s, p) => s + p.lat, 0) / points.length * Math.PI / 180);
   const xs = points.map(p => p.lng * k), ys = points.map(p => p.lat);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const s = Math.min((w - 2 * pad) / ((x1 - x0) || 1e-9), (h - 2 * pad) / ((y1 - y0) || 1e-9));
   const ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
-  return points.map((p, i) => ({ x: ox + (xs[i] - x0) * s, y: h - oy - (ys[i] - y0) * s }));
+  return (lat, lng) => ({ x: ox + (lng * k - x0) * s, y: h - oy - (lat - y0) * s });
+}
+function project(points, w, h, pad) {
+  if (!points.length) return [];
+  const f = fit(points, w, h, pad);
+  return points.map(p => f(p.lat, p.lng));
+}
+
+// Changes that Claude proposes from the page. Model output: check every op before it becomes a write.
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function opsToChanges(ops, items, days) {
+  const changes = [], rejected = [];
+  const bad = (op, reason) => rejected.push({ op, reason });
+  for (const op of Array.isArray(ops) ? ops : []) {
+    if (!op || typeof op !== 'object') { bad(op, 'not an op'); continue; }
+    if (op.op === 'order') {
+      if (!days.includes(op.day) || !Array.isArray(op.ids)) { bad(op, 'bad day or ids'); continue; }
+      const main = Object.values(items).filter(i => i.day === op.day && i.kind !== 'extra' && i.status !== 'skipped').map(i => i.id);
+      if (op.ids.length !== main.length || !main.every(id => op.ids.includes(id))) { bad(op, 'the ids must be the main items of the day'); continue; }
+      op.ids.forEach((id, n) => { if (items[id].order !== (n + 1) * 10) changes.push({ path: 'items/' + id, patch: { order: (n + 1) * 10 } }); });
+      continue;
+    }
+    const it = items[op.id];
+    if (!it) { bad(op, 'unknown item'); continue; }
+    const ok = (cond, patch) => cond ? changes.push({ path: 'items/' + op.id, patch }) : bad(op, 'bad value');
+    if (op.op === 'status') ok(['planned', 'done', 'skipped'].includes(op.status), { status: op.status });
+    else if (op.op === 'duration') ok(Number.isInteger(op.minutes) && op.minutes >= 15 && op.minutes <= 720, { durationMin: op.minutes });
+    else if (op.op === 'kind') ok(['main', 'extra'].includes(op.kind), { kind: op.kind });
+    else if (op.op === 'day') ok(op.day === null || days.includes(op.day), { day: op.day });
+    else if (op.op === 'notBefore') ok(op.time === null || HHMM.test(op.time || ''), { notBefore: op.time });
+    else bad(op, 'unknown op');
+  }
+  return { changes, rejected };
 }
 
 const DONE = new Set(['Booked', 'No booking needed']);
@@ -197,7 +235,7 @@ const dayLabel = s => parseISO(s).toLocaleDateString('en-GB', { weekday: 'short'
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 const placed = i => typeof i.lat === 'number' && typeof i.lng === 'number';
 
-const S = { db: null, canWrite: true, noDb: false, slow: false, err: null, meta: undefined, days: {}, items: {}, got: { meta: false, days: false, items: false }, tab: 'days', day: null };
+const S = { db: null, canWrite: true, noDb: false, slow: false, err: null, meta: undefined, days: {}, items: {}, got: { meta: false, days: false, items: false }, tab: 'days', day: null, maps: {}, sample: null };
 let dragging = null, needRender = false, undo = null, pending = 0, failed = null, toastTimer = 0;
 
 function dayIds() {
@@ -276,8 +314,10 @@ function drawMap(pts, opts) {
   const wrap = $('mapwrap'); wrap.replaceChildren();
   if (!pts.length) { wrap.append(h('div', { class: 'empty-map' }, opts.empty)); return; }
   const W = wrap.clientWidth, H = wrap.clientHeight;
-  const xy = project(pts, W, opts.link ? H - 40 : H, 34); // keep pins clear of the Maps button
+  const f = fit(pts, W, opts.link ? H - 40 : H, 34); // keep pins clear of the Maps button
+  const xy = pts.map(p => f(p.lat, p.lng));
   const svg = h('svg:svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.label });
+  if (opts.base) baseLayer(svg, opts.base, f, xy);
   for (let i = 1; i < pts.length; i++) {
     const a = xy[i - 1], b = xy[i], p = pts[i];
     if (p.noLeg) continue;
@@ -296,7 +336,45 @@ function drawMap(pts, opts) {
     svg.append(g);
   });
   wrap.append(svg);
+  if (opts.base) {
+    wrap.append(h('div', { class: 'attr' }, '© OpenStreetMap contributors'));
+    const [s0, w0, n0, e0] = opts.base.bbox;
+    if (pts.some(p => p.lat < s0 || p.lat > n0 || p.lng < w0 || p.lng > e0)) wrap.append(h('div', { class: 'stale-map' }, 'Map out of date: ask Claude to redraw it'));
+  }
   if (opts.link) wrap.append(h('a', { class: 'glink', href: opts.link, target: '_blank', rel: 'noopener' }, 'Open route in Google Maps'));
+}
+// Background map from maps/<day>.json (scripts/basemap.py): OSM roads, water, rail and place names,
+// drawn with the pins' own projection so they line up. Coastlines are lines only: the sea is not filled.
+const BASE = { water: '#0b3a4f', park: '#1a5a4c', coast: '#7fb3c4', river: '#3f8aa3', minor: 'rgba(234,244,241,.16)', major: 'rgba(234,244,241,.42)', rail: 'rgba(234,244,241,.3)' };
+function baseLayer(svg, m, f, pins) {
+  const path = (lines, close) => lines.map(l => l.map((p, i) => { const q = f(p[0], p[1]); return (i ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join('') + (close ? 'Z' : '')).join('');
+  const add = (lines, a, close) => lines && lines.length && svg.append(h('svg:path', { d: path(lines, close), fill: close ? a.fill : 'none', stroke: a.stroke || 'none', 'stroke-width': a.w || 0, 'stroke-dasharray': a.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  add(m.parks, { fill: BASE.park }, true);
+  add(m.water, { fill: BASE.water }, true);
+  add(m.coast, { stroke: BASE.coast, w: 1.2 });
+  add(m.rivers, { stroke: BASE.river, w: 1 });
+  add(m.minor, { stroke: BASE.minor, w: .8 });
+  add(m.rail, { stroke: BASE.rail, w: 1, dash: '4 3' });
+  add(m.major, { stroke: BASE.major, w: 1.6 });
+  // place names: biggest first, each kept clear of the pins and of names already placed
+  const W = +svg.getAttribute('viewBox').split(' ')[2], H = +svg.getAttribute('viewBox').split(' ')[3];
+  const taken = pins.map(p => ({ x0: p.x - 20, x1: p.x + 20, y0: p.y - 20, y1: p.y + 34 }));
+  let n = 0;
+  for (const [name, lat, lng] of m.places || []) {
+    if (n >= 14) break;
+    const q = f(lat, lng), w = name.length * 6.4, b = { x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y - 12, y1: q.y + 3 };
+    if (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4 || taken.some(t => b.x0 < t.x1 && b.x1 > t.x0 && b.y0 < t.y1 && b.y1 > t.y0)) continue;
+    taken.push(b); n++;
+    svg.append(h('svg:text', { x: q.x, y: q.y, 'text-anchor': 'middle', 'font-size': 11, fill: 'rgba(234,244,241,.72)' }, name));
+  }
+}
+function loadBase(day) {
+  if (day in S.maps) return S.maps[day];
+  S.maps[day] = null; // until it arrives, and for good if there is no map file
+  fetch('maps/' + encodeURIComponent(day) + '.json').then(r => r.ok ? r.json() : null).then(m => {
+    if (m && m.v === 1 && Array.isArray(m.bbox)) { S.maps[day] = m; if (S.tab === 'days' && S.day === day && mapDraw) mapDraw(); }
+  }).catch(() => {});
+  return null;
 }
 const catColour = c => getComputedStyle(document.documentElement).getPropertyValue(CAT[c] || '--t-stay').trim() || '#8f9594';
 function dayMap(day) {
@@ -317,7 +395,8 @@ function dayMap(day) {
   const modes = m.map(i => i.travelMode);
   const mode = modes.some(x => x === 'car' || x === 'taxi') ? 'driving' : modes.includes('transit') ? 'transit' : 'walking';
   const base = typeof d.baseLat === 'number' ? { lat: d.baseLat, lng: d.baseLng } : null;
-  mapDraw = () => drawMap(pts, { empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) ? mapsDayUrl(base, m, mode) : null });
+  loadBase(day);
+  mapDraw = () => drawMap(pts, { base: S.maps[day], empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) ? mapsDayUrl(base, m, mode) : null });
   mapDraw();
 }
 function tripMap() {
@@ -396,6 +475,7 @@ function viewDay(main) {
     d.swapText && h('p', {}, h('span', { class: 'lbl' }, 'Weather'), d.swapText),
     d.dayCostText && h('p', {}, h('span', { class: 'lbl' }, 'Day cost'), d.dayCostText + (changed ? ' (may have changed)' : ''))));
   if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: addItem } }, 'Add an item'));
+  if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
 }
 function viewTrip(main) {
@@ -570,6 +650,54 @@ function addItem() {
   openDlg(h('h2', {}, 'Add an item'), h('label', {}, 'What'), t, h('label', {}, 'Minutes'), d, h('p', { class: 'note' }, 'Ask Claude to fill in travel, cost and the map.'), h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: ok } }, 'Add')));
   t.focus();
 }
+// Ask Claude from the page: Claude proposes changes as ops, the page checks them (opsToChanges) and shows
+// them; nothing is written until the traveller taps Apply. Travel times are not rechecked here.
+function askClaude() {
+  const q = h('textarea', { placeholder: 'For example: it is raining, swap the walk for something indoors' });
+  const out = h('div', { class: 'ask-out', 'aria-live': 'polite' });
+  const send = h('button', { class: 'btn primary' }, 'Ask');
+  const day = S.day;
+  send.addEventListener('click', async () => {
+    if (!q.value.trim()) return;
+    send.disabled = true; out.replaceChildren('Thinking…');
+    const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
+    const d = dayDoc(day), { m, rows } = layoutOf(day);
+    const data = { day, dayInfo: { base: d.base, start: d.start || '09:00', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
+      plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
+      extrasAndSkipped: itemsOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
+    const prompt = 'You help a traveller change one day of a trip plan. Answer the request using only the data below; do not invent new places.\n' +
+      'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
+      '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
+      '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
+      '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
+      'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
+      'Request: ' + JSON.stringify(q.value.trim()) + '\nData: ' + JSON.stringify(data);
+    try {
+      const ans = await S.sample.json(prompt, { modelTier: 'default' });
+      // an order op checks against the items that stay main after the other ops
+      const after = Object.fromEntries(Object.entries(S.items).map(([k, v]) => [k, { ...v }]));
+      const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
+      for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
+      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order'), S.items, dayIds());
+      const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
+      const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
+      const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
+      const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
+      const say = c => Object.entries(c.patch).map(([k, v]) => k === 'order' ? 'move ' + name(c) : k === 'status' ? (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + name(c) : k === 'kind' ? name(c) + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item') : k === 'durationMin' ? name(c) + ': ' + dur(v) : k === 'day' ? 'move ' + name(c) + ' to ' + (v ? dayLabel(v) : 'Unscheduled') : name(c) + ': not before ' + (v || 'any time')).join(', ');
+      out.replaceChildren(String((ans && ans.reply) || ''),
+        all.length > 0 && h('ul', {}, [...new Set(all.map(say))].map(t => h('li', {}, t))),
+        bad.length > 0 && h('p', { class: 'note' }, bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.'),
+        fixedMoved && h('p', { class: 'note' }, 'This moves a booked item. Check the booking first.'),
+        all.length > 0 && h('p', { class: 'note' }, 'Travel times are not rechecked here. Ask Claude in chat to recheck the day after this.'),
+        all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply'));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
+      else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
+    } finally { send.disabled = false; }
+  });
+  openDlg(h('h2', {}, 'Ask Claude about ' + dayLabel(day)), q, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Close'), send), out);
+  q.focus();
+}
 function editStart() {
   const d = dayDoc(S.day), inp = h('input', { type: 'time', value: d.start || '09:00', step: 300 });
   openDlg(h('h2', {}, 'Day starts at'), inp, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
@@ -591,6 +719,7 @@ route();
   if (!db) { clearTimeout(slowTimer); S.noDb = true; render(); return; }
   S.db = db;
   const user = await window.claude.use('user');
+  window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
   if (user) { try { if (await user.can('data.write') === false) S.canWrite = false; } catch (e) { /* unknown: keep inputs, a rejected write turns them off */ } }
   db.doc('trip/meta').onSnapshot(s => { S.meta = s.exists ? s.data() : null; got('meta', s); }, onErr);
   db.collection('days').onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); got('days', q); }, onErr);

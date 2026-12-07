@@ -8,6 +8,8 @@ const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L = vm.createContext({ URLSearchParams });
 // top-level const/let are not context properties; expose them for the tests
 vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt})', L);
+// values made inside the vm context have its own Array prototype; compare plain copies
+const plain = v => JSON.parse(JSON.stringify(v));
 const pick = (rows, k) => rows.map(r => [r.id, L.fmt(r.start), L.fmt(r.end), r[k]]);
 
 test('items follow each other with travel, rounded up to 5 minutes', () => {
@@ -152,4 +154,54 @@ test('bookBy works out the deadline from the lead time when no date is given', (
     { id: 'early', booking: 'Book 1 month before', day: '2026-12-31' },
   ]);
   assert.deepEqual(list.map(i => [i.id, i.deadline]), [['early', '2026-12-01'], ['late', '2026-12-24']]);
+});
+
+test('fit returns the same projection as project, and places other points on it', () => {
+  const pts = [{ lat: 55.95, lng: -3.19 }, { lat: 57.19, lng: -3.83 }];
+  const f = L.fit(pts, 300, 200, 20);
+  assert.deepEqual(plain(pts.map(p => f(p.lat, p.lng))), plain(L.project(pts, 300, 200, 20)));
+  const mid = f(56.57, -3.51);
+  assert.ok(mid.x > 20 && mid.x < 280 && mid.y > 20 && mid.y < 180);
+  assert.ok(f(54, -3.5).y > 200, 'a point south of the box falls below it');
+});
+
+const items = {
+  a: { id: 'a', day: '2026-12-31', kind: 'main', order: 10, status: 'planned', durationMin: 60 },
+  b: { id: 'b', day: '2026-12-31', kind: 'main', order: 20, status: 'planned', durationMin: 60 },
+  c: { id: 'c', day: '2026-12-31', kind: 'main', order: 30, status: 'planned', fixedTime: '20:00', durationMin: 60 },
+  x: { id: 'x', day: '2026-12-31', kind: 'extra', order: 40, status: 'planned', durationMin: 60 },
+};
+const days = ['2026-12-31', '2027-01-01'];
+
+test('opsToChanges turns a valid reorder into order patches for the items that moved', () => {
+  const { changes, rejected } = L.opsToChanges([{ op: 'order', day: '2026-12-31', ids: ['b', 'a', 'c'] }], items, days);
+  assert.deepEqual(plain(rejected), []);
+  assert.deepEqual(plain(changes), [{ path: 'items/b', patch: { order: 10 } }, { path: 'items/a', patch: { order: 20 } }]);
+});
+
+test('opsToChanges applies status, duration, kind, day and notBefore ops', () => {
+  const { changes, rejected } = L.opsToChanges([
+    { op: 'status', id: 'a', status: 'skipped' },
+    { op: 'duration', id: 'b', minutes: 45 },
+    { op: 'kind', id: 'x', kind: 'main' },
+    { op: 'day', id: 'b', day: '2027-01-01' },
+    { op: 'notBefore', id: 'a', time: '14:00' },
+  ], items, days);
+  assert.deepEqual(plain(rejected), []);
+  assert.deepEqual(plain(changes.map(c => c.patch)), [{ status: 'skipped' }, { durationMin: 45 }, { kind: 'main' }, { day: '2027-01-01' }, { notBefore: '14:00' }]);
+});
+
+test('opsToChanges rejects unknown ids, bad values and reorders that drop or add items', () => {
+  const { changes, rejected } = L.opsToChanges([
+    { op: 'status', id: 'zz', status: 'done' },
+    { op: 'status', id: 'a', status: 'gone' },
+    { op: 'duration', id: 'a', minutes: 5 },
+    { op: 'day', id: 'a', day: '2030-01-01' },
+    { op: 'notBefore', id: 'a', time: '25:00' },
+    { op: 'order', day: '2026-12-31', ids: ['b', 'a'] },
+    { op: 'fixedTime', id: 'c', time: '18:00' },
+    'nonsense',
+  ], items, days);
+  assert.deepEqual(plain(changes), []);
+  assert.equal(rejected.length, 8);
 });

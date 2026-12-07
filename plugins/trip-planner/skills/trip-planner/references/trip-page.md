@@ -63,10 +63,22 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button.
 3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
-5. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
+5. Make the day maps (below).
+6. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
+
+## Day maps
+
+Each day's map shows roads, water, railways and place names under the pins. The page loads them from `maps/YYYY-MM-DD.json`, files beside the page. Without them the page still works: the pins and routes show on a plain background.
+
+1. Write `points.json`: for each day, `{"YYYY-MM-DD": [[lat, lng], ...]}` with the base of the night before (except on the first day) and every item that has `lat` and `lng`.
+2. Run `python3 scripts/basemap.py points.json maps`. It asks OpenStreetMap's Overpass API for each day, one day at a time, and writes `maps/YYYY-MM-DD.json`. It skips a day whose file is already there: delete the file to make it again.
+3. Publish the files with `publish_files`, `as` "maps/YYYY-MM-DD.json", in patch mode, so the page and its data stay.
+4. If you cannot run code or publish files (for example, in the Claude app without code execution), skip the maps and tell the traveller that the map has no background.
+
+When an item moves to a place outside its day's map, the page shows "Map out of date". Make that day's map again.
 
 ## Change the plan
 
@@ -76,6 +88,9 @@ The traveller can change the page at any time. The page is always correct.
 2. Write only the documents that change. Use `merge` and set `updatedBy` to "claude".
 3. If the order of a day changed, check the journeys again from the new previous item. Set `travelMin`, `travelMode`, `travelText` and `travelFrom` again. Write the day's `routeText` and `dayCostText` again, with `updatedBy: "claude"`. This removes "recheck" from the page.
 4. To move an item to another day, set `day` and an `order` after the last item of that day.
+5. If a day now has a place outside its map, make that day's map again (Day maps, above).
+
+Changes made with the page's "Ask Claude" button come with `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
 
 ## Convert a trip sheet
 
