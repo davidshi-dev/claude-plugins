@@ -642,10 +642,10 @@ function viewDay(main) {
   // the switch between the main plan and the backup; it does not change the plan, so no recheck
   if (hasBackup(day) || backup) {
     const pick = b => () => { if (b !== backup) { write('days/' + day, { usePlan: b ? 'backup' : null }, true); toast(b ? 'Backup plan on' : 'Main plan on'); render(); } };
-    main.append(h('div', { class: 'plans', role: 'group', 'aria-label': 'Which plan' },
+    main.append(...[h('div', { class: 'plans', role: 'group', 'aria-label': 'Which plan' },
       h('button', { 'aria-pressed': String(!backup), on: { click: pick(false) } }, 'Main plan'),
       h('button', { 'aria-pressed': String(backup), class: 'bk-btn', on: { click: pick(true) } }, 'Backup plan')),
-      d.backupWhen && h('p', { class: 'plan-when' + (backup ? ' on' : '') }, (backup ? 'Backup on: ' : 'Backup if: ') + d.backupWhen));
+      d.backupWhen && h('p', { class: 'plan-when' + (backup ? ' on' : '') }, (backup ? 'Backup on: ' : 'Backup if: ') + d.backupWhen)].filter(Boolean)); // native append prints a missing value
   }
   const list = h('ul', { class: 'list', id: 'daylist' });
   m.forEach((it, i) => { list.append(legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
