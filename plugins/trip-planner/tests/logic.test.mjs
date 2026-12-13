@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../skills/trip-page/assets/trip-page.html', import.meta.url), 'utf8');
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const L = vm.createContext({ URLSearchParams, URL });
+const L = vm.createContext({ URLSearchParams, URL, TextEncoder });
 // top-level const/let are not context properties; expose them for the tests
 vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed})', L);
 // values made inside the vm context have its own Array prototype; compare plain copies
@@ -356,4 +356,30 @@ test('draft ops: only drafts change, only to trip days, and an idea needs a titl
     { op: 'add', title: '  ' }, { op: 'status', id: 'w', status: 'skipped' }], items, ['2026-12-30'], i => 'n' + i);
   assert.equal(r.changes.length, 0);
   assert.equal(r.rejected.length, 5);
+});
+
+test('validate list: one line per booking and stay, with plan date, time, stay, link and file ids', () => {
+  const days = { '2026-12-28': { base: 'Carrbridge', baseUrl: 'https://airbnb.com/t/1', baseFiles: [{ id: 'f9', name: 'airbnb.png' }] }, '2026-12-29': { base: 'Carrbridge' }, '2026-12-30': {} };
+  const items = [
+    { id: 'r', day: '2026-12-28', title: 'Reindeer', fixedTime: '11:00', booking: 'Booked', confirmUrl: 'https://x.co/r', files: [{ id: 'f1' }, { id: 'f2' }], plan: 'backup' },
+    { id: 'b', day: '2026-12-28', title: 'Board', booking: 'Book 1 week before' },
+    { id: 'l', day: '2026-12-28', title: 'Lunch' },
+    { id: 's', day: '2026-12-29', title: 'Gone', booking: 'Booked', status: 'skipped' }];
+  const lines = L.validateList(days, items).split('\n');
+  assert.match(lines[0], /^Validate these bookings against the trip plan/);
+  assert.deepEqual(lines.slice(1), [
+    '- [r] Reindeer (backup plan) | booked | plan: 2026-12-28 11:00 | stay that night: Carrbridge | link: https://x.co/r | files: f1, f2',
+    '- [b] Board | not booked yet | plan: 2026-12-28 any time | stay that night: Carrbridge | link: none | files: none',
+    '- Stay: Carrbridge | nights 2026-12-28 to 2026-12-29, check out 2026-12-30 | link: https://airbnb.com/t/1 | files: f9']);
+});
+
+test('split parts: at most max UTF-8 bytes each, joined back to the same text, never inside a character', () => {
+  const text = ['head', ...Array.from({ length: 60 }, (_, i) => '- Café ☕ ' + i + ' ' + 'é'.repeat(40)), '☕'.repeat(500)].join('\n');
+  const parts = L.splitParts(text, 300);
+  const bytes = s => new TextEncoder().encode(s).length;
+  assert.ok(parts.length > 1);
+  assert.ok(parts.every(p => bytes(p) <= 300));
+  assert.equal(parts.join(''), text);
+  assert.ok(parts.every(p => !p.includes('�')));
+  assert.deepEqual(plain(L.splitParts('short', 300)), ['short']);
 });

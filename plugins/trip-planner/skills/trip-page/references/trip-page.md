@@ -24,7 +24,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 |---|---|
 | `title` | The zone or theme of the day. Example: "Cairngorms" |
 | `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night: the address the traveller gave ("17 George IV Bridge, Edinburgh EH1 1EE"), or the place when only that is known ("Airbnb, Carrbridge"). And its position, approximate if the address is not known. The day's map and route start at last night's stay and end at tonight's. Leave them out on the last day if the traveller goes home |
-| `baseUrl` | The traveller's own booking link for the stay. The traveller pastes it on the Book by tab, and the page writes it on every night of that stay. Write it only if the traveller gives you the link |
+| `baseUrl` | The traveller's own booking link for the stay. The traveller pastes it on the Bookings tab, and the page writes it on every night of that stay. Write it only if the traveller gives you the link |
 | `baseFiles` | Booking files for the stay that the traveller attached on the page: `[{id, name, type}]`. The page writes them |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
 | `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
@@ -40,7 +40,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 
 | Field | Meaning |
 |---|---|
-| `day` | The date, or `null` for "Unscheduled" |
+| `day` | The date, or `null` for an idea on the Draft tab |
 | `order` | A number. The page sorts each day by it. Leave gaps (10, 20, 30). To put an item between two items, use the number halfway between |
 | `kind` | `main`, or `extra` for the ➕ extras of the day |
 | `plan` | `"backup"` for an item of the day's backup plan. Leave it out for the main plan. The page shows one plan at a time, with its own times, map and extras |
@@ -57,13 +57,18 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Not for items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
 | `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
-| `confirmUrl` | The traveller's own booking link (confirmation, ticket or reservation page). Not the operator's link (`bookingUrl`). The traveller pastes it on the item or on the Book by tab, and the page sets `booking` to `Booked`. Write it only if the traveller gives you the link |
+| `confirmUrl` | The traveller's own booking link (confirmation, ticket or reservation page). Not the operator's link (`bookingUrl`). The traveller pastes it on the item or on the Bookings tab, and the page sets `booking` to `Booked`. Write it only if the traveller gives you the link |
 | `files` | Booking files the traveller attached (screenshots, photos, PDFs): `[{id, name, type}]`. The page writes them and sets `booking` to `Booked`. Do not write them |
 | `backup` | The alternative or the cut. Example: "Wet: National Museum" |
 | `notes` | Short. Hours to know and facts not verified ("(to confirm)") |
 | `updatedBy` | "claude" |
 
-The Book by tab lists the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it.
+The page has four tabs:
+
+- **Overview:** the whole trip on one page. The stays with their nights, the booking count, and for each day its title, the night's stay, up to 4 highlights (main-plan items, with fixed times, without meals and unbooked travel), "Backup ready" and the number still to book. It comes from the data: keep `title` short and give each item a clear `title`.
+- **Days:** the map and the list for one day.
+- **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
+- **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and "Ask Claude" adds ideas or puts them on days.
 
 Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
 
@@ -72,7 +77,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you. For a page that exists, declare a new capability before you publish the page code that uses it.
 3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).

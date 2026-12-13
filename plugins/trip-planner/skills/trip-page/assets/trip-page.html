@@ -144,6 +144,8 @@ dialog .bfiles{margin:6px 0}
 .tl .hl b{margin-right:5px}
 .tl .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tl .badges:empty{display:none}
+.bval{display:block;width:100%;min-height:44px;margin:14px 0 8px;border:0;border-radius:22px;background:var(--deep-ink);color:var(--deep);font-weight:700;font-size:15px;cursor:pointer}
+.bval:disabled{opacity:.6}
 .draft-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -335,6 +337,29 @@ function draftOpsToChanges(ops, items, days, newId) {
     } else rejected.push(op);
   }
   return { changes, rejected };
+}
+// Validate: the list the page sends to Claude, who opens each link and file and compares it with the plan.
+function validateList(days, items) {
+  const live = items.filter(i => i.status !== 'skipped');
+  const ids = fs => (fs || []).map(f => f.id).join(', ') || 'none';
+  const next = d => { const [y, m, n] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, n + 1)); return t.toISOString().slice(0, 10); };
+  const its = [...bookedOf(live), ...live.filter(i => i.booking && !DONE.has(i.booking))].sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+  return ['Validate these bookings against the trip plan. Open each link and file; list every date, time or place that does not match, and offer the fix.',
+    ...its.map(i => `- [${i.id}] ${i.title}${i.plan === 'backup' ? ' (backup plan)' : ''} | ${i.booking === 'Booked' ? 'booked' : 'not booked yet'} | plan: ${i.day || 'no day'} ${i.fixedTime || 'any time'} | stay that night: ${(days[i.day] || {}).base || 'none'} | link: ${i.confirmUrl || 'none'} | files: ${ids(i.files)}`),
+    ...staysOf(days).map(st => `- Stay: ${st.base} | nights ${st.days[0]} to ${st.days[st.days.length - 1]}, check out ${next(st.days[st.days.length - 1])} | link: ${st.url || 'none'} | files: ${ids(st.files)}`)].join('\n');
+}
+// A comment holds 4 KiB: cut at line ends, and inside a long line only between characters.
+function splitParts(text, max = 3500) {
+  const enc = new TextEncoder(), bytes = t => enc.encode(t).length, parts = [];
+  let cur = '';
+  for (const line of text.split(/(?<=\n)/)) {
+    if (bytes(cur + line) <= max) { cur += line; continue; }
+    if (cur) parts.push(cur);
+    cur = '';
+    for (const ch of line) { if (bytes(cur + ch) > max) { parts.push(cur); cur = ''; } cur += ch; }
+  }
+  if (cur || !parts.length) parts.push(cur);
+  return parts;
 }
 function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
 </script>
@@ -670,7 +695,9 @@ function viewBook(main) {
   if (total) main.append(h('div', { class: 'bsum' },
     h('div', { class: 'bnum' }, h('b', {}, String(booked.length)), ' of ' + total + ' booked'),
     h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(booked.length / total * 100)}%` })),
-    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + (linked === 1 ? ' booking' : ' bookings') + ' with a link or file')));
+    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + (linked === 1 ? ' booking' : ' bookings') + ' with a link or file'),
+    h('button', { class: 'bval', on: { click: e => validate(e.currentTarget) } }, S.canSend === 'available' ? 'Validate with Claude' : 'Copy for Claude to validate'),
+    h('div', { class: 'bsub' }, 'Claude opens your links and files and checks the dates, times and places against the plan.')));
   const section = (title, cards) => cards.length && main.append(h('h2', { class: 'sect' }, title), h('div', { class: 'cards' }, cards));
   section('To book', open.map(it => card({
     cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Draft', it.fixedTime, it.plan === 'backup' && 'Backup'].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
@@ -710,6 +737,33 @@ function card(c) {
     c.chip && h('span', { class: 'bchip ' + (c.chipCls || '') }, c.chip),
     fileRow(files),
     foot);
+}
+// Validate: post the list as a comment thread and send it to the Claude chat of this page; without that, copy it.
+async function validate(btn) {
+  const text = validateList(S.days, Object.values(S.items)), parts = splitParts(text);
+  const copy = async why => {
+    try { await navigator.clipboard.writeText(text); toast((why ? why + ' ' : '') + 'Copied. Paste it into the chat with Claude.'); }
+    catch { toast((why ? why + ' ' : '') + 'Could not copy the list.'); }
+  };
+  btn.disabled = true;
+  try {
+    const c = S.comments;
+    S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off';
+    if (S.canSend !== 'available') return await copy();
+    const anchor = await c.anchorFor(btn);
+    if (parts.length === 1) await c.sendToClaude({ anchor, text: parts[0] });
+    else {
+      // one thread: the first parts as comments, the last one sent to Claude, so Claude starts once
+      const { threadId } = await c.create({ anchor, text: parts[0] });
+      for (const p of parts.slice(1, -1)) await c.reply(threadId, p);
+      await c.sendToClaude({ threadId, text: parts[parts.length - 1] });
+    }
+    toast('Sent to Claude. The answer comes in the comment thread.');
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'consent_required') toast('Not sent: allow this page to comment, then try again.');
+    else await copy(code === 'thread_limit' ? 'This page has too many comment threads.' : code === 'rate_limited' ? 'Too many requests just now.' : 'Could not send to Claude.');
+  } finally { btn.disabled = false; }
 }
 function viewDraft(main) {
   const list = itemsOf(null);
@@ -984,6 +1038,7 @@ route();
   const user = await window.claude.use('user');
   window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
   window.claude.use('assets').then(x => { S.assets = x; if (x) render(); }).catch(() => {});
+  window.claude.use('comments').then(async c => { S.comments = c; S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off'; render(); }).catch(() => {});
   if (user) { try { if (await user.can('data.write') === false) S.canWrite = false; } catch (e) { /* unknown: keep inputs, a rejected write turns them off */ } }
   db.doc('trip/meta').onSnapshot(s => { S.meta = s.exists ? s.data() : null; got('meta', s); }, onErr);
   db.collection('days').onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); got('days', q); }, onErr);
