@@ -366,7 +366,7 @@ List each item that the traveller named and you did not plan. Then list the stro
 
 ## 6. Changes
 
-- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page ([references/trip-page.md](references/trip-page.md), "Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link. A change that touches 2 or more days or moves a fixed item goes through the check in section 5 again, before you write it.
+- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page with the trip-page skill ("Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link. A change that touches 2 or more days or moves a fixed item goes through the check in section 5 again, before you write it.
 - **Too many items:** if the traveller adds items past the pacing rules, give the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling the traveller.
 
 ## 7. Final check and on the trip
@@ -405,10 +405,7 @@ If the traveller gives no update, use the time and the plan. Give the next item,
 
 ## 8. Trip page
 
-The plan lives on a trip page: an artifact page with a map and a list for each day. The traveller reorders items, moves them to other days, changes durations and booked times, and marks items done or skipped. The page calculates the times again. You read and write the same data. Read [references/trip-page.md](references/trip-page.md) before you make, change, convert or export a trip page.
+The plan lives on a trip page: a phone page with an overview, a map and a list for each day, the bookings, and a draft list of ideas. The traveller changes the plan on the page, and you read and write the same data. The **trip-page** skill makes and changes the page. Use it to make, change, convert or export a trip page, and when a "Validate these bookings" comment comes from a page.
 
-- **When:** make the page when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept it: the traveller changes the plan on the page.
-- **One page for each trip.** Never make a second page for the same trip. Change the data of the page that exists.
-- **No artifact tool:** give the day blocks (section 5) in the chat, and offer the export.
-- **Export:** when the traveller asks, export the plan to a Google Doc.
-- **Old trip sheets:** convert a trip sheet one time. Never write to it.
+- **When:** hand the plan to the trip-page skill when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept the plan: the traveller changes it on the page. The trip-page skill makes the page only when the plan has every fact it needs. If a fact is missing, get it from the traveller first.
+- **No trip-page skill** (for example, a Claude app upload of this skill alone): give the day blocks (section 5) in the chat. Tell the traveller to add the trip-page skill to get the page.

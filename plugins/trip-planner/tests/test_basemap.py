@@ -3,7 +3,7 @@ import math
 import pathlib
 import unittest
 
-SCRIPT = pathlib.Path(__file__).parent.parent / 'skills/trip-planner/scripts/basemap.py'
+SCRIPT = pathlib.Path(__file__).parent.parent / 'skills/trip-page/scripts/basemap.py'
 spec = importlib.util.spec_from_file_location('basemap', SCRIPT)
 basemap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(basemap)
