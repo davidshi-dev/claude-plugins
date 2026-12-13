@@ -17,6 +17,8 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `firstDate`, `numDays` | The first trip date and the number of days |
 | `currency`, `homeCurrency` | Example: "GBP", "EUR" |
 | `travellers` | Short text. Example: "2 adults" |
+| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". "Ask Claude" on an item uses it |
+| `preferences` | One short line of what the traveller likes and avoids. Example: "Picnics over sit-down lunches; no early starts" |
 
 **`days/<YYYY-MM-DD>`** (one document for each day)
 

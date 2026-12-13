@@ -14,7 +14,7 @@ const ids = Object.keys(days).sort(), problems = [];
 const say = (day, msg) => problems.push(day + ': ' + msg);
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-for (const k of ['title', 'destination', 'firstDate', 'numDays']) if (!(trip.meta || {})[k]) problems.push('trip/meta: no ' + k);
+for (const k of ['title', 'destination', 'firstDate', 'numDays', 'budgetStyle']) if (!(trip.meta || {})[k]) problems.push('trip/meta: no ' + k);
 if (trip.meta && trip.meta.numDays && trip.meta.numDays !== ids.length) problems.push(`trip/meta: numDays is ${trip.meta.numDays}, but there are ${ids.length} days`);
 
 for (const [n, id] of ids.entries()) {

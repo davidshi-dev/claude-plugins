@@ -402,3 +402,25 @@ test('route text with no legs or no note still parses', () => {
   assert.equal(r.stops[1].min, null); assert.equal(r.note, '');
   assert.equal(L.parseRoute(''), null);
 });
+
+test('itemOpsToChanges edits one item: new name drops the old map point, place becomes the maps search', () => {
+  const it = { id: 'd1-lunch', title: 'Lunch at Inverness Airport', durationMin: 45, category: 'Food & drink', lat: 57.54, lng: -4.05 };
+  const { changes, rejected } = L.itemOpsToChanges([
+    { op: 'edit', title: 'Picnic in the car: Tesco meal deal', minutes: 10, notes: 'Buy at Tesco Inverness', cost: '£4 each', place: 'Tesco Extra Inverness', category: 'Food & drink' },
+    { op: 'edit', id: 'other', title: 'x' }, { op: 'delete' }], it);
+  assert.deepEqual(plain(changes), [{ path: 'items/d1-lunch', patch: { title: 'Picnic in the car: Tesco meal deal', durationMin: 10, notes: 'Buy at Tesco Inverness', cost: '£4 each', mapsQuery: 'Tesco Extra Inverness', category: 'Food & drink', lat: null, lng: null } }]);
+  assert.equal(rejected.length, 2);
+});
+
+test('itemOpsToChanges keeps a booked or fixed item as booked: only notes and skip', () => {
+  const it = { id: 'f', title: 'Castle', durationMin: 120, fixedTime: '10:00', booking: 'Booked' };
+  const { changes, rejected } = L.itemOpsToChanges([{ op: 'edit', title: 'Museum', minutes: 60, notes: 'Bring tickets', notBefore: '11:00' }, { op: 'status', status: 'skipped' }], it);
+  assert.deepEqual(plain(changes), [{ path: 'items/f', patch: { notes: 'Bring tickets', status: 'skipped' } }]);
+  assert.equal(rejected.length, 1);
+});
+
+test('itemOpsToChanges clamps minutes and checks times and categories', () => {
+  const it = { id: 'a', title: 'Walk', durationMin: 60 };
+  const { changes } = L.itemOpsToChanges([{ op: 'edit', minutes: 2000, notBefore: '25:00', category: 'Spa' }, { op: 'edit', notBefore: '12:30' }], it);
+  assert.deepEqual(plain(changes), [{ path: 'items/a', patch: { durationMin: 720, notBefore: '12:30' } }]);
+});

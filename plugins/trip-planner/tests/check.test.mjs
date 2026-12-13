@@ -13,7 +13,7 @@ const run = data => {
   catch (e) { return { code: e.status, out: e.stdout + e.stderr }; }
 };
 const good = () => ({
-  meta: { title: 'Test Dec 2026 trip', destination: 'Test', firstDate: '2026-12-28', numDays: 2 },
+  meta: { title: 'Test Dec 2026 trip', destination: 'Test', firstDate: '2026-12-28', numDays: 2, budgetStyle: 'value' },
   days: {
     '2026-12-28': { title: 'Day one', base: 'Hotel', baseLat: 55.9, baseLng: -3.1, start: '09:00', sunset: '15:40', routeText: 'Hotel → Castle 🚶12 → Hotel 🚶12 · loop' },
     '2026-12-29': { title: 'Home', start: '09:00', routeText: 'Hotel → Station 🚶10' } },
