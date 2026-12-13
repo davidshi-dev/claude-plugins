@@ -175,6 +175,20 @@ test('bookedOf lists booked items that are not skipped, by day and order', () =>
   assert.deepEqual(got, ['a', 'b', 'c']);
 });
 
+test('inPlan shows main items on the main plan and backup items on the backup plan', () => {
+  assert.equal(L.inPlan({}, undefined), true);
+  assert.equal(L.inPlan({ plan: 'backup' }, undefined), false);
+  assert.equal(L.inPlan({ plan: 'backup' }, 'backup'), true);
+  assert.equal(L.inPlan({}, 'backup'), false);
+});
+
+test('dayStart uses the backup start only while the backup plan is on', () => {
+  assert.equal(L.dayStart({ start: '08:55', backupStart: '10:00' }), '08:55');
+  assert.equal(L.dayStart({ start: '08:55', backupStart: '10:00', usePlan: 'backup' }), '10:00');
+  assert.equal(L.dayStart({ start: '08:55', usePlan: 'backup' }), '08:55');
+  assert.equal(L.dayStart({}), '09:00');
+});
+
 test('project fits points in the box and keeps west to east order', () => {
   const pts = L.project([{ lat: 55.95, lng: -3.19 }, { lat: 57.19, lng: -3.83 }, { lat: 56.4, lng: -3.4 }], 300, 200, 20);
   for (const p of pts) {

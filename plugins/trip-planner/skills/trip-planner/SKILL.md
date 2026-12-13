@@ -255,6 +255,7 @@ The plan has a few fixed items and many options. It is not a timetable.
   - Between two fixed items, always include a buffer and the transfer time.
   - Keep approximately 15% of each active day free.
 - **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop.
+- **Backup plan:** if the whole day depends on the weather or a condition (snow and open lifts, wind for a boat, a clear sky for a summit), write a backup plan for the day: full items with times, travel and bookings, not one line. Say when to use it ("No snow or the lifts are shut"). On the trip page the traveller switches between the two plans.
 - **Cut line:** for each day, give the items to remove first if the traveller is late. Never remove a booked item or a meal.
 - **Extras:** for each day, give 1 to 3 extras for when the traveller has time or energy.
 - **Weather swaps:** give the days that can change places if the weather is bad. Example: "Days 2 and 3 can swap. Day 2 needs a clear sky."

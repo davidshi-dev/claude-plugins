@@ -105,6 +105,11 @@ div.btitle{cursor:default}
 .bedit{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
 .linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .sect{font-size:15px;margin:18px 4px 4px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin:2px 0 6px}
+.plans button{min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;cursor:pointer;color:var(--soft)}
+.plans button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.plans .bk-btn[aria-pressed=true]{background:var(--accent);color:#fff}
+.plan-when{font-size:14px;color:var(--soft);margin:0 4px 6px}.plan-when.on{color:var(--accent);font-weight:700}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.it{transition:transform .12s}}
@@ -235,6 +240,9 @@ function bookBy(items) {
     return 0;
   });
 }
+// A day has a main plan and may have a backup plan: items with plan 'backup'. The day's usePlan picks one.
+function inPlan(it, usePlan) { return (it.plan === 'backup') === (usePlan === 'backup'); }
+function dayStart(d) { return (d.usePlan === 'backup' && d.backupStart) || d.start || '09:00'; }
 // A pasted booking link: '' clears it (null), anything that is not a web link is refused (undefined).
 function normUrl(text) {
   const t = String(text || '').trim();
@@ -302,9 +310,11 @@ function dayIds() {
   return [...set].filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort();
 }
 const itemsOf = day => Object.values(S.items).filter(i => (i.day ?? null) === day).sort(byOrder);
-const mainOf = day => itemsOf(day).filter(i => i.kind !== 'extra' && i.status !== 'skipped');
+const planOf = day => itemsOf(day).filter(i => inPlan(i, dayDoc(day).usePlan));
+const hasBackup = day => itemsOf(day).some(i => i.plan === 'backup');
+const mainOf = day => planOf(day).filter(i => i.kind !== 'extra' && i.status !== 'skipped');
 const dayDoc = day => S.days[day] || {};
-const layoutOf = day => { const d = dayDoc(day), m = mainOf(day); return { m, rows: layoutDay(d.start || '09:00', m, { sunset: d.sunset }) }; };
+const layoutOf = day => { const d = dayDoc(day), m = mainOf(day); return { m, rows: layoutDay(dayStart(d), m, { sunset: d.sunset }) }; };
 
 // ---------- writes ----------
 const chains = {};
@@ -476,7 +486,7 @@ function header() {
     top.append(h('div', { class: 'sub' },
       d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
       d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset),
-      S.canWrite ? h('a', { href: '#', on: { click: e => { e.preventDefault(); editStart(); } } }, 'Start ' + (d.start || '09:00')) : h('span', {}, 'Start ' + (d.start || '09:00'))));
+      S.canWrite ? h('a', { href: '#', on: { click: e => { e.preventDefault(); editStart(); } } }, 'Start ' + dayStart(d)) : h('span', {}, 'Start ' + dayStart(d))));
     const chips = h('div', { class: 'chips' }, ids.map(id => h('button', { 'aria-current': id === S.day ? 'true' : 'false', on: { click: () => go(id) } }, dayLabel(id))));
     top.append(chips);
     requestAnimationFrame(() => chips.querySelector('[aria-current=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
@@ -514,20 +524,29 @@ function legRow(it, r) {
 }
 function viewDay(main) {
   const day = S.day, d = dayDoc(day), { m, rows } = layoutOf(day);
-  const changed = d.updatedBy === 'page';
+  const changed = d.updatedBy === 'page', backup = d.usePlan === 'backup';
+  // the switch between the main plan and the backup; it does not change the plan, so no recheck
+  if (hasBackup(day) || backup) {
+    const pick = b => () => { if (b !== backup) { write('days/' + day, { usePlan: b ? 'backup' : null }, true); toast(b ? 'Backup plan on' : 'Main plan on'); render(); } };
+    main.append(h('div', { class: 'plans', role: 'group', 'aria-label': 'Which plan' },
+      h('button', { 'aria-pressed': String(!backup), on: { click: pick(false) } }, 'Main plan'),
+      h('button', { 'aria-pressed': String(backup), class: 'bk-btn', on: { click: pick(true) } }, 'Backup plan')),
+      d.backupWhen && h('p', { class: 'plan-when' + (backup ? ' on' : '') }, (backup ? 'Backup on: ' : 'Backup if: ') + d.backupWhen));
+  }
   const list = h('ul', { class: 'list', id: 'daylist' });
   m.forEach((it, i) => { list.append(legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
   if (!m.length) main.append(h('p', { class: 'note' }, 'Nothing planned for this day yet.'));
   main.append(list);
-  const extras = itemsOf(day).filter(i => i.kind === 'extra' && i.status !== 'skipped');
-  const skipped = itemsOf(day).filter(i => i.status === 'skipped');
+  const extras = planOf(day).filter(i => i.kind === 'extra' && i.status !== 'skipped');
+  const skipped = planOf(day).filter(i => i.status === 'skipped');
+  const routeText = backup ? d.backupRouteText : d.routeText, costText = backup ? d.backupCostText : d.dayCostText;
   main.append(h('div', { class: 'foot' },
-    d.routeText && h('p', {}, h('span', { class: 'lbl' }, 'Route'), d.routeText + (changed ? ' (day changed: ask Claude to recheck)' : '')),
-    d.cutText && h('p', {}, h('span', { class: 'lbl' }, 'Cut first'), d.cutText),
+    routeText && h('p', {}, h('span', { class: 'lbl' }, 'Route'), routeText + (changed ? ' (day changed: ask Claude to recheck)' : '')),
+    !backup && d.cutText && h('p', {}, h('span', { class: 'lbl' }, 'Cut first'), d.cutText),
     extras.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Extras'), h('div', { class: 'extras' }, extras.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, '+ ' + x.title)))),
     skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title)))),
     d.swapText && h('p', {}, h('span', { class: 'lbl' }, 'Weather'), d.swapText),
-    d.dayCostText && h('p', {}, h('span', { class: 'lbl' }, 'Day cost'), d.dayCostText + (changed ? ' (may have changed)' : ''))));
+    costText && h('p', {}, h('span', { class: 'lbl' }, 'Day cost'), costText + (changed ? ' (may have changed)' : ''))));
   if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: addItem } }, 'Add an item'));
   if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
@@ -550,7 +569,7 @@ function viewBook(main) {
     h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + ' booking ' + (linked === 1 ? 'link' : 'links') + ' saved')));
   const section = (title, cards) => cards.length && main.append(h('h2', { class: 'sect' }, title), h('div', { class: 'cards' }, cards));
   section('To book', open.map(it => card({
-    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
+    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime, it.plan === 'backup' && 'Backup'].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
     chip: it.booking === 'Book now' ? 'Book now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', ''),
     chipCls: it.booking === 'Book now' ? 'urgent' : 'due', opLink: safe(it.bookingUrl), addLabel: 'Booked? Add link', save: u => u && saveItemUrl(it, u) })));
   section('Stays', stays.map(st => card({
@@ -648,7 +667,7 @@ function startDrag(e, li) {
 }
 function relabel() {
   const ids = [...dragging.list.querySelectorAll('li.it')].map(x => x.dataset.id);
-  const items = ids.map(id => S.items[id]), rows = layoutDay(dayDoc(S.day).start || '09:00', items, { sunset: dayDoc(S.day).sunset });
+  const items = ids.map(id => S.items[id]), rows = layoutDay(dayStart(dayDoc(S.day)), items, { sunset: dayDoc(S.day).sunset });
   [...dragging.list.querySelectorAll('li.it')].forEach((li, i) => { li.querySelector('.t').textContent = timeLabel(rows[i], items[i]); li.querySelector('.ti').textContent = (i + 1) + '. ' + (items[i].title || 'Untitled'); });
 }
 function keyMove(e, id) {
@@ -714,6 +733,7 @@ function sheet(id) {
       btn(it.status === 'done' ? 'Not done' : 'Done', () => act(it.status === 'done' ? 'Marked not done' : 'Done', [{ path: p, patch: { status: it.status === 'done' ? 'planned' : 'done' } }])),
       btn(it.status === 'skipped' ? 'Restore' : 'Skip', () => act(it.status === 'skipped' ? 'Restored' : 'Skipped', [{ path: p, patch: { status: it.status === 'skipped' ? 'planned' : 'skipped' } }])),
       btn(it.kind === 'extra' ? 'Add to the day' : 'Make it an extra', () => act(it.kind === 'extra' ? 'Added to the day' : 'Now an extra', [{ path: p, patch: { kind: it.kind === 'extra' ? 'main' : 'extra', order: it.kind === 'extra' ? nextOrder(mainOf(it.day).pop()?.order) : it.order } }])),
+      it.day && btn(it.plan === 'backup' ? 'Move to main plan' : 'Move to backup plan', () => act(it.plan === 'backup' ? 'Moved to the main plan' : 'Moved to the backup plan', [{ path: p, patch: { plan: it.plan === 'backup' ? null : 'backup' } }])),
       btn('Delete', () => act('Deleted ' + it.title, [{ path: p, patch: null }]), 'danger'),
       close));
 }
@@ -723,7 +743,7 @@ function addItem() {
     const title = t.value.trim(); if (!title) return t.focus();
     const id = 'p' + Date.now().toString(36);
     dlg.close();
-    act('Added ' + title, [{ path: 'items/' + id, patch: { title, durationMin: Math.max(15, +d.value || 60), day: S.day, order: nextOrder(mainOf(S.day).pop()?.order), kind: 'main', status: 'planned', category: 'Activity' } }]);
+    act('Added ' + title, [{ path: 'items/' + id, patch: { title, durationMin: Math.max(15, +d.value || 60), day: S.day, order: nextOrder(mainOf(S.day).pop()?.order), kind: 'main', status: 'planned', category: 'Activity', ...(dayDoc(S.day).usePlan === 'backup' ? { plan: 'backup' } : {}) } }]);
   };
   openDlg(h('h2', {}, 'Add an item'), h('label', {}, 'What'), t, h('label', {}, 'Minutes'), d, h('p', { class: 'note' }, 'Ask Claude to fill in travel, cost and the map.'), h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: ok } }, 'Add')));
   t.focus();
@@ -740,9 +760,9 @@ function askClaude() {
     send.disabled = true; out.replaceChildren('Thinking…');
     const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
     const d = dayDoc(day), { m, rows } = layoutOf(day);
-    const data = { day, dayInfo: { base: d.base, start: d.start || '09:00', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
+    const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
       plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
-      extrasAndSkipped: itemsOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
+      extrasAndSkipped: planOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
     const prompt = 'You help a traveller change one day of a trip plan. Answer the request using only the data below; do not invent new places.\n' +
       'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
       '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
@@ -753,10 +773,12 @@ function askClaude() {
     try {
       const ans = await S.sample.json(prompt, { modelTier: 'default' });
       // an order op checks against the items that stay main after the other ops
-      const after = Object.fromEntries(Object.entries(S.items).map(([k, v]) => [k, { ...v }]));
+      // the other plan of this day is out of reach
+      const vis = Object.fromEntries(Object.entries(S.items).filter(([, v]) => v.day !== day || inPlan(v, dayDoc(day).usePlan)));
+      const after = Object.fromEntries(Object.entries(vis).map(([k, v]) => [k, { ...v }]));
       const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
       for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
-      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order'), S.items, dayIds());
+      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order'), vis, dayIds());
       const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
       const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
       const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
@@ -777,9 +799,10 @@ function askClaude() {
   q.focus();
 }
 function editStart() {
-  const d = dayDoc(S.day), inp = h('input', { type: 'time', value: d.start || '09:00', step: 300 });
-  openDlg(h('h2', {}, 'Day starts at'), inp, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
-    h('button', { class: 'btn primary', on: { click: () => { dlg.close(); if (inp.value && inp.value !== (d.start || '09:00')) act('Day starts ' + inp.value, [{ path: 'days/' + S.day, patch: { start: inp.value } }]); } } }, 'Save')));
+  const d = dayDoc(S.day), key = d.usePlan === 'backup' ? 'backupStart' : 'start', cur = dayStart(d), inp = h('input', { type: 'time', value: cur, step: 300 });
+  openDlg(h('h2', {}, key === 'start' ? 'Day starts at' : 'Backup plan starts at'), inp, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
+    h('button', { class: 'btn primary', on: { click: () => { dlg.close(); if (inp.value && inp.value !== cur) act('Starts ' + inp.value, [{ path: 'days/' + S.day, patch: { [key]: inp.value } }]); } } }, 'Save')));
+  inp.focus();
 }
 
 // ---------- data ----------

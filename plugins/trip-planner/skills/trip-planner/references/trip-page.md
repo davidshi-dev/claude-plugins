@@ -31,6 +31,8 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `cutText` | The ✂️ cut line |
 | `swapText` | Weather swaps. Example: "Can swap with Wed. Needs a clear sky." |
 | `dayCostText` | Example: "≈ £60 pp + dinner" |
+| `backupWhen`, `backupStart`, `backupRouteText`, `backupCostText` | For a day with a backup plan: when to use it ("No snow or the lifts are shut"), when its day starts, its 🧭 route line and its day cost |
+| `usePlan` | `"backup"` while the traveller has the backup plan on. The page writes it when the traveller switches. Leave it out to show the main plan |
 | `updatedBy` | "claude" when you write. The page writes "page" when the traveller changes the day. Then the page shows the route and the day cost as "recheck" |
 
 **`items/<id>`** (one document for each item). Use short ids that do not change, such as `d1-pena`.
@@ -40,6 +42,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `day` | The date, or `null` for "Unscheduled" |
 | `order` | A number. The page sorts each day by it. Leave gaps (10, 20, 30). To put an item between two items, use the number halfway between |
 | `kind` | `main`, or `extra` for the ➕ extras of the day |
+| `plan` | `"backup"` for an item of the day's backup plan. Leave it out for the main plan. The page shows one plan at a time, with its own times, map and extras |
 | `status` | `planned`, `done` or `skipped` |
 | `title`, `reason` | The item name, and one reason to go |
 | `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation`. A `Food & drink` item with no `fixedTime` shows no time on the page. Its `durationMin` and `notBefore` still count |
