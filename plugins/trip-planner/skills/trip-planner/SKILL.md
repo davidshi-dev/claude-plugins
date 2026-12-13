@@ -67,6 +67,10 @@ Before you plan, look for conflicts and tell the traveller:
 
 ## 2. Research
 
+**With the Agent tool:** after you choose the base (section 3) and the fixed items, write the facts to check as a numbered list for each area. Each fact has the place, the date and the question. Send 2 to 4 `trip-researcher` agents at the same time, one area each. Use their lines as the facts, and keep their ❓ and (est.) marks. Send a second batch only for facts that the first plan needs and the first batch did not cover. The sources stay in the research, not on the page.
+
+**Without the Agent tool:** check the facts yourself.
+
 If web search is available, verify each fact that the plan uses:
 
 - Opening hours on the trip dates, last entry, and holiday, seasonal and weekly closures.
@@ -112,9 +116,9 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 ### Day structure
 
 - **Arrival day:** plan a maximum of one easy sightseeing item. Meals do not count as items for the pace. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. If the car collection time is booked, use the booked time. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
-- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day. If booked items make the day longer, say so in one line and add a rest of 1 to 2 hours.
+- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day. If booked items make the day longer, say so in one line and leave a rest gap of 1 to 2 hours (a `notBefore` on the next item).
 - **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
-- **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Add a 2-hour rest before the evening (an `Accommodation` item; it does not count for the pace). The 12-hour limit does not apply to that day. The next day starts late.
+- **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Leave a 2-hour rest gap before the evening (a `notBefore` on the evening item). The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base.
@@ -241,6 +245,8 @@ The plan has a few fixed items and many options. It is not a timetable.
 
 - **Exact times for fixed items only:** flights, trains, car hire, booked or timed tickets, last entry and sunset.
 - **Approximate times for all other items:** write "~10:00". The traveller can move these items.
+- **No time for an unbooked meal:** write `Lunch, Tascantiga · €€`. A booked meal is a fixed item with 🔒 and its time.
+- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`.
 - **Buffers:**
   - Arrive 15 minutes before a timed entry. If the journey to it is more than 30 minutes or uses a car, arrive 30 minutes before.
   - For flights, trains and car returns, use the times in "Day structure" and "Transport between places".
@@ -290,9 +296,9 @@ Write one block for each day. Use the local currency, not the currency in this e
 ~08:30 Train from Rossio, every 20 min · ~€2.50 pp, contactless
 🔒 09:30 Pena Palace, first entry before the tour groups ⚠️ BOOK · ~€20 pp
 ~11:30 Moorish Castle walls: views over Pena and the coast · ~€12 pp
-~13:00 Lunch, Tascantiga, Sintra: petiscos · €€
+Lunch, Tascantiga, Sintra: petiscos · €€
 ~14:30 Quinta da Regaleira: initiation well and tunnels · ~€15 pp · Wet: Sintra National Palace
-~19:30 Dinner, Chiado · €€ · ~21:30 Fado at a small tasca ⚠️ book
+Dinner, Chiado · €€ · ~21:30 Fado at a small tasca ⚠️ book
 ✂️ Late: skip the Moorish Castle, keep Pena and Regaleira
 ➕ Travesseiro pastry at Piriquita · Cabo da Roca by bus 403 at sunset
 ≈ €60 pp + dinner
@@ -337,6 +343,15 @@ Give one table for the whole group. Do not include items that are paid (flights,
 
 Under the table, write one line: where to cut if over budget, or where to upgrade if under budget. If you checked a pass, write the calculation in one line.
 
+### Check before you show it
+Before the traveller sees a plan, check it against the rules:
+
+1. With the Agent tool, send the trip facts (dates, flights, trains, car hire, bookings, travellers, pace, budget) and the day blocks to a `plan-critic` agent.
+2. It replies `PASS`, or one line for each broken rule with a fix. Make each fix, or keep the plan and say why under "Assumptions and open questions".
+3. Send the changed plan again. Stop after 2 rounds, and list what is left under "Assumptions and open questions".
+
+Without the Agent tool, check the plan yourself against the list under "Checklist" in [../../agents/plan-critic.md](../../agents/plan-critic.md).
+
 ### Map links
 Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=<mode>`. Use `driving` for places that the traveller drives to. Use `walking` or `transit` for other places.
 
@@ -348,7 +363,7 @@ List each item that the traveller named and you did not plan. Then list the stro
 
 ## 6. Changes
 
-- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page ([references/trip-page.md](references/trip-page.md), "Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link.
+- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page ([references/trip-page.md](references/trip-page.md), "Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link. A change that touches 2 or more days or moves a fixed item goes through the check in section 5 again, before you write it.
 - **Too many items:** if the traveller adds items past the pacing rules, give the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling the traveller.
 
 ## 7. Final check and on the trip
@@ -372,7 +387,7 @@ Each time the traveller sends a message during the trip, do these steps:
    - Remove the items that are closed, too far or too late, in the order of the ✂️ cut line.
    - If the traveller is early, has energy, or the weather is better, add a ➕ extra.
    - If the weather is bad, use the alternatives.
-   - If the traveller is tired, remove items and add a rest, a café or an early dinner.
+   - If the traveller is tired, remove items and leave a rest gap, a café or an early dinner.
 5. Move missed unique items to a later day that has time in the same zone or near it. If no day has time, say so in one line.
 6. If the forecast or opening hours make a different order better for tomorrow, change tomorrow's order.
 7. Write the changes to the trip page: times, moved items, and `done` or `skipped`. Do not ask first. Then reply in this form:

@@ -48,7 +48,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `lastStart` | "HH:MM", the last entry. The page shows a warning if the item starts later |
 | `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from last night's base for the first item. Not for a `Travel` item: its duration is the journey. The page does not check the buffer after a `Travel` item, so end a `Travel` item before a fixed item with the buffer to spare. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
 | `travelFrom` | The id of the item that the journey starts from, or `"base"`. Always write it: the page compares it with the item above to see that the order changed, and then shows the journey as "recheck" |
-| `lat`, `lng` | The position. Leave them out for an item with no place (example: a rest at the base). The page shows each placed item on the map |
+| `lat`, `lng` | The position. Leave them out for an item with no place (example: dinner at the base). The page shows each placed item on the map |
 | `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Not for items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
 | `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
