@@ -33,7 +33,7 @@ Do these steps in order, without stopping to show drafts. Read [references/trip-
 4. **Publish** `assets/trip-page.html` unchanged: never edit it, restyle it or add trip text to it. Then declare the capabilities. Then write the documents from `trip.json`.
 5. **Make the day maps** and publish them.
 6. **Read the data back** and count the days and items.
-7. **Give the link** with a 3-line summary: the days, what is still to book, and anything the check made you change.
+7. **Give the link** with a 3-line summary: the days, what is still to book, and anything the check made you change. Say where "Validate with Claude" is answered: in this chat (see "Validate bookings" for a page made in Claude Code).
 
 The page is done when the check prints OK, the counts match, and each day has a map.
 
@@ -50,12 +50,13 @@ Never make a second page for the same trip. Change the data of the page that exi
 The Bookings tab has a "Validate with Claude" button. It posts a comment thread on the page that starts with "Validate these bookings against the trip plan". The thread has one line for each booking: the title, the plan's date and time, the stay that night, the traveller's link, and the ids of the files the traveller attached. When the thread comes to you:
 
 1. Read the plan from the page's database.
-2. Open each link. Read each file with your asset read tool (`read_asset`, with the id). If a link needs a login and you cannot read it, say so, and ask for a screenshot.
-3. Compare the date, the time and the place on the booking with the plan.
+2. Read each file with your asset read tool (`read_asset`, with the id). Open a public link. A link to the traveller's own order (it holds an order token, such as `order?x=...`) is private: open it only with a browser you control, never through an outside fetch or scrape service, unless the traveller says yes. If you cannot read a link, say so, and ask for a screenshot.
+3. Compare the date, the time and the place on the booking with the plan. Check the exact start (a 09:20 flight is not 09:00), the end (train arrival), the place (terminal, desk, car park, entrance), and rules that change the day: arrive early, no late entry, a shuttle bus, opening hours, luggage.
 4. Reply in the thread with one line for each booking: ✅ when it matches, or ❌ and what does not match (example: "❌ Reindeer tour: booking is 11:30, plan has 11:00").
-5. Offer the fix for each ❌. Change the plan only after the traveller says yes. Then write the change as "Change the plan" in the reference says.
+5. Offer the fix for each ❌. Change the plan only after the traveller says yes. Then write the change as "Change the plan" in the reference says: set `fixedTime` and `durationMin` from the booking, and put the booking facts the traveller needs on the day in `notes` (reference number, seats, ticket collection number, entrance, arrive-by time). Never put card numbers or passwords in notes.
+6. Check the changed days with the page's timing rules (`scripts/check.mjs` on the changed documents), and tell the traveller any new clash or tight gap.
 
-If no thread comes and the traveller pastes the same list into the chat, do the same steps and answer in the chat.
+The thread wakes only a chat that can be woken: a chat in the Claude app, or a cloud session. A page published from Claude Code on a computer gets the thread, but nothing answers it. When you give the link of such a page, tell the traveller to ask in that same session to validate. If the traveller says nothing happened after Validate, read the page's comment threads (`read_all_comments`), take the newest "Validate these bookings" thread, and do the steps above in the chat.
 
 ## No artifact tool
 

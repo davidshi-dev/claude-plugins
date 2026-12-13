@@ -928,7 +928,7 @@ async function validate(btn) {
       for (const p of parts.slice(1, -1)) await c.reply(threadId, p);
       await c.sendToClaude({ threadId, text: parts[parts.length - 1] });
     }
-    toast('Sent to Claude. The answer comes in the comment thread.');
+    toast('Sent to Claude. The answer comes in the comment thread, from the chat that made this page. No answer? Ask in that chat: "validate my bookings".');
   } catch (e) {
     const code = e && e.code;
     if (code === 'consent_required') toast('Not sent: allow this page to comment, then try again.');
