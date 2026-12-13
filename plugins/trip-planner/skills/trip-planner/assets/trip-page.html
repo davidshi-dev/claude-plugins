@@ -87,6 +87,22 @@ dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border-radi
 .dur span{flex:1;text-align:center;font-weight:700}
 .bk{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .bk .when{font-weight:700;white-space:nowrap}
+.bsum{border:1px solid var(--line);background:var(--deep);color:var(--deep-ink);border-radius:16px;padding:16px;margin:4px 0 6px}
+.bnum{font-size:15px}.bnum b{font:700 34px/1 "Inter Tight",sans-serif;margin-right:4px}
+.bbar{height:8px;border-radius:4px;background:#ffffff26;margin:10px 0 8px;overflow:hidden}
+.bbar span{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bsub{font-size:14px;opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.bc{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cat);border-radius:14px;padding:12px;box-shadow:0 1px 2px #0000000d}
+.bkick{font-size:13px;color:var(--soft)}
+.btitle{font:700 16px/1.25 "Inter Tight",sans-serif;text-align:left;background:none;border:0;padding:0;cursor:pointer;flex:1;overflow-wrap:anywhere}
+div.btitle{cursor:default}
+.bchip{align-self:flex-start;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--chip)}
+.bchip.urgent{background:var(--accent);color:#fff}.bchip.ok{background:light-dark(#dff2ea,#1d3a30);color:var(--ok)}
+.bfoot{display:flex;gap:6px;align-items:center;margin-top:4px}
+.bgo{flex:1;display:grid;place-items:center;min-height:40px;border-radius:20px;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));font-weight:700;font-size:14px;text-decoration:none;border:0;cursor:pointer}
+.bgo.alt{background:var(--chip);color:var(--ink)}.bgo.add{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
+.bedit{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
 .linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .sect{font-size:15px;margin:18px 4px 4px}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
@@ -525,25 +541,39 @@ function viewTrip(main) {
   }
 }
 function viewBook(main) {
-  const list = bookBy(Object.values(S.items).filter(i => i.status !== 'skipped'));
-  if (!list.length) main.append(h('p', { class: 'note' }, 'Nothing left to book.'));
-  for (const it of list) {
-    const link = safe(it.bookingUrl);
-    main.append(h('div', { class: 'bk' },
-      h('span', { class: 'when' }, it.booking === 'Book now' ? 'Now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', '')),
-      h('span', {}, h('a', { href: '#', on: { click: e => { e.preventDefault(); sheet(it.id); } } }, it.title), it.day ? ' · ' + dayLabel(it.day) : '', link ? ' · ' : '', link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Book ↗')),
-      S.canWrite && h('span'), S.canWrite && linkBox('', 'Booked? Paste the booking link', u => u && saveItemUrl(it, u))));
-  }
-  const stays = staysOf(S.days), booked = bookedOf(Object.values(S.items));
-  if (stays.length || booked.length) main.append(h('h2', { class: 'sect' }, 'Booked'));
-  for (const s of stays) main.append(bookedRow('Stay', s.base, s.days.length + (s.days.length === 1 ? ' night' : ' nights'), s.url, u => saveStayUrl(s, u)));
-  for (const it of booked) main.append(bookedRow(it.day ? dayLabel(it.day) : 'Unscheduled', h('a', { href: '#', on: { click: e => { e.preventDefault(); sheet(it.id); } } }, it.title), it.fixedTime, it.confirmUrl, u => saveItemUrl(it, u)));
+  const live = Object.values(S.items).filter(i => i.status !== 'skipped');
+  const open = bookBy(live), stays = staysOf(S.days), booked = bookedOf(live);
+  const total = open.length + booked.length, linked = booked.filter(i => safe(i.confirmUrl)).length + stays.filter(s => safe(s.url)).length;
+  if (total) main.append(h('div', { class: 'bsum' },
+    h('div', { class: 'bnum' }, h('b', {}, String(booked.length)), ' of ' + total + ' booked'),
+    h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(booked.length / total * 100)}%` })),
+    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + ' booking ' + (linked === 1 ? 'link' : 'links') + ' saved')));
+  const section = (title, cards) => cards.length && main.append(h('h2', { class: 'sect' }, title), h('div', { class: 'cards' }, cards));
+  section('To book', open.map(it => card({
+    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
+    chip: it.booking === 'Book now' ? 'Book now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', ''),
+    chipCls: it.booking === 'Book now' ? 'urgent' : 'due', opLink: safe(it.bookingUrl), addLabel: 'Booked? Add link', save: u => u && saveItemUrl(it, u) })));
+  section('Stays', stays.map(st => card({
+    cat: 'Accommodation', kicker: dayLabel(st.days[0]) + ' · ' + st.days.length + (st.days.length === 1 ? ' night' : ' nights'), title: st.base,
+    chip: safe(st.url) ? 'Booked' : null, chipCls: 'ok', link: safe(st.url), save: u => saveStayUrl(st, u) })));
+  section('Booked', booked.map(it => card({
+    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
+    chip: 'Booked', chipCls: 'ok', link: safe(it.confirmUrl), save: u => saveItemUrl(it, u) })));
+  if (!total && !stays.length) main.append(h('p', { class: 'note' }, 'Nothing to book.'));
 }
-function bookedRow(when, what, sub, url, save) {
-  const link = safe(url);
-  return h('div', { class: 'bk' }, h('span', { class: 'when' }, when),
-    h('span', {}, what, sub ? ' · ' + sub : '', link ? ' · ' : '', link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
-    S.canWrite && h('span'), S.canWrite && linkBox(url, 'Booking link', save));
+// A booking card: the link is one tap; the paste box shows only when asked for.
+function card(c) {
+  let foot;
+  const editing = () => { const box = linkBox(c.link, 'Booking link for ' + c.title, u => c.save(u)); foot.replaceChildren(box); box.focus(); };
+  foot = h('div', { class: 'bfoot' },
+    c.link ? h('a', { class: 'bgo', href: c.link, target: '_blank', rel: 'noopener' }, 'Open ↗')
+      : c.opLink && h('a', { class: 'bgo alt', href: c.opLink, target: '_blank', rel: 'noopener' }, 'Book ↗'),
+    S.canWrite && h('button', { class: c.link || c.opLink ? 'bedit' : 'bgo add', 'aria-label': (c.link ? 'Change the booking link for ' : 'Add a booking link for ') + c.title, on: { click: editing } }, c.link ? 'Edit' : c.opLink ? '+ Link' : '+ Add link'));
+  return h('article', { class: 'bc', style: `--cat:var(${CAT[c.cat] || '--t-stay'})` },
+    h('div', { class: 'bkick' }, c.kicker),
+    c.open ? h('button', { class: 'btitle', on: { click: c.open } }, c.title) : h('div', { class: 'btitle' }, c.title),
+    c.chip && h('span', { class: 'bchip ' + (c.chipCls || '') }, c.chip),
+    foot);
 }
 function viewTray(main) {
   const list = itemsOf(null);
