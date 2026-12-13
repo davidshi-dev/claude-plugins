@@ -23,7 +23,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | Field | Meaning |
 |---|---|
 | `title` | The zone or theme of the day. Example: "Cairngorms" |
-| `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night, and its position |
+| `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night: the address the traveller gave ("17 George IV Bridge, Edinburgh EH1 1EE"), or the place when only that is known ("Airbnb, Carrbridge"). And its position, approximate if the address is not known. The day's map and route start at last night's stay and end at tonight's. Leave them out on the last day if the traveller goes home |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
 | `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
 | `routeText` | The 🧭 route line from section 5, as text |
@@ -73,7 +73,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 
 Each day's map shows roads, water, railways and place names under the pins. The page loads them from `maps/YYYY-MM-DD.json`, files beside the page. Without them the page still works: the pins and routes show on a plain background.
 
-1. Write `points.json`: for each day, `{"YYYY-MM-DD": [[lat, lng], ...]}` with the base of the night before (except on the first day) and every item that has `lat` and `lng`.
+1. Write `points.json`: for each day, `{"YYYY-MM-DD": [[lat, lng], ...]}` with the base of the night before (except on the first day), every item that has `lat` and `lng`, and that night's base.
 2. Run `python3 scripts/basemap.py points.json maps`. It asks OpenStreetMap's Overpass API for each day, one day at a time, and writes `maps/YYYY-MM-DD.json`. It skips a day whose file is already there: delete the file to make it again.
 3. Publish the files with `publish_files`, `as` "maps/YYYY-MM-DD.json", in patch mode, so the page and its data stay.
 4. If you cannot run code or publish files (for example, in the Claude app without code execution), skip the maps and tell the traveller that the map has no background.

@@ -2,7 +2,7 @@
 
 Usage: python3 scripts/basemap.py points.json out_dir
 
-points.json: {"YYYY-MM-DD": [[lat, lng], ...], ...} - for each day, last night's base and every
+points.json: {"YYYY-MM-DD": [[lat, lng], ...], ...} - for each day, last night's base, tonight's base and every
 placed item. Writes out_dir/YYYY-MM-DD.json for each day. Publish those files as maps/YYYY-MM-DD.json
 beside the page. The data is (c) OpenStreetMap contributors (ODbL); the page shows the credit.
 

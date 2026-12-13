@@ -111,6 +111,8 @@ For a trip with more than one base:
 
 If the accommodation is booked, plan from that base. If the base is in a bad location, say so in one line.
 
+**Confirm each stay.** Each day starts at last night's stay and ends at tonight's. Before you make the trip page, ask the traveller for the address of each stay. If only the town or area is known ("an Airbnb in Carrbridge"), use that place and approximate times. Do not guess a stay that the traveller did not give.
+
 ## 4. The plan
 
 ### Day structure
@@ -404,7 +406,7 @@ If the traveller gives no update, use the time and the plan. Give the next item,
 
 The plan lives on a trip page: an artifact page with a map and a list for each day. The traveller reorders items, moves them to other days, changes durations and booked times, and marks items done or skipped. The page calculates the times again. You read and write the same data. Read [references/trip-page.md](references/trip-page.md) before you make, change, convert or export a trip page.
 
-- **When:** make the page when the first full plan is ready. Do not wait for the traveller to accept it: the traveller changes the plan on the page.
+- **When:** make the page when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept it: the traveller changes the plan on the page.
 - **One page for each trip.** Never make a second page for the same trip. Change the data of the page that exists.
 - **No artifact tool:** give the day blocks (section 5) in the chat, and offer the export.
 - **Export:** when the traveller asks, export the plan to a Google Doc.

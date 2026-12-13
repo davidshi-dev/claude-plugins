@@ -128,6 +128,20 @@ test('mapsDayUrl routes from the base through placed stops only', () => {
   assert.equal(u.searchParams.get('travelmode'), 'transit');
 });
 
+test('mapsDayUrl ends at tonight\'s stay, with every stop as a waypoint', () => {
+  const u = new URL(L.mapsDayUrl({ lat: 57.28, lng: -3.81 }, [
+    { lat: 57.13, lng: -3.67 },
+    { lat: 57.2, lng: -3.8 },
+  ], 'driving', { lat: 55.95, lng: -3.19 }));
+  assert.equal(u.searchParams.get('origin'), '57.28,-3.81');
+  assert.equal(u.searchParams.get('destination'), '55.95,-3.19');
+  assert.equal(u.searchParams.get('waypoints'), '57.13,-3.67|57.2,-3.8');
+});
+
+test('the trip tab has no overview map', () => {
+  assert.doesNotMatch(html, /function tripMap|tripMap\(\)/);
+});
+
 test('project fits points in the box and keeps west to east order', () => {
   const pts = L.project([{ lat: 55.95, lng: -3.19 }, { lat: 57.19, lng: -3.83 }, { lat: 56.4, lng: -3.4 }], 300, 200, 20);
   for (const p of pts) {

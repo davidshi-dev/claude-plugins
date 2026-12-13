@@ -144,8 +144,10 @@ function nextOrder(before, after) {
 }
 
 const ll = p => p.lat + ',' + p.lng;
-function mapsDayUrl(base, items, mode) {
+// end: tonight's stay. Without one the route ends at the last stop.
+function mapsDayUrl(base, items, mode, end) {
   const stops = items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
+  if (end && typeof end.lat === 'number') stops.push(end);
   const q = new URLSearchParams({ api: '1' });
   if (base && typeof base.lat === 'number') q.set('origin', ll(base));
   if (stops.length) q.set('destination', ll(stops[stops.length - 1]));
@@ -399,18 +401,14 @@ function dayMap(day) {
   const modes = m.map(i => i.travelMode);
   const mode = modes.some(x => x === 'car' || x === 'taxi') ? 'driving' : modes.includes('transit') ? 'transit' : 'walking';
   const base = typeof d.baseLat === 'number' ? { lat: d.baseLat, lng: d.baseLng } : null;
-  loadBase(day);
-  mapDraw = () => drawMap(pts, { base: S.maps[day], empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) ? mapsDayUrl(base, m, mode) : null });
-  mapDraw();
-}
-function tripMap() {
-  const pts = [], seen = new Set();
-  for (const day of dayIds()) {
-    const d = dayDoc(day);
-    if (typeof d.baseLat === 'number' && !seen.has(d.base)) { seen.add(d.base); pts.push({ lat: d.baseLat, lng: d.baseLng, base: true, tag: d.base, mode: 'car', noLeg: pts.length === 0 }); }
+  // the day ends at tonight's stay
+  const t = dayDoc(day), end = typeof t.baseLat === 'number' ? { lat: t.baseLat, lng: t.baseLng } : null;
+  if (end) {
+    const last = pts[pts.length - 1];
+    if (!(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, tag: t.base, mode: m.length ? m[m.length - 1].travelMode : undefined, noLeg: !prevPlaced });
   }
-  for (const it of Object.values(S.items)) if (it.day && placed(it) && it.status !== 'skipped') pts.push({ lat: it.lat, lng: it.lng, dot: true, colour: catColour(it.category), noLeg: true });
-  mapDraw = () => drawMap(pts, { empty: 'No places to map yet.', label: 'Map of the whole trip' });
+  loadBase(day);
+  mapDraw = () => drawMap(pts, { base: S.maps[day], empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) || (base && end) ? mapsDayUrl(base, m, mode, end) : null });
   mapDraw();
 }
 
@@ -483,7 +481,6 @@ function viewDay(main) {
   dayMap(day);
 }
 function viewTrip(main) {
-  tripMap();
   for (const id of dayIds()) {
     const d = dayDoc(id), n = mainOf(id).length;
     main.append(h('div', { class: 'bk', role: 'button', tabindex: 0, style: 'cursor:pointer', on: { click: () => go(id), keydown: e => { if (e.key === 'Enter') go(id); } } },
@@ -520,7 +517,7 @@ function render() {
   $('tabs').hidden = false;
   for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'true' : 'false');
   header();
-  wrap.hidden = !(S.tab === 'days' || S.tab === 'trip');
+  wrap.hidden = S.tab !== 'days';
   if (S.err) main.append(h('p', { class: 'note warn' }, S.err));
   else if (S.slow && !(S.got.items && S.got.days)) main.append(h('p', { class: 'note warn' }, 'This may be out of date: the plan cannot be reached.'));
   if (S.tab === 'days' && S.day) viewDay(main);
