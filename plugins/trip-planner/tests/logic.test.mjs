@@ -335,3 +335,25 @@ test('overview: a drive with no fixed time is not a highlight; a booked train is
     { id: 't', day: '2027-01-02', order: 2, category: 'Travel', fixedTime: '17:00', title: 'Train' }];
   assert.deepEqual(plain(L.overviewOf({}, days, items)).days[0].highlights, [{ title: 'Train', time: '17:00' }]);
 });
+
+test('draft ops: add makes a new idea with no day, minutes kept in 15-720', () => {
+  const r = plain(L.draftOpsToChanges([{ op: 'add', title: ' Whisky tasting ', minutes: 5000, notes: 'Leith' }, { op: 'add', title: 'Kelpies' }], {}, ['2026-12-30'], i => 'n' + i));
+  assert.deepEqual(r.changes, [
+    { path: 'items/n0', patch: { title: 'Whisky tasting', durationMin: 720, notes: 'Leith', day: null, kind: 'main', status: 'planned', category: 'Activity' } },
+    { path: 'items/n1', patch: { title: 'Kelpies', durationMin: 60, notes: '', day: null, kind: 'main', status: 'planned', category: 'Activity' } }]);
+  assert.deepEqual(r.rejected, []);
+});
+
+test('draft ops: day moves a draft to the end of a trip day', () => {
+  const items = { w: { id: 'w', title: 'Whisky' }, a: { id: 'a', day: '2026-12-30', order: 40 } };
+  const r = plain(L.draftOpsToChanges([{ op: 'day', id: 'w', day: '2026-12-30' }], items, ['2026-12-30'], i => 'n' + i));
+  assert.deepEqual(r.changes, [{ path: 'items/w', patch: { day: '2026-12-30', order: 50 } }]);
+});
+
+test('draft ops: only drafts change, only to trip days, and an idea needs a title', () => {
+  const items = { a: { id: 'a', day: '2026-12-30', order: 10 }, w: { id: 'w' } };
+  const r = L.draftOpsToChanges([{ op: 'day', id: 'a', day: '2026-12-30' }, { op: 'day', id: 'w', day: '2027-05-01' }, { op: 'day', id: 'zz', day: '2026-12-30' },
+    { op: 'add', title: '  ' }, { op: 'status', id: 'w', status: 'skipped' }], items, ['2026-12-30'], i => 'n' + i);
+  assert.equal(r.changes.length, 0);
+  assert.equal(r.rejected.length, 5);
+});
