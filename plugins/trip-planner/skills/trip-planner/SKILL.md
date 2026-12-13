@@ -350,7 +350,7 @@ Before the traveller sees a plan, check it against the rules:
 2. It replies `PASS`, or one line for each broken rule with a fix. Make each fix, or keep the plan and say why under "Assumptions and open questions".
 3. Send the changed plan again. Stop after 2 rounds, and list what is left under "Assumptions and open questions".
 
-Without the Agent tool, check the plan yourself against the list under "Checklist" in [../../agents/plan-critic.md](../../agents/plan-critic.md).
+Without the Agent tool, check the plan yourself against [references/plan-checklist.md](references/plan-checklist.md).
 
 ### Map links
 Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=<mode>`. Use `driving` for places that the traveller drives to. Use `walking` or `transit` for other places.
