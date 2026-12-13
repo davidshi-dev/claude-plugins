@@ -28,7 +28,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `baseFiles` | Booking files for the stay that the traveller attached on the page: `[{id, name, type}]`. The page writes them |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
 | `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
-| `routeText` | The 🧭 route line from section 5, as text |
+| `routeText` | The route, from last night's stay to tonight's: stops joined by " → ", each stop after the first ending with the way there and the minutes, then " · " and a short note. Ways: 🚗 car, 🚶 walk, 🚕 taxi, 🚆 train, 🚌 bus, 🚇 metro, ⛴ ferry. Example: "Carrbridge → Cairngorm Mountain 🚗34 → Loch Morlich 🚗9 → Carrbridge 🚗24 · loop". The page draws it as a line of stops |
 | `cutText` | The ✂️ cut line |
 | `swapText` | Weather swaps. Example: "Can swap with Wed. Needs a clear sky." |
 | `dayCostText` | Example: "≈ £60 pp + dinner" |
@@ -93,6 +93,10 @@ Each day's map shows roads, water, railways and place names under the pins. The 
 4. If you cannot run code or publish files (for example, in the Claude app without code execution), skip the maps and tell the traveller that the map has no background.
 
 When an item moves to a place outside its day's map, the page shows "Map out of date". Make that day's map again.
+
+## Travel times
+
+Take each leg's time from Google Maps when you can open web pages: open `https://www.google.com/maps/dir/<lat>,<lng>/<lat>,<lng>/data=!4m2!4m1!3e<mode>?hl=en` (mode 0 drive, 2 walk, 3 transit), with a scrape tool that runs the page's scripts. Read the first "N min" and the distance under "Leave now". Put the minutes in the item's `travelMin` and `routeText`, and the distance in `travelText`. Add " · times from Google Maps" to the route note. The time is for traffic now: in snow or holiday traffic, keep the buffer. If you cannot open the page, estimate and add 30%.
 
 ## Change the plan
 
