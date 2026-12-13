@@ -146,6 +146,23 @@ dialog .bfiles{margin:6px 0}
 .tl .badges:empty{display:none}
 .bval{display:block;width:100%;min-height:44px;margin:14px 0 8px;border:0;border-radius:22px;background:var(--deep-ink);color:var(--deep);font-weight:700;font-size:15px;cursor:pointer}
 .bval:disabled{opacity:.6}
+.route{--rail:light-dark(var(--deep),var(--ok));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-top:14px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.rhead h3{flex:1 0 auto;margin:0;font:700 12px "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.rtot{font-size:13px;font-weight:700;background:var(--chip);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.rsteps{list-style:none;margin:0;padding:0}
+.rstop,.rleg{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:center}
+.rstop{font-weight:700;font-size:15px;line-height:1.3}
+.rstop::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--rail);background:var(--card);justify-self:center}
+.rstop.end::before{background:var(--rail)}
+.rleg{min-height:30px;font-size:13px;color:var(--soft)}
+.rleg::before{content:"";align-self:stretch;justify-self:center;width:0;border-left:2px solid var(--rail);opacity:.5;margin:2px 0}
+.rleg.walk::before{border-left-style:dotted;opacity:.8}
+.rnote{margin-top:8px;font-size:13px;color:var(--soft)}
+.facts{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fact{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.fact:first-child{border-top:0}
+.fact b{display:block;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
 .draft-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -360,6 +377,20 @@ function splitParts(text, max = 3500) {
   }
   if (cur || !parts.length) parts.push(cur);
   return parts;
+}
+// The day's route line, "A → B 🚗35 → C 🚶10 · note", as stops with the leg that reaches each one.
+const LEG = { '🚗': 'car', '🚶': 'walk', '🚕': 'taxi', '🚆': 'train', '🚌': 'bus', '🚇': 'metro', '⛴': 'ferry', '🚲': 'bike', '✈': 'plane' };
+function parseRoute(text) {
+  if (!text || !text.trim()) return null;
+  const k = text.indexOf(' · '), path = k < 0 ? text : text.slice(0, k), totals = {};
+  const stops = path.split('→').map(t => t.trim()).filter(Boolean).map(t => {
+    const m = t.match(/^(.*?)\s*(🚗|🚶|🚕|🚆|🚌|🚇|⛴|🚲|✈)\uFE0F?\s*(\d+)$/u);
+    if (!m) return { name: t, mode: null, min: null };
+    const mode = LEG[m[2]], min = +m[3];
+    totals[mode] = (totals[mode] || 0) + min;
+    return { name: m[1], mode, min };
+  });
+  return { stops, note: k < 0 ? '' : text.slice(k + 3).trim(), totals };
 }
 function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
 </script>
@@ -654,16 +685,32 @@ function viewDay(main) {
   const extras = planOf(day).filter(i => i.kind === 'extra' && i.status !== 'skipped');
   const skipped = planOf(day).filter(i => i.status === 'skipped');
   const routeText = backup ? d.backupRouteText : d.routeText, costText = backup ? d.backupCostText : d.dayCostText;
+  main.append(...[routeCard(routeText, changed), facts([
+    ['✂️', 'Cut first if late', !backup && d.cutText], ['☔', 'Weather', d.swapText], ['💷', 'Day cost', costText && costText + (changed ? ' (may have changed)' : '')]])].filter(Boolean));
   main.append(h('div', { class: 'foot' },
-    routeText && h('p', {}, h('span', { class: 'lbl' }, 'Route'), routeText + (changed ? ' (day changed: ask Claude to recheck)' : '')),
-    !backup && d.cutText && h('p', {}, h('span', { class: 'lbl' }, 'Cut first'), d.cutText),
     extras.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Extras'), h('div', { class: 'extras' }, extras.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, '+ ' + x.title)))),
-    skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title)))),
-    d.swapText && h('p', {}, h('span', { class: 'lbl' }, 'Weather'), d.swapText),
-    costText && h('p', {}, h('span', { class: 'lbl' }, 'Day cost'), costText + (changed ? ' (may have changed)' : ''))));
+    skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title))))));
   if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: () => addItem() } }, 'Add an item'));
   if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
+}
+const ICON = Object.fromEntries(Object.entries(LEG).map(([k, v]) => [v, k]));
+// The route as stops on a line, with the travel between them; the text is shown as it is if it does not parse.
+function routeCard(text, changed) {
+  const r = parseRoute(text);
+  if (!r) return null;
+  const tot = Object.entries(r.totals);
+  return h('section', { class: 'route', 'aria-label': 'Route' },
+    h('div', { class: 'rhead' }, h('h3', {}, 'Route'), tot.map(([m, n]) => h('span', { class: 'rtot' }, ICON[m] + ' ' + dur(n)))),
+    changed && h('p', { class: 'note warn' }, 'The day changed: ask Claude to recheck the route.'),
+    h('ol', { class: 'rsteps' }, r.stops.flatMap((st, i) => [
+      i > 0 && h('li', { class: 'rleg ' + (st.mode || ''), 'aria-hidden': st.min == null ? 'true' : null }, st.min != null ? ICON[st.mode] + ' ' + dur(st.min) : ''),
+      h('li', { class: 'rstop' + (i === 0 || i === r.stops.length - 1 ? ' end' : '') }, st.name)].filter(Boolean))),
+    r.note && h('div', { class: 'rnote' }, r.note));
+}
+function facts(rows) {
+  rows = rows.filter(r => r[2]);
+  return rows.length ? h('section', { class: 'facts' }, rows.map(([ic, lbl, txt]) => h('div', { class: 'fact' }, h('span', { 'aria-hidden': 'true' }, ic), h('div', {}, h('b', {}, lbl), txt)))) : null;
 }
 function viewOverview(main) {
   const m = S.meta || {}, ids = dayIds(), o = overviewOf(m, S.days, Object.values(S.items)), today = iso(new Date());

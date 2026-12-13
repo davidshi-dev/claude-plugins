@@ -383,3 +383,22 @@ test('split parts: at most max UTF-8 bytes each, joined back to the same text, n
   assert.ok(parts.every(p => !p.includes('�')));
   assert.deepEqual(plain(L.splitParts('short', 300)), ['short']);
 });
+
+test('route text parses into stops with the leg before each, and the note after the dot', () => {
+  const r = plain(L.parseRoute('Carrbridge → The Hermitage, Dunkeld 🚗100 → Waverley car return 🚗80 → Calton Hill 🚶10 → George IV Bridge 🚕 12 · travel day'));
+  assert.deepEqual(r.stops, [
+    { name: 'Carrbridge', mode: null, min: null },
+    { name: 'The Hermitage, Dunkeld', mode: 'car', min: 100 },
+    { name: 'Waverley car return', mode: 'car', min: 80 },
+    { name: 'Calton Hill', mode: 'walk', min: 10 },
+    { name: 'George IV Bridge', mode: 'taxi', min: 12 }]);
+  assert.equal(r.note, 'travel day');
+  assert.deepEqual(r.totals, { car: 180, walk: 10, taxi: 12 });
+});
+
+test('route text with no legs or no note still parses', () => {
+  const r = plain(L.parseRoute('George IV Bridge → First Footin\' venues'));
+  assert.deepEqual(r.stops.map(s => s.name), ['George IV Bridge', 'First Footin\' venues']);
+  assert.equal(r.stops[1].min, null); assert.equal(r.note, '');
+  assert.equal(L.parseRoute(''), null);
+});
