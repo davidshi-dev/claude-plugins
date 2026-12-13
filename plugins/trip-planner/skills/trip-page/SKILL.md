@@ -37,6 +37,10 @@ Do these steps in order, without stopping to show drafts. Read [references/trip-
 
 The page is done when the check prints OK, the counts match, and each day has a map.
 
+## Estimated routes
+
+After the traveller changes a day, the page re-estimates that day's travel from the map and marks it "≈". Whenever you read the trip, replace every "≈" leg and route with Google Maps times (reference, "Travel times"), then tell the traveller which days you rechecked.
+
 ## One page for each trip
 
 Never make a second page for the same trip. Change the data of the page that exists. To find it, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you find nothing, ask for the link.

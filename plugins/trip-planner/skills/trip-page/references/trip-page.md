@@ -100,6 +100,8 @@ When an item moves to a place outside its day's map, the page shows "Map out of 
 
 Take each leg's time from Google Maps when you can open web pages: open `https://www.google.com/maps/dir/<lat>,<lng>/<lat>,<lng>/data=!4m2!4m1!3e<mode>?hl=en` (mode 0 drive, 2 walk, 3 transit), with a scrape tool that runs the page's scripts. Read the first "N min" and the distance under "Leave now". Put the minutes in the item's `travelMin` and `routeText`, and the distance in `travelText`. Add " · times from Google Maps" to the route note. The time is for traffic now: in snow or holiday traffic, keep the buffer. If you cannot open the page, estimate and add 30%.
 
+When the traveller changes a day on the page, the page re-estimates the changed legs from the map: their `travelText` starts with "≈" and the day's `routeText` ends with "≈ times from the map". Each time you work on the trip, find those days and put in Google Maps times (above), in the same route format.
+
 ## Change the plan
 
 The traveller can change the page at any time. The page is always correct.

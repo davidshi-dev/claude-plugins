@@ -424,3 +424,48 @@ test('itemOpsToChanges clamps minutes and checks times and categories', () => {
   const { changes } = L.itemOpsToChanges([{ op: 'edit', minutes: 2000, notBefore: '25:00', category: 'Spa' }, { op: 'edit', notBefore: '12:30' }], it);
   assert.deepEqual(plain(changes), [{ path: 'items/a', patch: { durationMin: 720, notBefore: '12:30' } }]);
 });
+
+test('estLeg: walking for short hops, driving padded for longer ones', () => {
+  assert.equal(L.estLeg(0.5, 'walk'), 10);
+  assert.equal(L.estLeg(14.5, 'car'), 26);
+  assert.equal(L.estLeg(81.3, 'car'), 96);
+});
+
+test('retravel re-estimates only the legs whose previous stop changed, from the map', () => {
+  const base = { lat: 57.2814, lng: -3.8138 };
+  const items = [
+    { id: 'mor', lat: 57.1667, lng: -3.7005, travelFrom: 'cg', travelMin: 9, travelMode: 'car' },
+    { id: 'cg', lat: 57.1336, lng: -3.6705, travelFrom: 'base', travelMin: 34, travelMode: 'car' },
+    { id: 'shop', title: 'No place', travelFrom: 'mor' }];
+  const out = plain(L.retravel(base, items));
+  assert.deepEqual(out.map(c => c.id), ['mor', 'cg']);
+  assert.equal(out[0].patch.travelFrom, 'base');
+  assert.equal(out[0].patch.travelMode, 'car');
+  assert.match(out[0].patch.travelText, /^≈ Drive \d+ min/);
+  assert.equal(out[1].patch.travelFrom, 'mor');
+  assert.equal(out[1].patch.travelMin, L.estLeg(L.kmBetween(items[0], items[1]), 'car'));
+});
+
+test('routeLine draws the day from the stops on the map, back to the night base', () => {
+  const t = L.routeLine({ name: 'Carrbridge', lat: 57.2814, lng: -3.8138 }, [
+    { title: 'Cairngorm Mountain: snowboarding, full day', lat: 57.1336, lng: -3.6705, travelMin: 34, travelMode: 'car' },
+    { title: 'Lunch', travelMin: 5 },
+    { title: 'Loch Morlich beach', lat: 57.1667, lng: -3.7005, travelMin: 9, travelMode: 'car' }],
+    { name: 'Carrbridge', lat: 57.2814, lng: -3.8138 });
+  assert.equal(t, `Carrbridge → Cairngorm Mountain 🚗34 → Loch Morlich beach 🚗9 → Carrbridge 🚗${L.estLeg(L.kmBetween({ lat: 57.1667, lng: -3.7005 }, { lat: 57.2814, lng: -3.8138 }), 'car')} · ≈ times from the map`);
+  const r = L.parseRoute(t);
+  assert.equal(r.stops.length, 4);
+});
+
+test('retravel estimates an idea put on a day that has no travel yet, and leaves a leg Claude wrote alone', () => {
+  const base = { lat: 55.9478, lng: -3.1921 };
+  const out = plain(L.retravel(base, [
+    { id: 'a', lat: 55.9486, lng: -3.1999, travelMin: 12, travelMode: 'walk' },
+    { id: 'idea', lat: 55.9525, lng: -3.218 }]));
+  assert.deepEqual(out.map(c => c.id), ['idea']);
+  assert.equal(out[0].patch.travelMode, 'walk');
+});
+
+test('routeLine gives nothing when fewer than 2 stops are on the map, so the old route stays', () => {
+  assert.equal(L.routeLine(null, [{ title: 'A', lat: 1, lng: 1 }, { title: 'B' }], null), null);
+});
