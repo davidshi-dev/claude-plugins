@@ -1,10 +1,10 @@
 # Trip planner: research agents, a plan critic, and untimed meals
 
-Date: 2026-12-13 · Plugin: `trip-planner` · Builds on 2.0.0 (trip plan page), same branch · Target version: 2.1.0
+Date: 2026-12-13 · Plugin: `trip-planner` · Builds on the trip plan page, same branch · Version stays 1.3.0
 
 ## Intent
 
-Two things the traveller wants on top of the 2.0.0 trip page:
+Two things the traveller wants on top of the trip page:
 
 1. **Less detail.** Meals, check-in and rest do not need a time slot. On the page today
    every item gets a derived time ("~13:00 Lunch", "~19:30 Dinner"). In the 1.x sheet
@@ -20,7 +20,7 @@ Two things the traveller wants on top of the 2.0.0 trip page:
 - Meals show as a line with no time unless they are booked. Check-in, bag drop and rest are not items.
 - Each fact the plan depends on is checked by a research agent, with a source, or is marked (est.).
 - Every first plan and every big change passes a critic before the traveller sees it.
-- With no subagent tool (the Claude app), the planner does both jobs itself, as 2.0.0 does today.
+- With no subagent tool (the Claude app), the planner does both jobs itself, as the skill does today.
 
 ## Non-goals
 
@@ -40,7 +40,7 @@ Two things the traveller wants on top of the 2.0.0 trip page:
    the hardest problems sit in the handoffs and the trip-wide rules, and you pay for
    several cold starts. Only worth it for 2+ week trips with many bases.
 2. **One planner, with research agents and a critic (chosen by the traveller).**
-3. **One planner, no subagents:** today's 2.0.0. Research floods the context, and nothing checks the plan independently.
+3. **One planner, no subagents:** the skill today. Research floods the context, and nothing checks the plan independently.
 
 For meals: (a, chosen, my call) a Food & drink item with no `fixedTime` shows no time on the
 page and in chat, but its duration still counts in the layout, because lunch takes an hour.
@@ -53,7 +53,7 @@ booked dinner can't be a fixed item.
 
 ```
 plugins/trip-planner/
-  .claude-plugin/plugin.json              2.1.0
+  .claude-plugin/plugin.json              stays 1.3.0
   agents/trip-researcher.md               new
   agents/plan-critic.md                   new
   skills/trip-planner/SKILL.md            research step, critic step, meal rule
@@ -114,9 +114,9 @@ checklist yourself (SKILL.md points to `agents/plan-critic.md` for the list).
   - Scotland, 27 Dec–2 Jan (the traveller's real trip, with its bookings)
   - a 4-day city trip with two young children
   - a 12-day road trip with 4+ bases
-- **RED:** run each scenario with 2.0.0 as it is. Score it with the critic checklist plus:
+- **RED:** run each scenario with the skill as it is now. Score it with the critic checklist plus:
   timed meals or logistics, extra alternatives, broken handoffs, facts with no source.
-- **GREEN:** run with 2.1.0. Subagents can't start their own subagents, so I'll run the
+- **GREEN:** run with the new skill. Subagents can't start their own subagents, so I'll run the
   planner myself, and the researchers and critic as real subagents. For the critic, also
   plant 3 known violations in a plan and check that it catches all of them and invents none.
 - Page: `node --test` for the untimed meal case. A 375 px headless check that meals show no time.
@@ -129,6 +129,6 @@ checklist yourself (SKILL.md points to `agents/plan-critic.md` for the list).
 
 ## Branch housekeeping
 
-- All of this goes on `trip-plan-page` with 2.0.0, as one branch.
+- All of this goes on `trip-plan-page` with the trip page, as one branch, at version 1.3.0.
 - The `trip-planner-booking-checks` worktree's uncommitted changes match commit `1dd82ee`
   (1.3.0) on this branch line for line. Its branch has no commits of its own. Remove it once the traveller agrees.
