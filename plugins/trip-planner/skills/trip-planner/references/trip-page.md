@@ -25,6 +25,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `title` | The zone or theme of the day. Example: "Cairngorms" |
 | `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night: the address the traveller gave ("17 George IV Bridge, Edinburgh EH1 1EE"), or the place when only that is known ("Airbnb, Carrbridge"). And its position, approximate if the address is not known. The day's map and route start at last night's stay and end at tonight's. Leave them out on the last day if the traveller goes home |
 | `baseUrl` | The traveller's own booking link for the stay. The traveller pastes it on the Book by tab, and the page writes it on every night of that stay. Write it only if the traveller gives you the link |
+| `baseFiles` | Booking files for the stay that the traveller attached on the page: `[{id, name, type}]`. The page writes them |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
 | `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
 | `routeText` | The 🧭 route line from section 5, as text |
@@ -57,6 +58,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
 | `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
 | `confirmUrl` | The traveller's own booking link (confirmation, ticket or reservation page). Not the operator's link (`bookingUrl`). The traveller pastes it on the item or on the Book by tab, and the page sets `booking` to `Booked`. Write it only if the traveller gives you the link |
+| `files` | Booking files the traveller attached (screenshots, photos, PDFs): `[{id, name, type}]`. The page writes them and sets `booking` to `Booked`. Do not write them |
 | `backup` | The alternative or the cut. Example: "Wet: National Museum" |
 | `notes` | Short. Hours to know and facts not verified ("(to confirm)") |
 | `updatedBy` | "claude" |
@@ -70,7 +72,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots.
 3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).

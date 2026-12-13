@@ -159,8 +159,8 @@ test('staysOf groups the nights by stay, in date order, with its booking link', 
     '2027-01-02': {},
   }));
   assert.deepEqual(got, [
-    { base: 'A', url: 'https://a.example', days: ['2026-12-27', '2026-12-28'] },
-    { base: 'B', url: null, days: ['2026-12-30'] },
+    { base: 'A', url: 'https://a.example', files: [], days: ['2026-12-27', '2026-12-28'] },
+    { base: 'B', url: null, files: [], days: ['2026-12-30'] },
   ]);
 });
 
@@ -187,6 +187,19 @@ test('dayStart uses the backup start only while the backup plan is on', () => {
   assert.equal(L.dayStart({ start: '08:55', backupStart: '10:00', usePlan: 'backup' }), '10:00');
   assert.equal(L.dayStart({ start: '08:55', usePlan: 'backup' }), '08:55');
   assert.equal(L.dayStart({}), '09:00');
+});
+
+test('staysOf carries the files attached to a stay', () => {
+  const f = [{ id: 'x1', name: 'airbnb.png', type: 'image/png' }];
+  assert.deepEqual(plain(L.staysOf({ '2026-12-28': { base: 'A' }, '2026-12-27': { base: 'A', baseFiles: f } }))[0].files, f);
+});
+
+test('fileKind sorts uploads into images, PDFs and refused files', () => {
+  assert.equal(L.fileKind('image/png'), 'image');
+  assert.equal(L.fileKind('image/heic'), 'image');
+  assert.equal(L.fileKind('application/pdf'), 'pdf');
+  assert.equal(L.fileKind('application/zip'), null);
+  assert.equal(L.fileKind(''), null);
 });
 
 test('project fits points in the box and keeps west to east order', () => {

@@ -102,6 +102,18 @@ div.btitle{cursor:default}
 .bfoot{display:flex;gap:6px;align-items:center;margin-top:4px}
 .bgo{flex:1;display:grid;place-items:center;min-height:40px;border-radius:20px;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));font-weight:700;font-size:14px;text-decoration:none;border:0;cursor:pointer}
 .bgo.alt{background:var(--chip);color:var(--ink)}.bgo.add{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
+.bedit-area{display:grid;gap:8px;width:100%}
+.battach{position:relative;display:grid;place-items:center;min-height:40px;border-radius:20px;border:1.5px dashed var(--soft);font-size:14px;font-weight:700;cursor:pointer;text-align:center;padding:0 8px}
+.battach:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.bfiles{display:flex;flex-wrap:wrap;gap:6px}
+.bfile{position:relative}
+.bfile a{display:block;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip);text-decoration:none}
+.bfile img{width:100%;height:100%;object-fit:cover;display:block}
+.bfile .pdf{display:grid;place-items:center;height:100%;font:700 13px "Inter Tight",sans-serif;color:var(--accent);text-align:center;line-height:1.1}
+.bfile .pdf small{display:block;font:400 10px "Atkinson Hyperlegible",sans-serif;color:var(--soft);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-size:15px;line-height:1;cursor:pointer}
+dialog .bfiles{margin:6px 0}
 .bedit{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
 .linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .sect{font-size:15px;margin:18px 4px 4px}
@@ -256,12 +268,15 @@ function staysOf(days) {
   for (const id of Object.keys(days).sort()) {
     const d = days[id]; if (!d.base) continue;
     let s = out.find(x => x.base === d.base);
-    if (!s) out.push(s = { base: d.base, url: null, days: [] });
+    if (!s) out.push(s = { base: d.base, url: null, files: [], days: [] });
     s.days.push(id);
     if (!s.url && d.baseUrl) s.url = d.baseUrl;
+    if (!s.files.length && Array.isArray(d.baseFiles)) s.files = d.baseFiles;
   }
   return out;
 }
+// Booking files: screenshots and photos show as pictures, PDFs as a link; nothing else is taken.
+function fileKind(type) { return /^image\//.test(type || '') ? 'image' : type === 'application/pdf' ? 'pdf' : null; }
 function bookedOf(items) {
   return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped')
     .sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
@@ -284,12 +299,30 @@ function h(tag, attrs, ...kids) {
 }
 const safe = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
 function linkBox(value, label, save) {
-  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste your booking link', 'aria-label': label, class: 'linkbox' });
+  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste a link or screenshot', 'aria-label': label, class: 'linkbox' });
   box.addEventListener('change', () => { const u = normUrl(box.value); if (u === undefined) return toast('That is not a web link. Paste the link from your booking.'); save(u); });
   return box;
 }
 // One stay's booking link goes on every night there.
 const saveStayUrl = (s, url) => act(url ? 'Booking link saved' : 'Booking link removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseUrl: url } })));
+const blob = f => '/_blob/' + encodeURIComponent(f.id);
+// shortcut: removing a file only unlinks it (Undo can bring it back); the upload stays in the page's storage.
+const saveStayFiles = (s, files) => act(files.length ? 'File saved' : 'File removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseFiles: files } })));
+const saveItemFiles = (it, files) => act(files.length ? 'Booked · file saved' : 'File removed', [{ path: 'items/' + it.id, patch: files.length ? { files, booking: 'Booked' } : { files } }]);
+function upload(file, done) {
+  if (!S.assets) return toast('Files cannot be added from this view.');
+  const type = file.type || '';
+  if (!fileKind(type)) return toast('Add a picture, a screenshot or a PDF.');
+  if (file.size > 32 * 1024 * 1024) return toast('That file is over 32 MB.');
+  toast('Uploading…');
+  S.assets.upload(file).then(r => done({ id: r.id, name: file.name || 'Screenshot', type: r.contentType || type }), e => toast(e && e.message ? e.message : 'The upload failed. Try again.'));
+}
+function fileRow(files, remove) {
+  return files.length > 0 && h('div', { class: 'bfiles' }, files.map(f => h('span', { class: 'bfile' },
+    h('a', { href: blob(f), target: '_blank', rel: 'noopener', 'aria-label': 'Open ' + f.name },
+      fileKind(f.type) === 'image' ? h('img', { src: blob(f), alt: f.name, loading: 'lazy' }) : h('span', { class: 'pdf' }, 'PDF', h('small', {}, f.name))),
+    remove && h('button', { class: 'bx', 'aria-label': 'Remove ' + f.name, on: { click: () => remove(f) } }, '×'))));
+}
 const saveItemUrl = (it, url) => act(url ? 'Booked · link saved' : 'Booking link removed', [{ path: 'items/' + it.id, patch: url ? { confirmUrl: url, booking: 'Booked' } : { confirmUrl: null } }]);
 const dur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) : '') : m + ' min';
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -357,7 +390,7 @@ function act(label, changes) {
   const touched = new Set();
   for (const { path, patch } of changes) {
     // a booking link does not change the route or the cost
-    if (patch && Object.keys(patch).every(k => k === 'confirmUrl' || k === 'booking')) continue;
+    if (patch && Object.keys(patch).every(k => k === 'confirmUrl' || k === 'booking' || k === 'files')) continue;
     const it = local(path); if (path.startsWith('items/')) { if (it && it.day) touched.add(it.day); if (patch && patch.day) touched.add(patch.day); }
   }
   for (const { path, patch, raw } of changes) write(path, patch, raw);
@@ -562,36 +595,50 @@ function viewTrip(main) {
 function viewBook(main) {
   const live = Object.values(S.items).filter(i => i.status !== 'skipped');
   const open = bookBy(live), stays = staysOf(S.days), booked = bookedOf(live);
-  const total = open.length + booked.length, linked = booked.filter(i => safe(i.confirmUrl)).length + stays.filter(s => safe(s.url)).length;
+  const has = (u, f) => !!safe(u) || (f || []).length > 0;
+  const total = open.length + booked.length, linked = booked.filter(i => has(i.confirmUrl, i.files)).length + stays.filter(s => has(s.url, s.files)).length;
   if (total) main.append(h('div', { class: 'bsum' },
     h('div', { class: 'bnum' }, h('b', {}, String(booked.length)), ' of ' + total + ' booked'),
     h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(booked.length / total * 100)}%` })),
-    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + ' booking ' + (linked === 1 ? 'link' : 'links') + ' saved')));
+    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + (linked === 1 ? ' booking' : ' bookings') + ' with a link or file')));
   const section = (title, cards) => cards.length && main.append(h('h2', { class: 'sect' }, title), h('div', { class: 'cards' }, cards));
   section('To book', open.map(it => card({
     cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime, it.plan === 'backup' && 'Backup'].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
     chip: it.booking === 'Book now' ? 'Book now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', ''),
-    chipCls: it.booking === 'Book now' ? 'urgent' : 'due', opLink: safe(it.bookingUrl), addLabel: 'Booked? Add link', save: u => u && saveItemUrl(it, u) })));
+    chipCls: it.booking === 'Book now' ? 'urgent' : 'due', opLink: safe(it.bookingUrl), save: u => u && saveItemUrl(it, u), files: it.files || [], saveFiles: f => saveItemFiles(it, f) })));
   section('Stays', stays.map(st => card({
     cat: 'Accommodation', kicker: dayLabel(st.days[0]) + ' · ' + st.days.length + (st.days.length === 1 ? ' night' : ' nights'), title: st.base,
-    chip: safe(st.url) ? 'Booked' : null, chipCls: 'ok', link: safe(st.url), save: u => saveStayUrl(st, u) })));
+    chip: has(st.url, st.files) ? 'Booked' : null, chipCls: 'ok', link: safe(st.url), save: u => saveStayUrl(st, u), files: st.files, saveFiles: f => saveStayFiles(st, f) })));
   section('Booked', booked.map(it => card({
     cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Unscheduled', it.fixedTime].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
-    chip: 'Booked', chipCls: 'ok', link: safe(it.confirmUrl), save: u => saveItemUrl(it, u) })));
+    chip: 'Booked', chipCls: 'ok', link: safe(it.confirmUrl), save: u => saveItemUrl(it, u), files: it.files || [], saveFiles: f => saveItemFiles(it, f) })));
   if (!total && !stays.length) main.append(h('p', { class: 'note' }, 'Nothing to book.'));
 }
 // A booking card: the link is one tap; the paste box shows only when asked for.
 function card(c) {
   let foot;
-  const editing = () => { const box = linkBox(c.link, 'Booking link for ' + c.title, u => c.save(u)); foot.replaceChildren(box); box.focus(); };
+  const files = c.files || [];
+  const editing = () => {
+    const box = linkBox(c.link, 'Booking link for ' + c.title, u => c.save(u));
+    const add = f => upload(f, rec => c.saveFiles([...files, rec]));
+    const pick = h('input', { type: 'file', accept: 'image/*,application/pdf', class: 'vh', 'aria-label': 'Attach a file or screenshot' });
+    pick.addEventListener('change', () => { for (const f of pick.files) add(f); });
+    // a screenshot pasted into the box uploads like a picked file
+    box.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); fs.forEach(add); } });
+    foot.replaceChildren(h('div', { class: 'bedit-area' }, box,
+      S.assets ? h('label', { class: 'battach' }, pick, 'Attach a file') : h('p', { class: 'note' }, 'Files cannot be added from this view.'),
+      fileRow(files, f => c.saveFiles(files.filter(x => x.id !== f.id)))));
+    box.focus();
+  };
   foot = h('div', { class: 'bfoot' },
     c.link ? h('a', { class: 'bgo', href: c.link, target: '_blank', rel: 'noopener' }, 'Open ↗')
       : c.opLink && h('a', { class: 'bgo alt', href: c.opLink, target: '_blank', rel: 'noopener' }, 'Book ↗'),
-    S.canWrite && h('button', { class: c.link || c.opLink ? 'bedit' : 'bgo add', 'aria-label': (c.link ? 'Change the booking link for ' : 'Add a booking link for ') + c.title, on: { click: editing } }, c.link ? 'Edit' : c.opLink ? '+ Link' : '+ Add link'));
+    S.canWrite && h('button', { class: c.link || c.opLink || files.length ? 'bedit' : 'bgo add', 'aria-label': (c.link || files.length ? 'Change the booking link or files for ' : 'Add a booking link or file for ') + c.title, on: { click: editing } }, c.link || files.length ? 'Edit' : c.opLink ? '+ Add' : '+ Link or file'));
   return h('article', { class: 'bc', style: `--cat:var(${CAT[c.cat] || '--t-stay'})` },
     h('div', { class: 'bkick' }, c.kicker),
     c.open ? h('button', { class: 'btitle', on: { click: c.open } }, c.title) : h('div', { class: 'btitle' }, c.title),
     c.chip && h('span', { class: 'bchip ' + (c.chipCls || '') }, c.chip),
+    fileRow(files),
     foot);
 }
 function viewTray(main) {
@@ -701,6 +748,7 @@ function sheet(id) {
     h('p', { class: 'meta' }, [it.category, it.cost, it.travelText && 'Getting there: ' + it.travelText].filter(Boolean).join(' · ')),
     it.booking && h('p', {}, h('span', { class: 'lbl' }, 'Booking'), it.booking + (it.bookBy ? ' · by ' + it.bookBy : ''), safe(it.bookingUrl) ? ' · ' : '', safe(it.bookingUrl) && h('a', { href: it.bookingUrl, target: '_blank', rel: 'noopener' }, 'Book ↗')),
     safe(it.confirmUrl) && h('p', {}, h('span', { class: 'lbl' }, 'Your booking'), h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener' }, 'Open ↗')),
+    fileRow(it.files || []),
     it.backup && h('p', {}, h('span', { class: 'lbl' }, 'If closed, wet or late'), it.backup),
     it.lastStart && h('p', {}, h('span', { class: 'lbl' }, 'Last entry'), it.lastStart),
     it.notes && h('p', {}, h('span', { class: 'lbl' }, 'Notes'), it.notes),
@@ -821,6 +869,7 @@ route();
   S.db = db;
   const user = await window.claude.use('user');
   window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
+  window.claude.use('assets').then(x => { S.assets = x; if (x) render(); }).catch(() => {});
   if (user) { try { if (await user.can('data.write') === false) S.canWrite = false; } catch (e) { /* unknown: keep inputs, a rejected write turns them off */ } }
   db.doc('trip/meta').onSnapshot(s => { S.meta = s.exists ? s.data() : null; got('meta', s); }, onErr);
   db.collection('days').onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); got('days', q); }, onErr);
