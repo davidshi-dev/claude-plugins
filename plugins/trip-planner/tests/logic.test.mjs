@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../skills/trip-planner/assets/trip-page.html', import.meta.url), 'utf8');
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const L = vm.createContext({ URLSearchParams });
+const L = vm.createContext({ URLSearchParams, URL });
 // top-level const/let are not context properties; expose them for the tests
 vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed})', L);
 // values made inside the vm context have its own Array prototype; compare plain copies
@@ -140,6 +140,39 @@ test('mapsDayUrl ends at tonight\'s stay, with every stop as a waypoint', () => 
 
 test('the trip tab has no overview map', () => {
   assert.doesNotMatch(html, /function tripMap|tripMap\(\)/);
+});
+
+test('normUrl accepts a pasted booking link and refuses anything else', () => {
+  assert.equal(L.normUrl(' booking.com/abc '), 'https://booking.com/abc');
+  assert.equal(L.normUrl('https://www.airbnb.co.uk/trips/v1/x'), 'https://www.airbnb.co.uk/trips/v1/x');
+  assert.equal(L.normUrl('http://example.com/b'), 'https://example.com/b');
+  assert.equal(L.normUrl(''), null);
+  assert.equal(L.normUrl('javascript:alert(1)'), undefined);
+  assert.equal(L.normUrl('my booking ref 123'), undefined);
+});
+
+test('staysOf groups the nights by stay, in date order, with its booking link', () => {
+  const got = plain(L.staysOf({
+    '2026-12-30': { base: 'B' },
+    '2026-12-27': { base: 'A', baseUrl: 'https://a.example' },
+    '2026-12-28': { base: 'A' },
+    '2027-01-02': {},
+  }));
+  assert.deepEqual(got, [
+    { base: 'A', url: 'https://a.example', days: ['2026-12-27', '2026-12-28'] },
+    { base: 'B', url: null, days: ['2026-12-30'] },
+  ]);
+});
+
+test('bookedOf lists booked items that are not skipped, by day and order', () => {
+  const got = plain(L.bookedOf([
+    { id: 'c', booking: 'Booked', day: '2026-12-29', order: 10 },
+    { id: 'x', booking: 'Book now', day: '2026-12-27', order: 10 },
+    { id: 's', booking: 'Booked', day: '2026-12-27', order: 30, status: 'skipped' },
+    { id: 'b', booking: 'Booked', day: '2026-12-27', order: 20 },
+    { id: 'a', booking: 'Booked', day: '2026-12-27', order: 10 },
+  ])).map(i => i.id);
+  assert.deepEqual(got, ['a', 'b', 'c']);
 });
 
 test('project fits points in the box and keeps west to east order', () => {

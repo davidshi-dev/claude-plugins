@@ -24,6 +24,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 |---|---|
 | `title` | The zone or theme of the day. Example: "Cairngorms" |
 | `base`, `baseLat`, `baseLng` | Where the traveller sleeps that night: the address the traveller gave ("17 George IV Bridge, Edinburgh EH1 1EE"), or the place when only that is known ("Airbnb, Carrbridge"). And its position, approximate if the address is not known. The day's map and route start at last night's stay and end at tonight's. Leave them out on the last day if the traveller goes home |
+| `baseUrl` | The traveller's own booking link for the stay. The traveller pastes it on the Book by tab, and the page writes it on every night of that stay. Write it only if the traveller gives you the link |
 | `sunrise`, `sunset` | Daylight at the base. On a travel day, at the destination |
 | `start` | When the traveller leaves the base. On the first day, when the traveller arrives (example: landing time). Default "09:00" |
 | `routeText` | The 🧭 route line from section 5, as text |
@@ -52,9 +53,12 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Not for items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
 | `booking`, `bookBy`, `bookingUrl` | One of the 8 booking values. An exact deadline as a date, if you know it. The operator's booking link |
+| `confirmUrl` | The traveller's own booking link (confirmation, ticket or reservation page). Not the operator's link (`bookingUrl`). The traveller pastes it on the item or on the Book by tab, and the page sets `booking` to `Booked`. Write it only if the traveller gives you the link |
 | `backup` | The alternative or the cut. Example: "Wet: National Museum" |
 | `notes` | Short. Hours to know and facts not verified ("(to confirm)") |
 | `updatedBy` | "claude" |
+
+The Book by tab lists the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it.
 
 Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
 

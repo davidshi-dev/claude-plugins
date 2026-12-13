@@ -87,6 +87,8 @@ dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border-radi
 .dur span{flex:1;text-align:center;font-weight:700}
 .bk{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .bk .when{font-weight:700;white-space:nowrap}
+.linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.sect{font-size:15px;margin:18px 4px 4px}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.it{transition:transform .12s}}
@@ -217,6 +219,29 @@ function bookBy(items) {
     return 0;
   });
 }
+// A pasted booking link: '' clears it (null), anything that is not a web link is refused (undefined).
+function normUrl(text) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  const u = /^https?:\/\//i.test(t) ? t.replace(/^http:/i, 'https:') : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? 'https://' + t : null;
+  try { return u && !/\s/.test(u) && new URL(u).protocol === 'https:' ? u : undefined; } catch { return undefined; }
+}
+// Each stay once, in date order, with the days that sleep there and its booking link.
+function staysOf(days) {
+  const out = [];
+  for (const id of Object.keys(days).sort()) {
+    const d = days[id]; if (!d.base) continue;
+    let s = out.find(x => x.base === d.base);
+    if (!s) out.push(s = { base: d.base, url: null, days: [] });
+    s.days.push(id);
+    if (!s.url && d.baseUrl) s.url = d.baseUrl;
+  }
+  return out;
+}
+function bookedOf(items) {
+  return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped')
+    .sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+}
 </script>
 <script id="app">
 {
@@ -234,6 +259,14 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const safe = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+function linkBox(value, label, save) {
+  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste your booking link', 'aria-label': label, class: 'linkbox' });
+  box.addEventListener('change', () => { const u = normUrl(box.value); if (u === undefined) return toast('That is not a web link. Paste the link from your booking.'); save(u); });
+  return box;
+}
+// One stay's booking link goes on every night there.
+const saveStayUrl = (s, url) => act(url ? 'Booking link saved' : 'Booking link removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseUrl: url } })));
+const saveItemUrl = (it, url) => act(url ? 'Booked · link saved' : 'Booking link removed', [{ path: 'items/' + it.id, patch: url ? { confirmUrl: url, booking: 'Booked' } : { confirmUrl: null } }]);
 const dur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) : '') : m + ' min';
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -297,6 +330,8 @@ function act(label, changes) {
   // the day's route line and day cost were written by Claude for the old order
   const touched = new Set();
   for (const { path, patch } of changes) {
+    // a booking link does not change the route or the cost
+    if (patch && Object.keys(patch).every(k => k === 'confirmUrl' || k === 'booking')) continue;
     const it = local(path); if (path.startsWith('items/')) { if (it && it.day) touched.add(it.day); if (patch && patch.day) touched.add(patch.day); }
   }
   for (const { path, patch, raw } of changes) write(path, patch, raw);
@@ -405,7 +440,7 @@ function dayMap(day) {
   const t = dayDoc(day), end = typeof t.baseLat === 'number' ? { lat: t.baseLat, lng: t.baseLng } : null;
   if (end) {
     const last = pts[pts.length - 1];
-    if (!(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, tag: t.base, mode: m.length ? m[m.length - 1].travelMode : undefined, noLeg: !prevPlaced });
+    if (!(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, mode: m.length ? m[m.length - 1].travelMode : undefined, noLeg: !prevPlaced });
   }
   loadBase(day);
   mapDraw = () => drawMap(pts, { base: S.maps[day], empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) || (base && end) ? mapsDayUrl(base, m, mode, end) : null });
@@ -423,7 +458,7 @@ function header() {
       h('h1', {}, dayLabel(S.day) + (d.title ? ' · ' + d.title : '')),
       h('button', { class: 'nav', 'aria-label': 'Next day', disabled: i >= ids.length - 1, on: { click: () => go(ids[i + 1]) } }, '›')));
     top.append(h('div', { class: 'sub' },
-      d.base && h('span', {}, 'Base: ' + d.base),
+      d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
       d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset),
       S.canWrite ? h('a', { href: '#', on: { click: e => { e.preventDefault(); editStart(); } } }, 'Start ' + (d.start || '09:00')) : h('span', {}, 'Start ' + (d.start || '09:00'))));
     const chips = h('div', { class: 'chips' }, ids.map(id => h('button', { 'aria-current': id === S.day ? 'true' : 'false', on: { click: () => go(id) } }, dayLabel(id))));
@@ -452,6 +487,7 @@ function itemRow(it, r, n) {
         it.cost && h('span', {}, it.cost),
         open && h('span', { class: 'flag book' }, it.booking === 'Book now' ? 'Book now' : 'To book'),
         open && link && h('a', { href: link, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Book ↗'),
+        safe(it.confirmUrl) && h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Booking ↗'),
         it.backup && h('span', {}, it.backup))),
     S.canWrite ? h('button', { class: 'handle', 'aria-label': 'Move ' + (it.title || 'item') + '. Drag, or use the arrow keys', on: { pointerdown: e => startDrag(e, li), keydown: e => keyMove(e, it.id) } }, '≡') : h('span'));
   return li;
@@ -495,10 +531,19 @@ function viewBook(main) {
     const link = safe(it.bookingUrl);
     main.append(h('div', { class: 'bk' },
       h('span', { class: 'when' }, it.booking === 'Book now' ? 'Now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', '')),
-      h('span', {}, h('a', { href: '#', on: { click: e => { e.preventDefault(); sheet(it.id); } } }, it.title), it.day ? ' · ' + dayLabel(it.day) : '', link ? ' · ' : '', link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Book ↗'))));
+      h('span', {}, h('a', { href: '#', on: { click: e => { e.preventDefault(); sheet(it.id); } } }, it.title), it.day ? ' · ' + dayLabel(it.day) : '', link ? ' · ' : '', link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Book ↗')),
+      S.canWrite && h('span'), S.canWrite && linkBox('', 'Booked? Paste the booking link', u => u && saveItemUrl(it, u))));
   }
-  const booked = Object.values(S.items).filter(i => i.booking === 'Booked').length;
-  if (booked) main.append(h('p', { class: 'note' }, booked + ' booked already.'));
+  const stays = staysOf(S.days), booked = bookedOf(Object.values(S.items));
+  if (stays.length || booked.length) main.append(h('h2', { class: 'sect' }, 'Booked'));
+  for (const s of stays) main.append(bookedRow('Stay', s.base, s.days.length + (s.days.length === 1 ? ' night' : ' nights'), s.url, u => saveStayUrl(s, u)));
+  for (const it of booked) main.append(bookedRow(it.day ? dayLabel(it.day) : 'Unscheduled', h('a', { href: '#', on: { click: e => { e.preventDefault(); sheet(it.id); } } }, it.title), it.fixedTime, it.confirmUrl, u => saveItemUrl(it, u)));
+}
+function bookedRow(when, what, sub, url, save) {
+  const link = safe(url);
+  return h('div', { class: 'bk' }, h('span', { class: 'when' }, when),
+    h('span', {}, what, sub ? ' · ' + sub : '', link ? ' · ' : '', link && h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
+    S.canWrite && h('span'), S.canWrite && linkBox(url, 'Booking link', save));
 }
 function viewTray(main) {
   const list = itemsOf(null);
@@ -606,6 +651,7 @@ function sheet(id) {
     it.reason && h('p', {}, it.reason),
     h('p', { class: 'meta' }, [it.category, it.cost, it.travelText && 'Getting there: ' + it.travelText].filter(Boolean).join(' · ')),
     it.booking && h('p', {}, h('span', { class: 'lbl' }, 'Booking'), it.booking + (it.bookBy ? ' · by ' + it.bookBy : ''), safe(it.bookingUrl) ? ' · ' : '', safe(it.bookingUrl) && h('a', { href: it.bookingUrl, target: '_blank', rel: 'noopener' }, 'Book ↗')),
+    safe(it.confirmUrl) && h('p', {}, h('span', { class: 'lbl' }, 'Your booking'), h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener' }, 'Open ↗')),
     it.backup && h('p', {}, h('span', { class: 'lbl' }, 'If closed, wet or late'), it.backup),
     it.lastStart && h('p', {}, h('span', { class: 'lbl' }, 'Last entry'), it.lastStart),
     it.notes && h('p', {}, h('span', { class: 'lbl' }, 'Notes'), it.notes),
@@ -633,6 +679,7 @@ function sheet(id) {
     h('label', {}, 'Fixed time (booked or timed entry). Empty: moves with the day'), fixed,
     !it.fixedTime && h('label', {}, 'Not before (meals, sunset). Empty: as early as the day allows'), !it.fixedTime && notBefore,
     h('label', {}, 'Day'), sel,
+    h('label', {}, 'Your booking link (marks it booked)'), linkBox(it.confirmUrl, 'Your booking link', u => saveItemUrl(it, u)),
     h('div', { class: 'grid' },
       btn(it.status === 'done' ? 'Not done' : 'Done', () => act(it.status === 'done' ? 'Marked not done' : 'Done', [{ path: p, patch: { status: it.status === 'done' ? 'planned' : 'done' } }])),
       btn(it.status === 'skipped' ? 'Restore' : 'Skip', () => act(it.status === 'skipped' ? 'Restored' : 'Skipped', [{ path: p, patch: { status: it.status === 'skipped' ? 'planned' : 'skipped' } }])),
