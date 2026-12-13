@@ -20,9 +20,22 @@ Make the page only when the plan has all of these:
 
 If one is missing, do not make the page. Ask the traveller for the missing facts in one message, and list them. A plan from the trip-planner skill that has gaps goes back to the traveller, not onto a page.
 
-## Make the page
+## Make the page in one go
 
-Publish `assets/trip-page.html` unchanged: never edit it, restyle it or add trip text to it. Then declare the capabilities, write the data and make the day maps, as [references/trip-page.md](references/trip-page.md) says.
+Do these steps in order, without stopping to show drafts. Read [references/trip-page.md](references/trip-page.md) for each field.
+
+1. **Write `trip.json`** in a scratch folder: `{"meta": {...}, "days": {...}, "items": {...}}`, the exact documents you will write.
+   - Every field the reference lists for a day: title, stay with position, daylight, start, `routeText` in the route format, `cutText`, `dayCostText`, and the backup fields for a weather day.
+   - Every item: a short clear title (the Overview shows it), duration, category, order, travel from the previous stop, and a position for each place.
+   - Meals without a booking have no time. Booked items have `fixedTime` and `booking: "Booked"`.
+2. **Get real travel times** from Google Maps for every leg (reference, "Travel times").
+3. **Run the check:** `node scripts/check.mjs trip.json`. Fix every line it prints: move or shorten items, start the day earlier, or ask the traveller. Run it again until it prints OK. Do not publish a plan that fails the check.
+4. **Publish** `assets/trip-page.html` unchanged: never edit it, restyle it or add trip text to it. Then declare the capabilities. Then write the documents from `trip.json`.
+5. **Make the day maps** and publish them.
+6. **Read the data back** and count the days and items.
+7. **Give the link** with a 3-line summary: the days, what is still to book, and anything the check made you change.
+
+The page is done when the check prints OK, the counts match, and each day has a map.
 
 ## One page for each trip
 

@@ -78,7 +78,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
 2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you. For a page that exists, declare a new capability before you publish the page code that uses it.
-3. Write `trip/meta`, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
+3. Write `trip/meta`, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).
 6. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
