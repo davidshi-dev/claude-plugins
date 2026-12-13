@@ -21,11 +21,17 @@ class BboxTest(unittest.TestCase):
         self.assertGreaterEqual((e - w) * 111 * math.cos(math.radians(55.95)), 2)
 
     def test_points_are_padded_by_15_percent(self):
-        s, w, n, e = basemap.bbox_for([[57.0, -4.0], [57.5, -3.0]])
+        s, w, n, e = basemap.bbox_for([[57.0, -4.0], [57.5, -1.0]])
         self.assertAlmostEqual(s, 57.0 - 0.075)
         self.assertAlmostEqual(n, 57.5 + 0.075)
-        self.assertAlmostEqual(w, -4.0 - 0.15)
-        self.assertAlmostEqual(e, -3.0 + 0.15)
+        self.assertAlmostEqual(w, -4.0 - 0.45)
+        self.assertAlmostEqual(e, -1.0 + 0.45)
+
+    def test_a_tall_area_is_widened_to_fill_a_wide_screen(self):
+        s, w, n, e = basemap.bbox_for([[55.90, -3.20], [55.96, -3.19]])
+        k = math.cos(math.radians((s + n) / 2))
+        self.assertGreaterEqual((e - w) * k, 2 * (n - s) * 0.999)
+        self.assertAlmostEqual((w + e) / 2, -3.195)
 
     def test_small_areas_ask_for_minor_roads_and_large_areas_do_not(self):
         self.assertIn('residential', basemap.query((55.94, -3.21, 55.96, -3.17)))

@@ -40,6 +40,11 @@ def bbox_for(points, pad=0.15, min_km=2):
     if e - w < min_lng:
         mid = (w + e) / 2
         w, e = mid - min_lng / 2, mid + min_lng / 2
+    # the map box on screen is wider than tall: cover at least twice the height in width
+    k = math.cos(math.radians((s + n) / 2))
+    if (e - w) * k < 2 * (n - s):
+        mid, half = (w + e) / 2, (n - s) / k
+        w, e = mid - half, mid + half
     return (s, w, n, e)
 
 
