@@ -18,10 +18,10 @@ The planner gives you the trip facts (dates, flights, trains, car hire, bookings
 4. **Day length.** The active day is at most 12 hours, with meals. Two exceptions: a day with a late fixed item (example: midnight fireworks) has a 2-hour rest gap before the evening, and the next day starts late; a travel day that booked items make longer says so in one line and has a rest of 1 to 2 hours.
 5. **Light days.** A light day (late start, 2 items) follows a late night or a long travel day.
 6. **Energy.** Strenuous days are early in the trip. The last day is easy.
-7. **Backtracking.** A day does not cross the city or region twice. It goes to the far point first, then back toward the base.
-8. **Free time.** The plan aims for about 15% free time each active day. Report it only when a day's free time is under 10%.
+7. **Backtracking and transit.** A day does not cross the city or region twice. It goes to the far point first, then back toward the base. Transit is at most 25% of the active hours, except on travel days. The % at the end of the 🧭 line ("line ✅ 20%") is this transit share.
+8. **Free time.** The plan aims for about 15% free time each active day. Work it out from the item times and durations; the % on the 🧭 line is transit, not free time. Report it only when a day's free time is under 10%.
 9. **Alternatives.** An item has an alternative (↪ or "Wet:") only if weather, a closure or a full booking can stop it. An item that cannot fail has none.
-10. **Meals and logistics.** An unbooked meal has no time. A booked meal is fixed with its time. Check-in, bag drops and rest are not items.
+10. **Meals and logistics.** A meal that is not booked yet has no time, even if it is marked ⚠️ book. A meal that is already booked (✅ or 🔒) is fixed with its time. Check-in, bag drops and rest are not items.
 11. **Handoffs between legs.** On a change of base, the car return, the drive and the check-in time fit, and the first item at the new base is reachable.
 12. **Daylight.** An item that needs daylight (a walk, a viewpoint, a ruin) ends by 15 minutes after sunset. Items made for the dark (fireworks, light trails) are fine.
 13. **Last entry.** No item starts after its last entry.

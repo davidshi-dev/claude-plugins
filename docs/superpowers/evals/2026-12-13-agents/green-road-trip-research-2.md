@@ -1,0 +1,18 @@
+1. Sunrise 07:20, sunset 20:23 NZDT, Wed 3 Mar · https://sunrise-sunset.org/nz/aoraki-mount-cook/2027/3
+2. (est.) ~1h15 without stops, ~105 km; Peter's Lookout on SH80 above Lake Pukaki is the usual photo stop · https://fouraroundtheworld.com/lake-tekapo-to-mount-cook-day-trip/
+3. Fish shop open 9:00-17:00 daily (closed Christmas Day only) · https://www.highcountrysalmon.co.nz/pages/the-fish-shop
+4. Open, no alerts; new 2nd swing bridge opened Jul 2026; ~3h return (1.5h each way, 10 km); White Horse Hill $2.50/half-hour, $25/day, cards only · https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/things-to-do/tracks/hooker-valley-track/
+5. Open, no alerts; Glacier View ~30-40 min return, Tasman Lake and River track 50 min return; parking free · https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/things-to-do/tracks/tasman-glacier-view-track/
+6. ❓ $219 per adult from 1 Oct 2026; departures 9:00, 10:45, 12:30, 14:15 (page undated); season mid-Aug to late May, though one source says year-round; availability not seen (site blocked) · https://www.hermitage.co.nz/experience/glacier-explorers/ · check calendar online
+7. (est.) Open, no alerts; ~3-4h return; steep and hard, 600 m climb, ~2,200 steps; DOC page gives no time or grade · https://www.doc.govt.nz/parks-and-recreation/places-to-go/canterbury/places/aoraki-mount-cook-national-park/things-to-do/tracks/sealy-tarns-track/
+8. ❓ Hermitage Chamois Bar & Grill 16:00-21:00, no booking; Alpine buffet/Panorama Room book via reservations@hermitage.co.nz; Old Mountaineers dinner listed as ~17:00-19:30, open days conflict · https://www.hermitage.co.nz/dine/chamois-bar · phone Old Mountaineers 03 435 1890
+9. (est.) ~2h40 for ~206 km; no 2027 roadworks published for SH8/Lindis (Dip Creek culvert job was Jan-Mar 2026) · https://www.journeys.nzta.govt.nz · check 1 week before
+10. Thu-Sat 10:00-20:00 (sessions from 11:30); $120 for 2 adults, 90 min; lead time not stated, book a few days ahead (est.); 100% fee if cancelled within 24h · https://fareharbor.com/embeds/book/hottubsomarama-nz/?full-items=yes
+11. (est.) Open; ~5-7.5 km unsealed Henburn Rd from Quailburn Rd, potholed; ~$5 per car honesty box, cash · https://www.newzealand.com/nz/feature/omarama-clay-cliffs/ · check fee in Omarama, no phone signal
+12. Sunrise 07:25, sunset 20:24 NZDT, Fri 5 Mar · https://sunrise-sunset.org/nz/wanaka/2027/3
+13. Open (lambing closure is 1 Oct-10 Nov only); 16 km return, ~5-6h (est.); parking free but often full · https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/wanaka-area/things-to-do/roys-peak-track/
+14. Open, no seasonal closure; 16 km return, 1,000 m climb, ~5-7h return · https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/matatiaho-conservation-area/things-to-do/isthmus-peak-track/
+15. Open by appointment 11:00-17:00 daily; standard tasting free, ~30 min, max 6; booking required online; private tasting $45pp weekdays only · https://rippon.co.nz/cellar-door/
+16. ❓ Motatapu is listed for Sat 6 Mar 2027; 2026 closed Motatapu Rd from Mt Aspiring Rd (Glendhu Bay) and Glencoe Rd near Crown Terrace; 2027 notice not out · https://www.trailforks.com/event/19728/ · check QLDC notices
+17. (est.) Francesca's Italian Kitchen (pizzas ~$28, takes bookings), Kika, Big Fig, Tititea Steak House (mains ~$35+); book ahead for Saturday, as Motatapu weekend is busy · https://myqueenstowndiary.com/best-restaurants-in-wanaka/
+Surprises: Motatapu (Sat 6 Mar) closes Motatapu Rd and Glencoe Rd and brings crowds to Wanaka; DOC is rerouting part of the Motatapu Track around a slow-moving slip (2026).

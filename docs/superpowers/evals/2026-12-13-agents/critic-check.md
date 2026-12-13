@@ -48,3 +48,7 @@ No PASS, but all 5 findings are real and quoted from the plan. None is the Day 4
 The last two were created by my own fixes. That's the case the 2-round limit is for.
 
 Verdict: PASS for the check's bar (PASS or only real problems). Planted recall 9/9. Invented facts 0.
+
+## Correction (found during GREEN)
+
+The % on the 🧭 line ("line ✅ 8%") is the transit share (SKILL.md route optimisation step 7), not free time. Every "free time 8%" finding above was the critic misreading it, and I accepted those as real. The Scotland GREEN planner spotted this in round 2. **Fixed:** rule 7 now includes the 25% transit limit and says what the 🧭 % is, and rule 8 says to work free time out from the item times.

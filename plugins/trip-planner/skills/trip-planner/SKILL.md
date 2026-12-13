@@ -246,7 +246,7 @@ The plan has a few fixed items and many options. It is not a timetable.
 - **Exact times for fixed items only:** flights, trains, car hire, booked or timed tickets, last entry and sunset.
 - **Approximate times for all other items:** write "~10:00". The traveller can move these items.
 - **No time for an unbooked meal:** write `Lunch, Tascantiga · €€`. A booked meal is a fixed item with 🔒 and its time.
-- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`.
+- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`. In a day block, the gap is not a line: the next item's later "~time" shows it.
 - **Buffers:**
   - Arrive 15 minutes before a timed entry. If the journey to it is more than 30 minutes or uses a car, arrive 30 minutes before.
   - For flights, trains and car returns, use the times in "Day structure" and "Transport between places".

@@ -16,6 +16,7 @@ The planner gives you one area, the trip dates, and a numbered list of facts. Ea
 - Check the exact date. Holiday hours, weekly closing days and seasonal closures change the answer.
 - For availability, open the operator's booking calendar for the date. If you cannot see it, say so.
 - For a booking link, give the operator's own booking page, not a reseller, unless the operator sells only through a reseller.
+- Copy the value from the row for the date and the column the question asks about. Sunset is not the end of twilight. Opening time is not last entry.
 - If two sources disagree, use the official and most recent one, and add ❓ and what to check.
 - If you cannot verify a fact, give your best estimate and mark it (est.). Never give an estimate as a checked fact.
 

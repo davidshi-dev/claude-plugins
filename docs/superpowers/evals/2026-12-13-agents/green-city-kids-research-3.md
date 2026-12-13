@@ -1,0 +1,7 @@
+1. Sunrise 06:26 to 06:23, sunset 20:39 to 20:42 (13 to 16 May 2027) · https://www.timeanddate.com/sun/portugal/lisbon?month=5&year=2027
+2. ❓ Lisbon high ~22°C (Cascais ~19 to 21°C), 4 to 8 rain days in May, sea 15 to 17°C; sources disagree · https://weather-and-climate.com/lisbon-May-averages · check IPMA
+3. Lifeguards from 1 May on 13 Cascais beaches (2026); hire, toilets and pushchair access (est.): Conceição ~200 m from station, ramp · https://rr.pt/noticia/pais/2026/05/01/epoca-balnear-arranca-esta-sexta-feira-em-13-praias-de-cascais-e-quatro-da-madeira/469084/
+4. (est.) No marathon or big festival found 13 to 16 May; Book Fair starts 26 May; strikes not announced yet · https://www.sabado.pt/gps/livros/detalhe/feira-do-livro-de-lisboa-realiza-se-de-26-de-maio-a-13-de-junho-2027
+5. (est.) Little effect on Lisbon: traffic controls are on routes near Fátima (IC2, Santarém district), not the airport or A1 · https://observador.pt/2026/04/30/ic2-com-condicionamentos-ate-12-de-maio-para-proteger-peregrinos-a-caminho-de-fatima/
+6. No public holidays 13 to 16 May; Whit Sunday 16 May is only an observance; Corpus Christi is 27 May · https://www.timeanddate.com/holidays/portugal/2027
+Surprises: Sporting v Santa Clara at Alvalade, Sun 16 May 2027 (last league round, kick-off time not set) may slow airport-bound traffic; Benfica plays away · https://www.flashscore.pt/noticias/futebol-liga-portugal-betclic-liga-portugal-conhecido-o-calendario-para-2026-27/lf0MHKDE/

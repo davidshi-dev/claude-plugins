@@ -1,0 +1,1 @@
+Day 2 · 8 Free time · the route line shows 9% free time (Oceanário 🔒10:30, lunch, ~14:00 Jardim Garcia de Orta ~45 min, back ~15:15) · drop Jardim Garcia de Orta (already the ✂️ item) and take the taxi back to Baixa after lunch

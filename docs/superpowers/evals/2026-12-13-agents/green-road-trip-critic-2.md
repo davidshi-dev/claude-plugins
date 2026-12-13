@@ -1,0 +1,7 @@
+Day 2 · 5 Light days · Day 2 follows the long-haul arrival on Day 1 but leaves Christchurch ~09:00 with Mt John, Church of the Good Shepherd and the ~22:00 Dark Sky Project after 3.5 h of driving · leave Christchurch ~10:00 and drop the Church of the Good Shepherd, keeping Mt John and the Dark Sky Project
+Day 5 · 1 Buffers · Omarama Hot Tubs 🔒11:30 is reached by car, so arrival is due by 11:00, but the plan reaches Clay Cliffs ~10:20 with a walk, a gravel road and a 15 min drive still to come · say "leave Clay Cliffs by 10:45"
+Day 5 · 4 Day length · leave Mount Cook Village ~08:45, That Wānaka Tree ~19:45, then dinner, is over 12 h, and the day has no late fixed item · make That Wānaka Tree the ➕ so dinner follows the afternoon rest
+Day 7 · 10 Meals and logistics · "🔒 ~11:45 Lunch, Mt Difficulty" has a time and 🔒 but is still ⚠️ book ❓ · remove the time and the 🔒 until it is booked
+Day 8 · 4 Day length · leave Te Anau ~07:15, Key Summit from ~14:00 for 3 h, 60 min drive back, then dinner at Redcliff, is over 13 h · use the Lake Gunn Nature Walk in place of Key Summit so the day returns to Te Anau ~16:30
+Day 11 · 4 Day length · leave ~09:30, Skyline ~19:00 for sunset at 20:15, then dinner, is over 12 h, and the gondola is not a fixed item · leave on the Glenorchy road ~10:00
+Day 12 · 8 Free time · Arrowtown ~11:15 to "leave by 12:40" holds the Chinese Settlement, the Lakes District Museum and lunch, after Lake Hayes 09:00–11:00, so the day has no free time before the 🔒13:30 car return · skip the museum
