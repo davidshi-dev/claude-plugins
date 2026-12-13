@@ -36,3 +36,7 @@ Fixes 5–7 landed while GREEN was running, so the GREEN scores above are from w
 - A sourced researcher line can still be wrong (the sunset). The critic can't catch facts, only rules.
 - The critic is strict. It reports real but small breaks, and planners follow it. Plans got leaner (more items moved to ➕).
 - The fixes after GREEN (5–7) have been checked by reading the outputs, not by a second full GREEN run.
+
+## After the final review
+- The critic with the final wording (rules 4, 7, 8, 10 fixed) on the finished city-kids draft: **PASS, PASS** (2 runs). Before those fixes the same plan drew a free-time finding in round 2. That finding was the 🧭 transit-% misreading.
+- The Claude-app fallback checklist now ships in `skills/trip-planner/references/plan-checklist.md`. A test keeps it identical to the agent's copy.
