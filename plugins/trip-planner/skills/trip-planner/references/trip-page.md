@@ -41,7 +41,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `kind` | `main`, or `extra` for the ➕ extras of the day |
 | `status` | `planned`, `done` or `skipped` |
 | `title`, `reason` | The item name, and one reason to go |
-| `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation` |
+| `category` | `Travel`, `Activity`, `Tour / ticket`, `Food & drink` or `Accommodation`. A `Food & drink` item with no `fixedTime` shows no time on the page. Its `durationMin` and `notBefore` still count |
 | `durationMin` | Minutes at the item |
 | `fixedTime` | "HH:MM", the start of a booked or timed item (🔒). For a deadline ("return the car by 12:30"), set `fixedTime` to the deadline minus the time the item takes (12:00 for a 30-minute return). The page never moves it. If the traveller cannot arrive in time, the page shows a clash. If less than the buffer is left (section 4, "Flexibility"), the page shows "Tight" |
 | `notBefore` | "HH:MM" for an item that belongs to a time of day: a meal, a sunset item, an evening item, or an item after planned free time. The item never starts earlier. It starts later if the day runs late |
