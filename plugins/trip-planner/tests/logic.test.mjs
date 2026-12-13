@@ -298,3 +298,40 @@ test('a booked meal keeps its fixed time', () => {
   assert.equal(L.timeLabel(rows[0], it), '20:30');
   assert.equal(L.untimed(it), false);
 });
+
+test('overview: highlights are the first 4 main, unskipped, non-food items of the main plan, with fixed times', () => {
+  const days = { '2026-12-28': { title: 'Cairngorms', base: 'Carrbridge', usePlan: 'backup' } };
+  const it = (id, o, x = {}) => ({ id, day: '2026-12-28', order: o, kind: 'main', status: 'planned', category: 'Activity', title: id, ...x });
+  const items = [it('e', 50), it('a', 10, { fixedTime: '09:00' }), it('lunch', 20, { category: 'Food & drink' }), it('b', 30),
+    it('skip', 35, { status: 'skipped' }), it('extra', 36, { kind: 'extra' }), it('bk', 15, { plan: 'backup' }), it('c', 40), it('d', 45)];
+  const o = plain(L.overviewOf({}, days, items));
+  assert.deepEqual(o.days[0].highlights, [{ title: 'a', time: '09:00' }, { title: 'b', time: null }, { title: 'c', time: null }, { title: 'd', time: null }]);
+  assert.equal(o.days[0].backup, true);
+});
+
+test('overview: stays with nights, booking counts, open bookings per day, a food-only day', () => {
+  const days = { '2026-12-27': { base: 'Carrbridge' }, '2026-12-28': { base: 'Carrbridge' }, '2026-12-29': { title: 'Eat', base: 'Edinburgh' }, '2026-12-30': {} };
+  const items = [
+    { id: 'f', day: '2026-12-27', booking: 'Booked', title: 'Flight' },
+    { id: 'r', day: '2026-12-28', booking: 'Book now', title: 'Reindeer' },
+    { id: 'x', day: '2026-12-28', booking: 'Book now', status: 'skipped', title: 'Gone' },
+    { id: 'l', day: '2026-12-29', category: 'Food & drink', title: 'Lunch' }];
+  const o = plain(L.overviewOf({}, days, items));
+  assert.deepEqual(o.stays, [{ base: 'Carrbridge', nights: 2 }, { base: 'Edinburgh', nights: 1 }]);
+  assert.equal(o.booked, 1); assert.equal(o.total, 2);
+  assert.deepEqual(o.days.map(d => d.open), [0, 1, 0, 0]);
+  assert.deepEqual(o.days[2].highlights, []); assert.equal(o.days[2].title, 'Eat');
+  assert.equal(o.days[3].backup, false);
+});
+
+test('default tab: Days on a trip date, Overview otherwise', () => {
+  assert.equal(L.defaultTab('2026-12-28', ['2026-12-27', '2026-12-28']), 'days');
+  assert.equal(L.defaultTab('2026-12-13', ['2026-12-27', '2026-12-28']), 'overview');
+});
+
+test('overview: a drive with no fixed time is not a highlight; a booked train is', () => {
+  const days = { '2027-01-02': {} };
+  const items = [{ id: 'w', day: '2027-01-02', order: 1, category: 'Travel', title: 'Walk to Waverley' },
+    { id: 't', day: '2027-01-02', order: 2, category: 'Travel', fixedTime: '17:00', title: 'Train' }];
+  assert.deepEqual(plain(L.overviewOf({}, days, items)).days[0].highlights, [{ title: 'Train', time: '17:00' }]);
+});

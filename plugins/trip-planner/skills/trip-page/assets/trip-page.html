@@ -122,6 +122,28 @@ dialog .bfiles{margin:6px 0}
 .plans button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .plans .bk-btn[aria-pressed=true]{background:var(--accent);color:#fff}
 .plan-when{font-size:14px;color:var(--soft);margin:0 4px 6px}.plan-when.on{color:var(--accent);font-weight:700}
+.ov-hero{background:var(--deep);color:var(--deep-ink);border-radius:20px;padding:20px 18px 16px;margin:4px 0 4px}
+.ov-kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.ov-hero h2{font-size:34px;margin:4px 0 6px}
+.ov-when{font-size:15px;opacity:.9}
+.ov-stays{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.ov-stays span{font-size:13px;border:1px solid #ffffff33;border-radius:20px;padding:3px 10px}
+.tl{list-style:none;margin:12px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:25px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:10px;padding:6px 0;cursor:pointer}
+.tl .dt{position:relative;z-index:1;align-self:start;margin-top:8px;text-align:center;background:var(--bg);font-family:"Inter Tight",sans-serif;line-height:1.05;padding:4px 0}
+.tl .dt b{display:block;font-size:24px}
+.tl .dt small{display:block;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.tl .dc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px #0000000d}
+.tl li:hover .dc{border-color:var(--soft)}
+.tl li.today .dc{border:2px solid var(--accent)}
+.tl h3{font:700 17px/1.25 "Inter Tight",sans-serif;margin:0}
+.tl .night{font-size:13px;color:var(--soft);margin-top:2px}
+.tl .hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl .hl span{font-size:13px;background:var(--chip);border-radius:20px;padding:3px 10px;overflow-wrap:anywhere}
+.tl .hl b{margin-right:5px}
+.tl .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl .badges:empty{display:none}
 .center{text-align:center;padding:48px 16px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.it{transition:transform .12s}}
@@ -132,7 +154,7 @@ dialog .bfiles{margin:6px 0}
 <div class="mapwrap" id="mapwrap" hidden></div>
 <main id="main"><p class="center">Loading the plan…</p></main>
 <nav class="tabs" id="tabs" hidden>
- <button data-tab="days">Days</button><button data-tab="trip">Trip</button><button data-tab="book">Book-by</button><button data-tab="tray">Unscheduled</button>
+ <button data-tab="overview">Overview</button><button data-tab="days">Days</button><button data-tab="book">Bookings</button><button data-tab="draft">Draft</button>
 </nav>
 <div class="status" id="status" hidden></div>
 <dialog id="dlg"></dialog>
@@ -281,6 +303,23 @@ function bookedOf(items) {
   return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped')
     .sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
 }
+// The Overview tab: each stay with its nights, the booking count, and for each day up to 4 highlights of the main plan.
+function overviewOf(meta, days, items) {
+  const live = items.filter(i => i.status !== 'skipped'), booked = bookedOf(live).length;
+  const open = live.filter(i => i.booking && !DONE.has(i.booking));
+  return {
+    stays: staysOf(days).map(s => ({ base: s.base, nights: s.days.length })),
+    booked, total: booked + open.length,
+    days: Object.keys(days).sort().map(id => ({
+      id, title: days[id].title || '', base: days[id].base || '',
+      highlights: live.filter(i => i.day === id && inPlan(i, 'main') && i.kind !== 'extra' && !untimed(i) && !(i.category === 'Travel' && !i.fixedTime))
+        .sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 4).map(i => ({ title: i.title, time: i.fixedTime || null })),
+      backup: items.some(i => i.day === id && i.plan === 'backup'),
+      open: open.filter(i => i.day === id).length,
+    })),
+  };
+}
+function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
 </script>
 <script id="app">
 {
@@ -331,7 +370,7 @@ const dayLabel = s => parseISO(s).toLocaleDateString('en-GB', { weekday: 'short'
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 const placed = i => typeof i.lat === 'number' && typeof i.lng === 'number';
 
-const S = { db: null, canWrite: true, noDb: false, slow: false, err: null, meta: undefined, days: {}, items: {}, got: { meta: false, days: false, items: false }, tab: 'days', day: null, maps: {}, sample: null };
+const S = { db: null, canWrite: true, noDb: false, slow: false, err: null, meta: undefined, days: {}, items: {}, got: { meta: false, days: false, items: false }, tab: null, day: null, maps: {}, sample: null };
 let dragging = null, needRender = false, undo = null, pending = 0, failed = null, toastTimer = 0;
 
 function dayIds() {
@@ -524,9 +563,9 @@ function header() {
     top.append(chips);
     requestAnimationFrame(() => chips.querySelector('[aria-current=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
   } else {
-    const names = { trip: 'The trip', book: 'Book by', tray: 'Unscheduled' };
+    const names = { overview: 'Overview', book: 'Bookings', draft: 'Draft' };
     top.append(h('div', { class: 'row' }, h('h1', {}, names[S.tab] || 'Trip plan')));
-    if (S.meta) top.append(h('div', { class: 'sub' }, h('span', {}, S.meta.title || S.meta.destination || ''), ids.length > 0 && h('span', {}, dayLabel(ids[0]) + ' to ' + dayLabel(ids[ids.length - 1]))));
+    if (S.meta && S.tab !== 'overview' && S.tab) top.append(h('div', { class: 'sub' }, h('span', {}, S.meta.title || S.meta.destination || ''), ids.length > 0 && h('span', {}, dayLabel(ids[0]) + ' to ' + dayLabel(ids[ids.length - 1]))));
   }
 }
 function itemRow(it, r, n) {
@@ -584,13 +623,27 @@ function viewDay(main) {
   if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
 }
-function viewTrip(main) {
-  for (const id of dayIds()) {
-    const d = dayDoc(id), n = mainOf(id).length;
-    main.append(h('div', { class: 'bk', role: 'button', tabindex: 0, style: 'cursor:pointer', on: { click: () => go(id), keydown: e => { if (e.key === 'Enter') go(id); } } },
-      h('span', { class: 'when' }, dayLabel(id)),
-      h('span', {}, [d.title, d.base && 'base ' + d.base, n + (n === 1 ? ' item' : ' items')].filter(Boolean).join(' · '))));
-  }
+function viewOverview(main) {
+  const m = S.meta || {}, ids = dayIds(), o = overviewOf(m, S.days, Object.values(S.items)), today = iso(new Date());
+  const first = ids.length && parseISO(ids[0]), last = ids.length && parseISO(ids[ids.length - 1]);
+  const range = ids.length ? first.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  main.append(h('section', { class: 'ov-hero' },
+    h('div', { class: 'ov-kick' }, 'Your trip'),
+    h('h2', {}, m.destination || m.title || 'Trip'),
+    h('div', { class: 'ov-when' }, [range, ids.length + (ids.length === 1 ? ' day' : ' days'), m.travellers].filter(Boolean).join(' · ')),
+    o.stays.length > 0 && h('div', { class: 'ov-stays' }, o.stays.map(st => h('span', {}, '🏠 ' + st.base + ' · ' + st.nights + (st.nights === 1 ? ' night' : ' nights')))),
+    o.total > 0 && h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(o.booked / o.total * 100)}%` })),
+    o.total > 0 && h('div', { class: 'bsub' }, o.booked + ' of ' + o.total + ' booked')));
+  main.append(h('ol', { class: 'tl' }, o.days.map(d => {
+    const dt = parseISO(d.id), open = () => go(d.id);
+    return h('li', { class: d.id === today ? 'today' : '', role: 'link', tabindex: 0, 'aria-label': dayLabel(d.id) + (d.title ? ', ' + d.title : ''), on: { click: open, keydown: e => { if (e.key === 'Enter') open(); } } },
+      h('div', { class: 'dt' }, h('small', {}, dt.toLocaleDateString('en-GB', { weekday: 'short' })), h('b', {}, String(dt.getDate())), h('small', {}, dt.toLocaleDateString('en-GB', { month: 'short' }))),
+      h('div', { class: 'dc' },
+        h('h3', {}, d.title || dayLabel(d.id)),
+        d.base && h('div', { class: 'night' }, 'Night: ' + d.base),
+        d.highlights.length > 0 && h('div', { class: 'hl' }, d.highlights.map(x => h('span', {}, x.time && h('b', {}, x.time), x.title))),
+        h('div', { class: 'badges' }, d.backup && h('span', { class: 'bchip ok' }, 'Backup ready'), d.open > 0 && h('span', { class: 'bchip urgent' }, d.open + ' to book'))));
+  })));
 }
 function viewBook(main) {
   const live = Object.values(S.items).filter(i => i.status !== 'skipped');
@@ -641,7 +694,7 @@ function card(c) {
     fileRow(files),
     foot);
 }
-function viewTray(main) {
+function viewDraft(main) {
   const list = itemsOf(null);
   if (!list.length) main.append(h('p', { class: 'note' }, 'Nothing here. Items you take off a day wait here.'));
   for (const it of list) main.append(h('div', { class: 'bk', role: 'button', tabindex: 0, style: 'cursor:pointer', on: { click: () => sheet(it.id) } }, h('span', { class: 'when' }, dur(it.durationMin || 0)), h('span', {}, it.title)));
@@ -654,7 +707,8 @@ function render() {
   if (S.meta === undefined) { header(); return msg(S.slow ? 'The plan cannot be reached yet. Check the connection.' : 'Loading the plan…'); }
   if (S.meta === null) { header(); return msg('No plan here yet. Ask Claude to plan the trip, and it fills this page.'); }
   const ids = dayIds();
-  if (!S.day || !ids.includes(S.day)) { const t = iso(new Date()); S.day = ids.includes(t) ? t : ids[0] || null; }
+  if (ids.length && (!S.day || !ids.includes(S.day))) { const t = iso(new Date()); S.day = ids.includes(t) ? t : ids[0]; }
+  if (!S.tab && ids.length) S.tab = defaultTab(iso(new Date()), ids);
   $('tabs').hidden = false;
   for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'true' : 'false');
   header();
@@ -662,16 +716,17 @@ function render() {
   if (S.err) main.append(h('p', { class: 'note warn' }, S.err));
   else if (S.slow && !(S.got.items && S.got.days)) main.append(h('p', { class: 'note warn' }, 'This may be out of date: the plan cannot be reached.'));
   if (S.tab === 'days' && S.day) viewDay(main);
-  else if (S.tab === 'trip') viewTrip(main);
+  else if (S.tab === 'overview' || !S.tab) viewOverview(main);
   else if (S.tab === 'book') viewBook(main);
-  else if (S.tab === 'tray') viewTray(main);
+  else if (S.tab === 'draft') viewDraft(main);
 }
 function go(day) { location.hash = 'd-' + day; }
 function route() {
   const hsh = location.hash.slice(1);
   if (hsh.startsWith('d-')) { S.tab = 'days'; S.day = hsh.slice(2); }
-  else if (['trip', 'book', 'tray'].includes(hsh)) S.tab = hsh;
-  else S.tab = 'days';
+  else if (['overview', 'book', 'draft'].includes(hsh)) S.tab = hsh;
+  else if (hsh === 'trip' || hsh === 'tray') S.tab = hsh === 'trip' ? 'overview' : 'draft'; // old links
+  else S.tab = null;
   render(); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
