@@ -132,6 +132,10 @@ function layoutDay(dayStart, items, opts = {}) {
   });
 }
 
+// An unbooked meal shows no time; its duration and notBefore still count in the layout.
+const untimed = it => it.category === 'Food & drink' && !it.fixedTime;
+const timeLabel = (r, it) => untimed(it) ? '' : (r.fixed ? '' : '~') + fmt(r.start);
+
 function nextOrder(before, after) {
   if (before === undefined && after === undefined) return 1;
   if (before === undefined) return after - 1;
@@ -438,7 +442,7 @@ function itemRow(it, r, n) {
   const open = it.booking && !['Booked', 'No booking needed'].includes(it.booking);
   const link = safe(it.bookingUrl);
   li.append(
-    h('div', { class: 'tm' }, h('span', { class: 't' }, (r.fixed ? '' : '~') + fmt(r.start)), (r.fixed || it.notBefore) && h('small', {}, r.fixed ? 'fixed' : 'after ' + it.notBefore), h('small', {}, dur(it.durationMin || 0))),
+    h('div', { class: 'tm' }, h('span', { class: 't' }, timeLabel(r, it)), (r.fixed || (it.notBefore && !untimed(it))) && h('small', {}, r.fixed ? 'fixed' : 'after ' + it.notBefore), h('small', {}, dur(it.durationMin || 0))),
     h('div', { class: 'body', role: 'button', tabindex: 0, on: { click: () => sheet(it.id), keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
       h('div', { class: 'ti' }, n + '. ' + (it.title || 'Untitled')),
       h('div', { class: 'meta' },
@@ -573,7 +577,7 @@ function startDrag(e, li) {
 function relabel() {
   const ids = [...dragging.list.querySelectorAll('li.it')].map(x => x.dataset.id);
   const items = ids.map(id => S.items[id]), rows = layoutDay(dayDoc(S.day).start || '09:00', items, { sunset: dayDoc(S.day).sunset });
-  [...dragging.list.querySelectorAll('li.it')].forEach((li, i) => { li.querySelector('.t').textContent = (rows[i].fixed ? '' : '~') + fmt(rows[i].start); li.querySelector('.ti').textContent = (i + 1) + '. ' + (items[i].title || 'Untitled'); });
+  [...dragging.list.querySelectorAll('li.it')].forEach((li, i) => { li.querySelector('.t').textContent = timeLabel(rows[i], items[i]); li.querySelector('.ti').textContent = (i + 1) + '. ' + (items[i].title || 'Untitled'); });
 }
 function keyMove(e, id) {
   if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;

@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../skills/trip-planner/assets/trip-page.html'
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L = vm.createContext({ URLSearchParams });
 // top-level const/let are not context properties; expose them for the tests
-vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt})', L);
+vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed})', L);
 // values made inside the vm context have its own Array prototype; compare plain copies
 const plain = v => JSON.parse(JSON.stringify(v));
 const pick = (rows, k) => rows.map(r => [r.id, L.fmt(r.start), L.fmt(r.end), r[k]]);
@@ -204,4 +204,23 @@ test('opsToChanges rejects unknown ids, bad values and reorders that drop or add
   ], items, days);
   assert.deepEqual(plain(changes), []);
   assert.equal(rejected.length, 8);
+});
+
+test('an unbooked meal shows no time but still takes its place in the day', () => {
+  const items = [
+    { id: 'a', durationMin: 120 },
+    { id: 'l', category: 'Food & drink', durationMin: 60, notBefore: '12:30' },
+    { id: 'b', durationMin: 60 },
+  ];
+  const rows = L.layoutDay('09:00', items);
+  assert.equal(L.timeLabel(rows[1], items[1]), '');
+  assert.equal(L.fmt(rows[1].start), '12:30');
+  assert.equal(L.timeLabel(rows[2], items[2]), '~13:30');
+});
+
+test('a booked meal keeps its fixed time', () => {
+  const it = { id: 'd', category: 'Food & drink', fixedTime: '20:30', durationMin: 60 };
+  const rows = L.layoutDay('09:00', [it]);
+  assert.equal(L.timeLabel(rows[0], it), '20:30');
+  assert.equal(L.untimed(it), false);
 });
