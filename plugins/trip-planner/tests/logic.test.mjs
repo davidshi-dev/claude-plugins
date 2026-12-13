@@ -469,3 +469,11 @@ test('retravel estimates an idea put on a day that has no travel yet, and leaves
 test('routeLine gives nothing when fewer than 2 stops are on the map, so the old route stays', () => {
   assert.equal(L.routeLine(null, [{ title: 'A', lat: 1, lng: 1 }, { title: 'B' }], null), null);
 });
+
+test('addOpToPatch makes a new item for the day from a Claude add op, or refuses it', () => {
+  assert.deepEqual(plain(L.addOpToPatch({ op: 'add', title: 'Drop bags at the hotel', minutes: 20, category: 'Accommodation', notBefore: '14:00', place: '17 George IV Bridge, Edinburgh', notes: 'Ask about early check-in', after: 'x' }, '2026-12-30', 'main')),
+    { title: 'Drop bags at the hotel', durationMin: 20, category: 'Accommodation', notBefore: '14:00', mapsQuery: '17 George IV Bridge, Edinburgh', notes: 'Ask about early check-in', day: '2026-12-30', kind: 'main', status: 'planned' });
+  assert.equal(L.addOpToPatch({ op: 'add', title: ' ' }, '2026-12-30', 'main'), null);
+  const b = plain(L.addOpToPatch({ op: 'add', title: 'Museum', minutes: 1, category: 'Spa', notBefore: '9am' }, '2026-12-30', 'backup'));
+  assert.deepEqual(b, { title: 'Museum', durationMin: 5, category: 'Activity', day: '2026-12-30', kind: 'main', status: 'planned', plan: 'backup' });
+});

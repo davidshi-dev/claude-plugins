@@ -398,6 +398,19 @@ function itemOpsToChanges(ops, item) {
   if (patch.title && patch.title !== item.title) { patch.lat = null; patch.lng = null; }
   return { changes: Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [], rejected };
 }
+// Day Ask Claude, op "add": a new item for the day. The page places it after op.after (askClaude).
+function addOpToPatch(op, day, plan) {
+  const title = op && typeof op.title === 'string' ? op.title.trim().slice(0, 120) : '';
+  if (!title) return null;
+  const p = { title, durationMin: Number.isFinite(op.minutes) ? Math.min(720, Math.max(5, Math.round(op.minutes))) : 60,
+    category: ITEM_CATS.includes(op.category) ? op.category : 'Activity' };
+  if (typeof op.notBefore === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.notBefore)) p.notBefore = op.notBefore;
+  if (typeof op.place === 'string' && op.place.trim()) p.mapsQuery = op.place.trim().slice(0, 120);
+  if (typeof op.notes === 'string' && op.notes.trim()) p.notes = op.notes.trim().slice(0, 500);
+  Object.assign(p, { day, kind: 'main', status: 'planned' });
+  if (plan === 'backup') p.plan = 'backup';
+  return p;
+}
 // Validate: the list the page sends to Claude, who opens each link and file and compares it with the plan.
 function validateList(days, items) {
   const live = items.filter(i => i.status !== 'skipped');
@@ -955,11 +968,11 @@ function askDrafts() {
       const stamp = Date.now().toString(36);
       const { changes, rejected } = draftOpsToChanges(ans && ans.ops, S.items, dayIds(), n => 'p' + stamp + n);
       const say = c => c.patch.title ? 'add idea: ' + c.patch.title : 'put ' + (S.items[c.path.slice(6)]?.title || '') + ' on ' + dayLabel(c.patch.day);
-      out.replaceChildren(String((ans && ans.reply) || ''),
+      out.replaceChildren(...[String((ans && ans.reply) || ''),
         changes.length > 0 && h('ul', {}, changes.map(c => h('li', {}, say(c)))),
         rejected.length > 0 && h('p', { class: 'note' }, rejected.length + ' suggested change' + (rejected.length > 1 ? 's were' : ' was') + ' left out: only ideas can change here.'),
         changes.some(c => c.patch.day) && h('p', { class: 'note' }, 'Travel times on those days are re-estimated from the map.'),
-        changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the ideas', changes); } } }, 'Apply'));
+        changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the ideas', changes); } } }, 'Apply')].filter(Boolean));
     } catch (e) {
       if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
       else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
@@ -1150,11 +1163,14 @@ function askClaude() {
     const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
       plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
       extrasAndSkipped: planOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
-    const prompt = 'You help a traveller change one day of a trip plan. Answer the request using only the data below; do not invent new places.\n' +
+    const prompt = 'You help a traveller change one day of a trip plan. Answer the request using the data below. Change the plan to do what the traveller asks: do not only explain. A new item must be a real, specific place or task.\n' +
       'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
       '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
       '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
       '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
+      '{"op":"add","after":"id of the item it follows, or start","title":"short name","minutes":5-720,"category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" (optional),"place":"Google Maps search (optional)","notes":"one short line"}\n' +
+      '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"..."} with only the fields that change (booked or fixed items: notes only)\n' +
+      'New items are not in the order op: place them with "after".\n' +
       'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
       'Request: ' + JSON.stringify(q.value.trim()) + '\nData: ' + JSON.stringify(data);
     try {
@@ -1165,18 +1181,39 @@ function askClaude() {
       const after = Object.fromEntries(Object.entries(vis).map(([k, v]) => [k, { ...v }]));
       const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
       for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
-      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order'), vis, dayIds());
+      const isNew = o => o && (o.op === 'add' || o.op === 'edit');
+      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order' && !isNew(o)), vis, dayIds());
       const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
       const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
+      const plan = dayDoc(day).usePlan === 'backup' ? 'backup' : 'main';
+      for (const o of ops.filter(o => o && o.op === 'edit')) {
+        const it = vis[o.id];
+        if (!it || it.day !== day) { bad.push(o); continue; }
+        const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected);
+      }
+      // new items go after the item named in "after", in the order the other ops leave the day
+      const ord2 = Object.fromEntries(planOf(day).map(i => [i.id, i.order || 0]));
+      for (const c of all) if (c.patch.order !== undefined && c.path.slice(6) in ord2) ord2[c.path.slice(6)] = c.patch.order;
+      const stamp = Date.now().toString(36);
+      const chain = {}; // several adds after the same item keep Claude's order
+      ops.filter(o => o && o.op === 'add').forEach((o, n) => {
+        const patch = addOpToPatch(o, day, plan); if (!patch) return bad.push(o);
+        const key = String(o.after), at = chain[key] || o.after;
+        const vals = Object.values(ord2), lo = at === 'start' ? undefined : at in ord2 ? ord2[at] : Math.max(0, ...vals);
+        const hiList = vals.filter(v => lo === undefined || v > lo), hi = hiList.length ? Math.min(...hiList) : undefined;
+        const id = 'p' + stamp + n; patch.order = nextOrder(lo, hi); ord2[id] = patch.order; chain[key] = id;
+        all.push({ path: 'items/' + id, patch });
+      });
       const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
       const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
-      const say = c => Object.entries(c.patch).map(([k, v]) => k === 'order' ? 'move ' + name(c) : k === 'status' ? (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + name(c) : k === 'kind' ? name(c) + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item') : k === 'durationMin' ? name(c) + ': ' + dur(v) : k === 'day' ? 'move ' + name(c) + ' to ' + (v ? dayLabel(v) : 'Draft') : name(c) + ': not before ' + (v || 'any time')).join(', ');
-      out.replaceChildren(String((ans && ans.reply) || ''),
+      const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type' };
+      const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '') : Object.entries(c.patch).filter(([k]) => !['lat', 'lng'].includes(k)).map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : k === 'order' ? 'move ' + name(c) : k === 'status' ? (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + name(c) : k === 'kind' ? name(c) + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item') : k === 'durationMin' ? name(c) + ': ' + dur(v) : k === 'day' ? 'move ' + name(c) + ' to ' + (v ? dayLabel(v) : 'Draft') : name(c) + ': not before ' + (v || 'any time')).join(', ');
+      out.replaceChildren(...[String((ans && ans.reply) || ''),
         all.length > 0 && h('ul', {}, [...new Set(all.map(say))].map(t => h('li', {}, t))),
         bad.length > 0 && h('p', { class: 'note' }, bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.'),
         fixedMoved && h('p', { class: 'note' }, 'This moves a booked item. Check the booking first.'),
         all.length > 0 && h('p', { class: 'note' }, 'Travel times are re-estimated from the map when you apply.'),
-        all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply'));
+        all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply')].filter(Boolean)); // a false would print as text
     } catch (e) {
       if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
       else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
