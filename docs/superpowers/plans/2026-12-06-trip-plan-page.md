@@ -116,5 +116,5 @@ Sheet: `14Mq2GN3BmVrm48nye5PQgTN9GNVil6ZlYBzx2ZzgNAQ` ("Dec 26 Scotland"). Read-
 ### Task 7: Ship to the marketplace
 
 - [ ] **Step 1:** Run the whole-branch review. Merge `trip-plan-page` into `main` (fast-forward) and push `origin main`.
-- [ ] **Step 2:** Build the Claude app zip: `cd plugins/trip-planner/skills && zip -r ~/Downloads/trip-planner.zip trip-planner`. Tell the traveller how to update: `/plugin marketplace update davidshi96` in Claude Code, and upload the zip at Customize > Skills in the Claude app.
+- [ ] **Step 2:** Build the Claude app zip: `cd plugins/trip-planner/skills && zip -r ~/Downloads/trip-planner.zip trip-planner`. Tell the traveller how to update: `/plugin marketplace update davidshi-dev` in Claude Code, and upload the zip at Customize > Skills in the Claude app.
 - [ ] **Step 3:** Remove the merged worktree and branch. Ask before removing the old `trip-planner-booking-checks` worktree, whose changes are now in this branch.

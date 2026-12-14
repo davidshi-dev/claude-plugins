@@ -1,10 +1,10 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "davidshi96",
+  "name": "davidshi-dev",
   "description": "Personal Claude plugins and skills.",
   "owner": {
-    "name": "davidshi96",
-    "url": "https://github.com/davidshi96"
+    "name": "davidshi-dev",
+    "url": "https://github.com/davidshi-dev"
   },
   "plugins": [
     {
