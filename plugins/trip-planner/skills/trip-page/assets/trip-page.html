@@ -45,6 +45,7 @@ body.mapfull .stick{z-index:20}
 :root{--maph:clamp(240px,32vh,300px)}
 .chips button::after{content:"";position:absolute;inset:-5px 0}
 .it.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.it .again{display:none;font-weight:700;color:var(--ink)}.it.sel .again{display:inline}
 .mapwrap .pulse{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid var(--accent);pointer-events:none;animation:pulse 1.2s ease-out 2 forwards}
 @keyframes pulse{to{transform:scale(3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mapwrap .pulse{animation:none}}
@@ -62,7 +63,7 @@ textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border-radius:10
 .mapwrap.full{position:fixed;inset:0;z-index:20;height:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.mapfull{overflow:hidden}
 .mapwrap .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-.mapwrap .zoom button{width:40px;height:40px;border:0;border-radius:20px;background:#0e3b36e6;color:var(--deep-ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0006}
+.mapwrap .zoom button{width:40px;height:40px;border:1px solid #eaf4f166;border-radius:20px;background:#0e3b36e6;color:var(--deep-ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0006}
 .mapwrap .hint{position:absolute;inset:auto 0 50% 0;margin:auto;width:max-content;max-width:80%;background:#000b;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;pointer-events:none}
 main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
 .note{font-size:14px;color:var(--soft);padding:4px 4px 10px}
@@ -673,6 +674,7 @@ function toast(msg) {
 // Drop-in for the page's drawMap/baseLayer/loadBase: same SVG and projection, plus pan and zoom.
 // Background paths sit in one <g> moved by a transform (strokes stay thin: non-scaling-stroke); pins, legs,
 // labels and arcs are redrawn in screen space each frame, so text keeps its size at every zoom.
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 let mapDraw = null, mapFocus = null, focused = null, mapView = {}; // mapView[day key] = {lat, lng, k}: the view survives redraws and full screen
 const ro = new ResizeObserver(() => mapDraw && mapDraw());
 ro.observe($('mapwrap'));
@@ -753,6 +755,8 @@ function drawMap(pts, opts) {
     const s = xy.map(S2), shown = patches.filter(p => (p.b.x - p.a.x) * v.k > W / 3);
     patches.forEach(p => p.g.style.display = shown.includes(p) ? '' : 'none');
     wrap.querySelector('.attr')?.classList.toggle('off', v.k > 1.05); // the credit shows at the whole-day view only
+    // the buttons, the scale bar and (at the whole-day view) the credit: no label goes under them
+    const chrome = [...ui, { x0: 0, x1: 140, y0: H - 44, y1: H - 16 }, ...(credit && v.k <= 1.05 ? [credit] : [])];
     const labels = [], pinBoxes = s.map(q => ({ x0: q.x - 17, x1: q.x + 17, y0: q.y - 17, y1: q.y + 17 }));
     for (const l of legs) {
       const a = s[l.i - 1], b = s[l.i], p = pts[l.i];
@@ -768,7 +772,7 @@ function drawMap(pts, opts) {
       // in the leg's colour, at the first spot along it that is clear of the other legs' labels (a walk there and back shares one path)
       const text = l.label, w = text.length * 6.6;
       const box = q => ({ x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y - 20, y1: q.y - 2 });
-      const free = q => q.x0 > 4 && q.x1 < W - 48 && q.y0 > 4 && q.y1 < H - 4 && !labels.concat(pinBoxes).some(t => q.x0 < t.x1 && q.x1 > t.x0 && q.y0 < t.y1 && q.y1 > t.y0);
+      const free = q => q.x0 > 4 && q.x1 < W - 48 && q.y0 > 4 && q.y1 < H - 4 && !labels.concat(pinBoxes, chrome).some(t => q.x0 < t.x1 && q.x1 > t.x0 && q.y0 < t.y1 && q.y1 > t.y0);
       const spot = [.5, .35, .65, .2, .8, .1, .9].map(at).find(q => free(box(q)));
       if (!spot) continue; // no clear spot at this zoom: it shows once the traveller zooms in
       labels.push(box(spot));
@@ -779,7 +783,7 @@ function drawMap(pts, opts) {
     const groups = [], near = (g, i) => Math.hypot(s[g.ps[0]].x - s[i].x, s[g.ps[0]].y - s[i].y) < 26;
     pts.forEach((p, i) => { if (p.base) return; const g = groups.find(g => near(g, i)); g ? g.ps.push(i) : groups.push({ ps: [i] }); });
     pts.forEach((p, i) => { if (!p.base) return; const g = groups.find(g => g.ps.length > 1 && near(g, i)); g ? g.ps.push(i) : groups.unshift({ ps: [i] }); });
-    const taken = [...labels]; // place names keep clear of the leg labels too
+    const taken = [...labels, ...chrome]; // place names keep clear of the leg labels too
     for (const g of groups) {
       const p = pts[g.ps[0]], { x, y } = s[g.ps[0]], many = g.ps.length > 1;
       const n = many ? badge(g.ps.map(i => pts[i].n).filter(Boolean)) : p.n;
@@ -819,7 +823,8 @@ function drawMap(pts, opts) {
   function go(t, ms = 200) {
     moved_by_user = true;
     const from = { ...v }, t0 = performance.now(); cancelAnimationFrame(anim);
-    const step = now => { const e = Math.min(1, (now - t0) / ms), q = e * (2 - e); for (const k in v) v[k] = from[k] + (t[k] - from[k]) * q; paint(); if (e < 1) anim = requestAnimationFrame(step); };
+    if (still.matches) ms = 0;
+    const step = now => { const e = ms ? Math.min(1, (now - t0) / ms) : 1, q = e * (2 - e); for (const k in v) v[k] = from[k] + (t[k] - from[k]) * q; paint(); if (e < 1) anim = requestAnimationFrame(step); };
     anim = requestAnimationFrame(step);
   }
   const zoomBy = (z, cx = W / 2, cy = H / 2) => { const t = { ...v }; const k = Math.min(kMax, Math.max(1, v.k * z)); t.x = cx - (cx - v.x) * k / v.k; t.y = cy - (cy - v.y) * k / v.k; t.k = k; go(t); };
@@ -863,7 +868,7 @@ function drawMap(pts, opts) {
 
   const btn = (label, txt, fn) => h('button', { 'aria-label': label, title: label, on: { click: fn } }, txt);
   wrap.append(h('div', { class: 'zoom' },
-    btn('Zoom in', '+', () => zoomBy(2)), btn('Zoom out', '−', () => zoomBy(.5)), btn('Show the whole day', '⤢', () => go({ k: 1, x: 0, y: 0 })),
+    btn('Zoom in', '+', () => zoomBy(2)), btn('Zoom out', '−', () => zoomBy(.5)), btn('Show the whole day', '⤢', () => { go({ k: 1, x: 0, y: 0 }); markCard(null); }),
     btn(full ? 'Close full screen' : 'Full screen map', full ? '✕' : '⛶', () => { wrap.classList.toggle('full'); document.body.classList.toggle('mapfull'); })));
   if (opts.base) {
     wrap.append(h('div', { class: 'attr' }, opts.base.attr ? '© OpenStreetMap · OpenMapTiles · OpenFreeMap' : '© OpenStreetMap'));
@@ -872,6 +877,8 @@ function drawMap(pts, opts) {
   } else if (opts.world) wrap.append(h('div', { class: 'attr' }, 'Natural Earth'));
   if (opts.link) wrap.append(h('a', { class: 'glink', href: opts.link, target: '_blank', rel: 'noopener' }, 'Open route in Google Maps'));
 
+  const boxOf = el => { const r = el.getBoundingClientRect(), o = svg.getBoundingClientRect(); return { x0: r.left - o.left - 2, x1: r.right - o.left + 2, y0: r.top - o.top - 2, y1: r.bottom - o.top + 2 }; };
+  const ui = [...wrap.querySelectorAll('.zoom, .glink, .stale-map')].map(boxOf), credit = wrap.querySelector('.attr') && boxOf(wrap.querySelector('.attr'));
   const keep = mapView[key];
   if (keep && keep.ppd > ux * 1.01) { const q = f(keep.lat, keep.lng); v.k = keep.ppd / ux; v.x = W / 2 - q.x * v.k; v.y = H / 2 - q.y * v.k; }
   paint();
@@ -960,7 +967,7 @@ function itemRow(it, r, n) {
   const link = safe(it.bookingUrl);
   li.append(
     h('div', { class: 'tm' }, h('span', { class: 't' }, timeLabel(r, it)), (r.fixed || (it.notBefore && !untimed(it))) && h('small', {}, r.fixed ? 'fixed' : 'after ' + it.notBefore), h('small', {}, dur(it.durationMin || 0))),
-    h('div', { class: 'body', role: 'button', tabindex: 0, on: { keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
+    h('div', { class: 'body', role: 'button', tabindex: 0, on: { keydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sheet(it.id); } } } },
       h('div', { class: 'ti' }, n + '. ' + (it.title || 'Untitled')),
       h('div', { class: 'meta' },
         r.clashMin > 0 && h('span', { class: 'flag bad' }, 'Clash: ' + r.clashMin + ' min late'),
@@ -972,7 +979,8 @@ function itemRow(it, r, n) {
         open && h('span', { class: 'flag book' }, it.booking === 'Book now' ? 'Book now' : 'To book'),
         open && link && h('a', { href: link, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Book ↗'),
         safe(it.confirmUrl) && h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Booking ↗'),
-        it.backup && h('span', {}, it.backup))),
+        it.backup && h('span', {}, it.backup),
+        placed(it) && h('span', { class: 'again' }, 'Tap again for details'))),
     S.canWrite ? h('button', { class: 'handle', 'aria-label': 'Move ' + (it.title || 'item') + '. Drag, or use the arrow keys', on: { pointerdown: e => startDrag(e, li), keydown: e => keyMove(e, it.id) } }, '≡') : h('span'));
   // a tap on the card (not its links or handle) first shows the place on the map; a tap on the card already shown opens it
   li.addEventListener('click', e => {
@@ -983,7 +991,7 @@ function itemRow(it, r, n) {
   return li;
 }
 function markCard(id) { focused = id; document.querySelectorAll('.it').forEach(x => x.classList.toggle('sel', x.dataset.id === id)); }
-function showCard(id) { const el = document.getElementById('it-' + id); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); markCard(id); }
+function showCard(id) { const el = document.getElementById('it-' + id); if (!el) return; el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' }); markCard(id); }
 function legRow(it, r) {
   if (!it.travelText && !it.travelMin) return null;
   return h('li', { class: 'leg' + (r.staleTravel ? ' stale' : '') }, (it.travelText || it.travelMin + ' min') + (r.staleTravel ? ' · no map point, time unknown' : ''));
