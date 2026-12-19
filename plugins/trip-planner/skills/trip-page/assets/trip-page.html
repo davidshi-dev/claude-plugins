@@ -12,7 +12,7 @@
    IDEA: the folded day card a guide hands you each morning: route sketch on top, the day below.
    PICTURE: the day's route sketch, numbered stops joined by legs drawn by how you travel.
    COLOUR and TYPE: deep green ground for the header and map, paper white list, one coral for trouble; Inter Tight titles, Atkinson Hyperlegible text.
-   LAYOUT: sticky day header with chips, map, then a list with large hanging times; tabs at the thumb. */
+   LAYOUT: day title that scrolls away; frozen under it a thin row of ‹ date chips › and the map; then a list with large hanging times (tap a card: the map zooms to its pin); tabs at the thumb. */
 :root{color-scheme:light dark;
  --bg:light-dark(#f7f6f2,#121615);--card:light-dark(#fff,#1b2120);--ink:light-dark(#16201e,#e8ecea);--soft:light-dark(#5d6b67,#9fb0ab);
  --line:light-dark(#e3e4df,#2a3331);--deep:light-dark(#0e3b36,#0b2a27);--deep-ink:#eaf4f1;--map:light-dark(#124a43,#0f3531);
@@ -30,10 +30,24 @@ a{color:inherit}
 .nav{width:44px;height:44px;border:0;border-radius:22px;background:#ffffff1a;color:inherit;font-size:22px;cursor:pointer}
 .nav:disabled{opacity:.3}
 .sub{font-size:14px;opacity:.85;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
-.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 2px;scrollbar-width:none}
-.chips button{scroll-snap-align:start;flex:none;min-height:44px;padding:0 12px;border-radius:18px;border:1px solid #ffffff33;background:transparent;color:inherit;font-size:14px;cursor:pointer}
+/* Days: the title scrolls away; the date row and the map stay. The row's safe-area padding sits under the header's, so there is no gap at the top of the page */
+.days .top{position:static;padding-bottom:calc(4px + env(safe-area-inset-top))}
+.stick{position:sticky;top:0;z-index:5}
+body.mapfull .stick{z-index:20}
+.days .stick{margin-top:calc(-1 * env(safe-area-inset-top))}
+.daterow{display:none;align-items:center;gap:2px;background:var(--deep);color:var(--deep-ink);padding:env(safe-area-inset-top) 2px 0}
+.days .daterow{display:flex}
+:root:has(body.days){scroll-padding:calc(44px + var(--maph)) 0 calc(56px + env(safe-area-inset-bottom))}
+.chips{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:5px 0;scrollbar-width:none}
+.chips button{position:relative;scroll-snap-align:start;flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid #ffffff33;background:transparent;color:inherit;font-size:14px;cursor:pointer}
 .chips button[aria-current=true]{background:var(--deep-ink);color:var(--deep);font-weight:700}
-.mapwrap{background:var(--map);position:relative;height:clamp(240px,34vh,320px)}
+.mapwrap{background:var(--map);position:relative;height:var(--maph)}
+:root{--maph:clamp(240px,32vh,300px)}
+.chips button::after{content:"";position:absolute;inset:-5px 0}
+.it.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.mapwrap .pulse{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid var(--accent);pointer-events:none;animation:pulse 1.2s ease-out 2 forwards}
+@keyframes pulse{to{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mapwrap .pulse{animation:none}}
 .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
 .mapwrap .glink{position:absolute;right:10px;bottom:10px;background:var(--deep-ink);color:var(--deep);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
 .mapwrap .attr{position:absolute;left:6px;top:6px;max-width:calc(100% - 70px);font-size:11px;color:var(--deep-ink);background:#0007;padding:1px 6px;border-radius:6px}
@@ -194,7 +208,7 @@ dialog .bfiles{margin:6px 0}
 </head>
 <body>
 <header class="top" id="top"><div class="row"><h1 id="title">Trip plan</h1></div></header>
-<div class="mapwrap" id="mapwrap" hidden></div>
+<div class="stick"><div class="daterow" id="daterow"></div><div class="mapwrap" id="mapwrap" hidden></div></div>
 <main id="main"><p class="center">Loading the plan…</p></main>
 <nav class="tabs" id="tabs" hidden>
  <button data-tab="overview">Overview</button><button data-tab="days">Days</button><button data-tab="book">Bookings</button><button data-tab="draft">Draft</button>
@@ -659,7 +673,7 @@ function toast(msg) {
 // Drop-in for the page's drawMap/baseLayer/loadBase: same SVG and projection, plus pan and zoom.
 // Background paths sit in one <g> moved by a transform (strokes stay thin: non-scaling-stroke); pins, legs,
 // labels and arcs are redrawn in screen space each frame, so text keeps its size at every zoom.
-let mapDraw = null, mapView = {}; // mapView[day key] = {lat, lng, k}: the view survives redraws and full screen
+let mapDraw = null, mapFocus = null, focused = null, mapView = {}; // mapView[day key] = {lat, lng, k}: the view survives redraws and full screen
 const ro = new ResizeObserver(() => mapDraw && mapDraw());
 ro.observe($('mapwrap'));
 function legDash(mode) { return mode === 'walk' ? '1 7' : mode === 'transit' ? '9 6' : null; }
@@ -773,7 +787,7 @@ function drawMap(pts, opts) {
     for (const g of groups) {
       const p = pts[g.ps[0]], { x, y } = s[g.ps[0]], many = g.ps.length > 1;
       const n = many ? badge(g.ps.map(i => pts[i].n).filter(Boolean)) : p.n;
-      const tap = many ? () => fitTo(g.ps.map(i => xy[i])) : p.id ? () => document.getElementById('it-' + p.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : null;
+      const tap = many ? () => fitTo(g.ps.map(i => xy[i])) : p.id ? () => showCard(p.id) : null;
       const el = h('svg:g', { transform: `translate(${x},${y})`, style: tap ? 'cursor:pointer' : null, 'data-tap': '' });
       el.tap = tap;
       if (p.base) el.append(h('svg:path', { d: 'M-11 2 L0 -10 L11 2 L8 2 L8 11 L-8 11 L-8 2 Z', fill: '#eaf4f1', stroke: '#0e3b36', 'stroke-width': 2 }));
@@ -867,6 +881,12 @@ function drawMap(pts, opts) {
   const keep = mapView[key];
   if (keep && keep.ppd > ux * 1.01) { const q = f(keep.lat, keep.lng); v.k = keep.ppd / ux; v.x = W / 2 - q.x * v.k; v.y = H / 2 - q.y * v.k; }
   paint();
+  // a card's tap: zoom to street level (never out from the current view) centred on the place, then a pulse ring on the pin
+  mapFocus = (lat, lng) => {
+    const q = f(lat, lng), k = Math.min(kMax, Math.max(v.k, W * kmOf(p0, { lat: p0.lat, lng: p0.lng + 1 }) / ux / 1.5)); // about 1.5 km across
+    go({ k, x: W / 2 - q.x * k, y: H / 2 - q.y * k }, 400);
+    setTimeout(() => { if (!wrap.contains(svg)) return; const s = S2(q); wrap.append(h('div', { class: 'pulse', style: `left:${s.x}px;top:${s.y}px` })); setTimeout(() => wrap.querySelector('.pulse')?.remove(), 2400); }, 420);
+  };
   return { fitTo: ids => fitTo(pts.flatMap((p, i) => ids.includes(p.id) ? [xy[i]] : [])), go, view: () => ({ ...v }), zoomBy, paint };
 }
 function loadBase(day) {
@@ -918,20 +938,19 @@ function dayMap(day) {
 
 // ---------- views ----------
 function header() {
-  const top = $('top'); top.replaceChildren();
+  const top = $('top'), row = $('daterow'); top.replaceChildren(); row.replaceChildren();
   const ids = dayIds(), i = ids.indexOf(S.day);
+  document.body.classList.toggle('days', S.tab === 'days' && !!S.day);
   if (S.tab === 'days' && S.day) {
     const d = dayDoc(S.day);
-    top.append(h('div', { class: 'row' },
-      h('button', { class: 'nav', 'aria-label': 'Previous day', disabled: i <= 0, on: { click: () => go(ids[i - 1]) } }, '‹'),
-      h('h1', {}, dayLabel(S.day) + (d.title ? ' · ' + d.title : '')),
-      h('button', { class: 'nav', 'aria-label': 'Next day', disabled: i >= ids.length - 1, on: { click: () => go(ids[i + 1]) } }, '›')));
+    top.append(h('div', { class: 'row' }, h('h1', {}, dayLabel(S.day) + (d.title ? ' · ' + d.title : ''))));
     top.append(h('div', { class: 'sub' },
       d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
       d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset),
       S.canWrite ? h('a', { href: '#', class: 'start-chip', 'aria-label': 'Change when the day starts', on: { click: e => { e.preventDefault(); editStart(); } } }, '✎ Start ' + dayStart(d)) : h('span', {}, 'Start ' + dayStart(d))));
     const chips = h('div', { class: 'chips' }, ids.map(id => h('button', { 'aria-current': id === S.day ? 'true' : 'false', on: { click: () => go(id) } }, dayLabel(id))));
-    top.append(chips);
+    row.append(h('button', { class: 'nav', 'aria-label': 'Previous day', disabled: i <= 0, on: { click: () => go(ids[i - 1]) } }, '‹'), chips,
+      h('button', { class: 'nav', 'aria-label': 'Next day', disabled: i >= ids.length - 1, on: { click: () => go(ids[i + 1]) } }, '›'));
     requestAnimationFrame(() => chips.querySelector('[aria-current=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
   } else {
     const names = { overview: 'Overview', book: 'Bookings', draft: 'Draft' };
@@ -940,12 +959,12 @@ function header() {
   }
 }
 function itemRow(it, r, n) {
-  const li = h('li', { class: 'it' + (it.status === 'done' ? ' done' : ''), id: 'it-' + it.id, 'data-id': it.id, style: `--cat:var(${CAT[it.category] || '--t-stay'})` });
+  const li = h('li', { class: 'it' + (it.status === 'done' ? ' done' : '') + (focused === it.id ? ' sel' : ''), id: 'it-' + it.id, 'data-id': it.id, style: `--cat:var(${CAT[it.category] || '--t-stay'})` });
   const open = it.booking && !['Booked', 'No booking needed'].includes(it.booking);
   const link = safe(it.bookingUrl);
   li.append(
     h('div', { class: 'tm' }, h('span', { class: 't' }, timeLabel(r, it)), (r.fixed || (it.notBefore && !untimed(it))) && h('small', {}, r.fixed ? 'fixed' : 'after ' + it.notBefore), h('small', {}, dur(it.durationMin || 0))),
-    h('div', { class: 'body', role: 'button', tabindex: 0, on: { click: () => sheet(it.id), keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
+    h('div', { class: 'body', role: 'button', tabindex: 0, on: { keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
       h('div', { class: 'ti' }, n + '. ' + (it.title || 'Untitled')),
       h('div', { class: 'meta' },
         r.clashMin > 0 && h('span', { class: 'flag bad' }, 'Clash: ' + r.clashMin + ' min late'),
@@ -959,8 +978,16 @@ function itemRow(it, r, n) {
         safe(it.confirmUrl) && h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Booking ↗'),
         it.backup && h('span', {}, it.backup))),
     S.canWrite ? h('button', { class: 'handle', 'aria-label': 'Move ' + (it.title || 'item') + '. Drag, or use the arrow keys', on: { pointerdown: e => startDrag(e, li), keydown: e => keyMove(e, it.id) } }, '≡') : h('span'));
+  // a tap on the card (not its links or handle) first shows the place on the map; a tap on the card already shown opens it
+  li.addEventListener('click', e => {
+    if (e.target.closest('a, .handle')) return;
+    if (focused === it.id || !placed(it) || !mapFocus) return sheet(it.id);
+    mapFocus(it.lat, it.lng); markCard(it.id);
+  });
   return li;
 }
+function markCard(id) { focused = id; document.querySelectorAll('.it').forEach(x => x.classList.toggle('sel', x.dataset.id === id)); }
+function showCard(id) { const el = document.getElementById('it-' + id); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); markCard(id); }
 function legRow(it, r) {
   if (!it.travelText && !it.travelMin) return null;
   return h('li', { class: 'leg' + (r.staleTravel ? ' stale' : '') }, (it.travelText || it.travelMin + ' min') + (r.staleTravel ? ' · no map point, time unknown' : ''));
@@ -1164,7 +1191,7 @@ function askDrafts() {
 }
 function render() {
   if (dragging) { needRender = true; return; }
-  const main = $('main'), wrap = $('mapwrap'); main.replaceChildren(); mapDraw = null;
+  const main = $('main'), wrap = $('mapwrap'); main.replaceChildren(); mapDraw = mapFocus = null;
   const msg = t => { main.append(h('p', { class: 'center' }, t)); wrap.hidden = true; $('tabs').hidden = true; };
   if (S.noDb) { header(); return msg('Open this page in Claude, signed in, to see the plan.'); }
   if (S.meta === undefined) { header(); return msg(S.slow ? 'The plan cannot be reached yet. Check the connection.' : 'Loading the plan…'); }
@@ -1191,7 +1218,7 @@ function route() {
   else if (['overview', 'book', 'draft'].includes(hsh)) S.tab = hsh;
   else if (hsh === 'trip' || hsh === 'tray') S.tab = hsh === 'trip' ? 'overview' : 'draft'; // old links
   else S.tab = null;
-  render(); window.scrollTo(0, 0);
+  focused = null; render(); window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
 function closeFull() { $('mapwrap').classList.remove('full'); document.body.classList.remove('mapfull'); }

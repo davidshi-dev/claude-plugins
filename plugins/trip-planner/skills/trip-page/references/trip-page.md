@@ -68,7 +68,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 The page has four tabs:
 
 - **Overview:** the whole trip on one page. The stays with their nights, the booking count, and for each day its title, the night's stay, up to 4 highlights (main-plan items, with fixed times, without meals and unbooked travel), "Backup ready" and the number still to book. It comes from the data: keep `title` short and give each item a clear `title`.
-- **Days:** the map and the list for one day.
+- **Days:** the map and the list for one day. The day's title scrolls away; a thin row of dates with ‹ › and the map stay at the top while the list scrolls. A tap on an item's card zooms the map to its pin; a second tap opens the item. A tap on a pin scrolls to its card.
 - **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
 - **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and "Ask Claude" adds ideas or puts them on days.
 
