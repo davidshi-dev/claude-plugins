@@ -112,6 +112,30 @@ class StopsTest(unittest.TestCase):
         self.assertEqual(line, [(1.0, 1.0, None), (1.2, 1.2, 'walk'), (1.5, 1.5, 'car'), (2.0, 2.0, 'car')])  # back > 2 km: car
         self.assertEqual(len(others), 6)  # every placed item is on the map, extras and backups too
 
+    def test_both_plans_of_a_day_get_their_legs(self):
+        trip = {'days': {'2030-06-01': {'baseLat': 1.0, 'baseLng': 1.0}, '2030-06-02': {'baseLat': 1.0, 'baseLng': 1.0}},
+                'items': {'m': {'day': '2030-06-02', 'order': 10, 'lat': 1.01, 'lng': 1.0, 'travelMode': 'walk'},
+                          'b': {'day': '2030-06-02', 'order': 10, 'lat': 1.0, 'lng': 1.01, 'travelMode': 'walk', 'plan': 'backup'}}}
+        asked = []
+        fake = lambda a, b: asked.append((a, b)) or ([list(a[:2]), list(b[:2])], 5)
+        with mock.patch.object(basemap, 'route', fake), mock.patch.object(basemap.ofm, 'layers', side_effect=OSError('offline')), \
+                mock.patch.object(basemap, 'world_lines', side_effect=OSError('offline')):
+            data, _ = basemap.make_day(trip, '2030-06-02', overpass_ok=False)
+        # base -> m -> base, then base -> b -> base: four legs, the backup's walk home included
+        self.assertEqual([l[:4] for l in data['legs']], [[1.0, 1.0, 1.01, 1.0], [1.01, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.01], [1.0, 1.01, 1.0, 1.0]])
+        self.assertEqual(len(asked), 4)
+        s, w, n, e = data['bbox']
+        self.assertTrue(s < 1.0 < 1.01 < n and w < 1.0 < 1.01 < e)
+
+    def test_a_leg_both_plans_share_is_routed_once(self):
+        trip = {'days': {'2030-06-01': {'baseLat': 1.0, 'baseLng': 1.0}, '2030-06-02': {}},
+                'items': {'m': {'day': '2030-06-02', 'order': 10, 'lat': 1.01, 'lng': 1.0, 'travelMode': 'walk'},
+                          'b': {'day': '2030-06-02', 'order': 10, 'lat': 1.01, 'lng': 1.0, 'travelMode': 'walk', 'plan': 'backup'}}}
+        with mock.patch.object(basemap, 'route', lambda a, b: ([list(a[:2]), list(b[:2])], 5)), mock.patch.object(basemap.ofm, 'layers', side_effect=OSError('offline')), \
+                mock.patch.object(basemap, 'world_lines', side_effect=OSError('offline')):
+            data, _ = basemap.make_day(trip, '2030-06-02', overpass_ok=False)
+        self.assertEqual(len(data['legs']), 1)
+
     def test_a_taxi_is_routed_by_road_and_a_train_is_not(self):
         self.assertEqual(basemap.mode_of({'category': 'Travel', 'title': 'Taxi to the station'}), 'car')
         self.assertIsNone(basemap.mode_of({'category': 'Travel', 'title': 'Train to Porto'}))

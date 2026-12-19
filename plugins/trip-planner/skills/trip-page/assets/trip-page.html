@@ -36,8 +36,8 @@ a{color:inherit}
 .mapwrap{background:var(--map);position:relative;height:clamp(240px,34vh,320px)}
 .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
 .mapwrap .glink{position:absolute;right:10px;bottom:10px;background:var(--deep-ink);color:var(--deep);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
-.mapwrap .attr{position:absolute;left:6px;top:6px;max-width:calc(100% - 70px);font-size:11px;color:var(--deep-ink);background:#0007;padding:1px 6px;border-radius:6px}
-.mapwrap .attr a{color:inherit}
+.mapwrap .attr{position:absolute;left:6px;top:6px;max-width:calc(100% - 70px);font-size:11px;color:var(--deep-ink);background:#0007;padding:1px 6px;border-radius:6px;pointer-events:none;transition:opacity .3s}
+.mapwrap .attr.off{opacity:0}
 .mapwrap .stale-map{position:absolute;left:8px;top:26px;font-size:13px;background:var(--deep);color:var(--deep-ink);border-radius:8px;padding:4px 8px}
 .ask{margin-top:8px;width:100%}
 .ask-out{white-space:pre-wrap;font-size:15px}
@@ -707,17 +707,16 @@ function drawMap(pts, opts) {
   // street-level patches around groups of stops (big days): shown once the patch is about a third of the map wide
   const patches = (base.detail || []).map(d => ({ d, g: layer(h('svg:g'), d), a: f(d.bbox[2], d.bbox[1]), b: f(d.bbox[0], d.bbox[3]) }));
   patches.forEach(p => geo.append(p.g));
-  // each leg: its routed path when basemap.py found one, an arc for a long hop with no road, else a straight line
+  // each leg: its routed path when basemap.py found one, else an arc (never a straight line)
   const legs = [];
   pts.forEach((p, i) => {
     if (!i || p.noLeg) return;
     const a = pts[i - 1], r = routeOf(a, p);
-    // a walk or drive with no path is a straight line; a train, bus, flight or unknown mode is an arc
-    const leg = { i, arc: !r && !ROAD.includes(p.mode), ends: [a.lat, a.lng, p.lat, p.lng].join() };
+    const leg = { i, arc: !r, ends: [a.lat, a.lng, p.lat, p.lng].join() };
     // the next colour in turn, but never one a leg between the same two places already has (there and back)
     const back = [p.lat, p.lng, a.lat, a.lng].join(), pair = legs.filter(o => o.ends === leg.ends || o.ends === back).map(o => o.colour);
     for (let k = legs.length; ; k++) if (!pair.includes(leg.colour = LEG_COLOURS[k % LEG_COLOURS.length]) || pair.length >= LEG_COLOURS.length) break;
-    const time = p.legLabel || (leg.arc ? '' : '≈ ' + dur(r && r[5] || estLeg(kmBetween(a, p), p.mode === 'walk' ? 'walk' : 'car')));
+    const time = p.legLabel || (!r && !ROAD.includes(p.mode) ? '' : '≈ ' + dur(r && r[5] || estLeg(kmBetween(a, p), p.mode === 'walk' ? 'walk' : 'car')));
     leg.label = [p.way && p.way.icon + ' ' + p.way.name, time].filter(Boolean).join(' ');
     if (r) { leg.q = r[4].map(c => f(c[0], c[1])); geo.append(h('svg:path', { d: path([r[4]]), fill: 'none', stroke: leg.colour, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': legDash(p.mode), opacity: p.stale ? .35 : .9, 'vector-effect': 'non-scaling-stroke' })); leg.routed = true; }
     legs.push(leg);
@@ -739,6 +738,7 @@ function drawMap(pts, opts) {
     ovl.replaceChildren();
     const s = xy.map(S2), shown = patches.filter(p => (p.b.x - p.a.x) * v.k > W / 3);
     patches.forEach(p => p.g.style.display = shown.includes(p) ? '' : 'none');
+    wrap.querySelector('.attr')?.classList.toggle('off', v.k > 1.05); // the credit shows at the whole-day view only
     const labels = [], pinBoxes = s.map(q => ({ x0: q.x - 17, x1: q.x + 17, y0: q.y - 17, y1: q.y + 17 }));
     for (const l of legs) {
       const a = s[l.i - 1], b = s[l.i], p = pts[l.i];
@@ -747,13 +747,9 @@ function drawMap(pts, opts) {
       if (l.arc) { // quadratic arc, dashed, bowing to the left of the way of travel: the trip back curves the other way
         const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (a.y - b.y) / len, ny = (b.x - a.x) / len;
         const cx = mx + nx * len * .25, cy = my + ny * len * .25;
-        ovl.append(h('svg:path', { d: `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`, fill: 'none', stroke: colour, 'stroke-width': 2.5, 'stroke-dasharray': '7 6', opacity: .9 }));
+        ovl.append(h('svg:path', { d: `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`, fill: 'none', stroke: colour, 'stroke-width': 2.5, 'stroke-dasharray': '7 6', opacity: p.stale ? .35 : .9 }));
         at = t => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * cx + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * cy + t * t * b.y });
-      } else if (l.routed) at = t => S2(l.q[Math.round(t * (l.q.length - 1))]);
-      else {
-        ovl.append(h('svg:line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: colour, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': legDash(p.mode), opacity: p.stale ? .35 : .9 }));
-        at = t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-      }
+      } else at = t => S2(l.q[Math.round(t * (l.q.length - 1))]);
       if (!l.label || Math.hypot(b.x - a.x, b.y - a.y) < 48) continue;
       // in the leg's colour, at the first spot along it that is clear of the other legs' labels (a walk there and back shares one path)
       const text = l.label, w = text.length * 6.6;
@@ -856,9 +852,7 @@ function drawMap(pts, opts) {
     btn('Zoom in', '+', () => zoomBy(2)), btn('Zoom out', '−', () => zoomBy(.5)), btn('Show the whole day', '⤢', () => go({ k: 1, x: 0, y: 0 })),
     btn(full ? 'Close full screen' : 'Full screen map', full ? '✕' : '⛶', () => { wrap.classList.toggle('full'); document.body.classList.toggle('mapfull'); })));
   if (opts.base) {
-    const ln = (href, t) => h('a', { href, target: '_blank', rel: 'noopener' }, t);
-    wrap.append(h('div', { class: 'attr' }, ...(opts.base.attr ? [ln('https://openfreemap.org', 'OpenFreeMap'), ' © OpenMapTiles '] : []),
-      ln('https://www.openstreetmap.org/copyright', '© OpenStreetMap'), ' · ', ln('https://www.openstreetmap.org/fixthemap', 'Fix the map')));
+    wrap.append(h('div', { class: 'attr' }, opts.base.attr ? '© OpenStreetMap · OpenMapTiles · OpenFreeMap' : '© OpenStreetMap'));
     const [s0, w0, n0, e0] = opts.base.bbox;
     if (pts.some(p => p.lat < s0 || p.lat > n0 || p.lng < w0 || p.lng > e0)) wrap.append(h('div', { class: 'stale-map' }, 'Map out of date: ask Claude to redraw it'));
   } else if (opts.world) wrap.append(h('div', { class: 'attr' }, 'Natural Earth'));
@@ -871,13 +865,15 @@ function drawMap(pts, opts) {
 }
 function loadBase(day) {
   if (day in S.maps) return S.maps[day];
-  S.maps[day] = null; // until it arrives, and for good if there is no map file
+  S.maps[day] = undefined; // loading; false for good once there is no map file
+  const noFile = () => { S.maps[day] = false; loadWorld().then(w => { S.world = w || false; if (S.day === day && mapDraw) mapDraw(); }); };
   fetch('maps/' + encodeURIComponent(day) + '.json').then(r => r.ok ? r.json() : null).then(m => {
     if (m && m.v === 1 && Array.isArray(m.bbox)) { S.maps[day] = m; if (S.tab === 'days' && S.day === day && mapDraw) mapDraw(); }
-    else loadWorld().then(w => { S.world = w; if (S.day === day && mapDraw) mapDraw(); });
-  }).catch(() => loadWorld().then(w => { S.world = w; if (S.day === day && mapDraw) mapDraw(); }));
-  return null;
+    else noFile();
+  }).catch(noFile);
 }
+// a day's map waits for its background (its map file, else Natural Earth; S.world false: that failed too)
+const mapReady = day => S.maps[day] || (S.maps[day] === false && S.world !== null);
 // a leg's time as the plan states it (the same numbers as the cards), or '' when the plan has none:
 // the map then shows an estimate marked ≈
 function planLeg(it, row) {
@@ -912,7 +908,7 @@ function dayMap(day) {
     if (!(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, mode: last ? (kmBetween(last, end) <= 2 ? 'walk' : kmBetween(last, end) <= 150 || ROAD.includes(last.mode) ? 'car' : undefined) : undefined, noLeg: !prevPlaced });
   }
   loadBase(day);
-  mapDraw = () => drawMap(pts, { key: day, base: S.maps[day], world: S.world, empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) || (base && end) ? mapsDayUrl(base, m, mode, end) : null });
+  mapDraw = () => !pts.length || mapReady(day) ? drawMap(pts, { key: day, base: S.maps[day], world: S.world || null, empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) || (base && end) ? mapsDayUrl(base, m, mode, end) : null }) : $('mapwrap').replaceChildren(h('div', { class: 'empty-map' }, 'Loading map…'));
   mapDraw();
 }
 

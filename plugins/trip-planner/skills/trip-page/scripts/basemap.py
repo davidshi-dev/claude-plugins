@@ -220,9 +220,10 @@ def mode_of(it):
     return 'car' if CAR_WORDS.search(title) else 'walk' if WALK_WORDS.search(title) else None
 
 
-def stops(trip, day):
+def stops(trip, day, plan=None):
     """The day's pins in the order the page joins them (dayMap in trip-page.html): last night's base, the placed
-    main items of the day's plan, tonight's base. Each stop is (lat, lng, mode of the leg that ends there)."""
+    main items of one plan ('main' or 'backup'; default the day's usePlan), tonight's base.
+    Each stop is (lat, lng, mode of the leg that ends there)."""
     days, items = _docs(trip['days']), _docs(trip['items'])
     ids = sorted(days)
     k = ids.index(day)
@@ -231,7 +232,7 @@ def stops(trip, day):
     prev = days[ids[k - 1]] if k else {}
     if has(prev, 'baseLat', 'baseLng'):
         out.append((prev['baseLat'], prev['baseLng'], None))
-    plan = 'backup' if days[day].get('usePlan') == 'backup' else 'main'
+    plan = plan or ('backup' if days[day].get('usePlan') == 'backup' else 'main')
     main = sorted((i for i in items.values() if i.get('day') == day and (i.get('plan') == 'backup') == (plan == 'backup')
                    and i.get('kind') != 'extra' and i.get('status') != 'skipped'), key=lambda i: i.get('order') or 0)
     last_item = False  # several items at one place share a pin, but never with a base
@@ -326,10 +327,15 @@ def clusters(points, km_apart=3):
 
 def make_day(trip, day, overpass_ok=True):
     """One day's map. Returns (data, overpass_ok): Overpass is skipped for the rest of the run once it fails."""
-    line, others = stops(trip, day)
+    line, others = stops(trip, day, 'main')
     if not line + others:
         return None, overpass_ok
-    legs = [[*a[:2], *b[:2], *r] for a, b in zip(line, line[1:]) if (r := route(a, b))]  # [..., path, minutes]
+    # the backup plan's legs too, so the page has paths whichever plan the traveller picks
+    has_backup = any(i.get('day') == day and i.get('plan') == 'backup' for i in _docs(trip['items']).values())
+    lines = [line] + ([stops(trip, day, 'backup')[0]] if has_backup else [])
+    pairs = list(dict.fromkeys((a, b) for ln in lines for a, b in zip(ln, ln[1:])))  # a leg both plans share is routed once
+    legs = [[*a[:2], *b[:2], *r] for a, b in pairs if (r := route(a, b))]  # [..., path, minutes]
+    line = [p for ln in lines for p in ln]  # the detail patches cover both plans' stops
     pts = [p[:2] for p in line + others] + [q for leg in legs for q in leg[4]]  # the map covers the paths too
     bbox = bbox_for(pts, pad=0.35)  # room to pan: the page's first view already pads the pins
     data = None
