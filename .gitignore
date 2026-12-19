@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+.worktrees/
+# eval runs and real-trip data stay out of the repo
+docs/superpowers/
+evals/
+**/runs/
+**/*-workspace/

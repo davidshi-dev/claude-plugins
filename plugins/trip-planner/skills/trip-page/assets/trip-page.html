@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trip plan</title>
+<meta name="claude:search" content="A phone trip planner with an overview, a day-by-day plan, bookings and a draft. Each day has a zoomable map with numbered stops, walking and driving routes, arcs for trains and flights, and a button to open the route in Google Maps. People reorder stops, attach bookings and ask Claude for changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm pocket companion; plain words, nothing to decode on a moving train.
+   IDEA: the folded day card a guide hands you each morning: route sketch on top, the day below.
+   PICTURE: the day's route sketch, numbered stops joined by legs drawn by how you travel.
+   COLOUR and TYPE: deep green ground for the header and map, paper white list, one coral for trouble; Inter Tight titles, Atkinson Hyperlegible text.
+   LAYOUT: sticky day header with chips, map, then a list with large hanging times; tabs at the thumb. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f6f2,#121615);--card:light-dark(#fff,#1b2120);--ink:light-dark(#16201e,#e8ecea);--soft:light-dark(#5d6b67,#9fb0ab);
+ --line:light-dark(#e3e4df,#2a3331);--deep:light-dark(#0e3b36,#0b2a27);--deep-ink:#eaf4f1;--map:light-dark(#124a43,#0f3531);
+ --accent:#ff6f59;--ok:light-dark(#1f7a5a,#6fd3a8);--chip:light-dark(#eef1ee,#232b29);
+ --t-travel:#5b8fd6;--t-food:#e39b43;--t-act:#3f9a63;--t-tour:#8a63c6;--t-stay:#8f9594}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2{font-family:"Inter Tight",system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:var(--deep-ink);padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
+.top .row{display:flex;align-items:center;gap:8px}
+.top h1{font-size:22px;flex:1}
+.nav{width:44px;height:44px;border:0;border-radius:22px;background:#ffffff1a;color:inherit;font-size:22px;cursor:pointer}
+.nav:disabled{opacity:.3}
+.sub{font-size:14px;opacity:.85;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 2px;scrollbar-width:none}
+.chips button{scroll-snap-align:start;flex:none;min-height:44px;padding:0 12px;border-radius:18px;border:1px solid #ffffff33;background:transparent;color:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-current=true]{background:var(--deep-ink);color:var(--deep);font-weight:700}
+.mapwrap{background:var(--map);position:relative;height:clamp(240px,34vh,320px)}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.mapwrap .glink{position:absolute;right:10px;bottom:10px;background:var(--deep-ink);color:var(--deep);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none}
+.mapwrap .attr{position:absolute;left:6px;top:6px;max-width:calc(100% - 70px);font-size:11px;color:var(--deep-ink);background:#0007;padding:1px 6px;border-radius:6px}
+.mapwrap .attr a{color:inherit}
+.mapwrap .stale-map{position:absolute;left:8px;top:26px;font-size:13px;background:var(--deep);color:var(--deep-ink);border-radius:8px;padding:4px 8px}
+.ask{margin-top:8px;width:100%}
+.ask-out{white-space:pre-wrap;font-size:15px}
+.ask-out ul{margin:6px 0;padding-left:20px}
+textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink)}
+.empty-map{position:absolute;inset:0;display:grid;place-items:center;color:var(--deep-ink);opacity:.7;font-size:14px}
+.mapwrap{overflow:hidden;user-select:none;-webkit-user-select:none}
+.mapwrap.full{position:fixed;inset:0;z-index:20;height:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.mapfull{overflow:hidden}
+.mapwrap .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mapwrap .zoom button{width:40px;height:40px;border:0;border-radius:20px;background:#0e3b36e6;color:var(--deep-ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0006}
+.mapwrap .hint{position:absolute;inset:auto 0 50% 0;margin:auto;width:max-content;max-width:80%;background:#000b;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px;pointer-events:none}
+main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
+.note{font-size:14px;color:var(--soft);padding:4px 4px 10px}
+.note.warn{color:var(--accent)}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:70px 1fr 44px;gap:0 10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 0 10px 10px;margin:6px 0;border-left:5px solid var(--cat,var(--t-stay));touch-action:pan-y}
+.it.drag{transition:none;box-shadow:0 10px 30px #0004;position:relative;z-index:3;opacity:.95}
+.it.done{opacity:.55}.it.done .ti{text-decoration:line-through}
+.tm{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:18px;white-space:nowrap;line-height:1.2}
+.tm small{display:block;font:12px/1.3 "Atkinson Hyperlegible",sans-serif;color:var(--soft);font-weight:400;white-space:normal}
+.body{cursor:pointer}
+.ti{font-weight:700;line-height:1.3}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 10px}
+.meta a{color:var(--ink);font-weight:700}
+.flag{font-size:13px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.flag.bad{background:#ff6f5926;color:var(--accent)}
+.flag.book{background:var(--chip);color:var(--ink)}
+.handle{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:grab;touch-action:none;align-self:center}
+.leg{font-size:13px;color:var(--soft);padding:0 0 0 78px}
+.leg.stale{color:var(--accent)}
+.foot{margin-top:10px;display:grid;gap:6px;font-size:15px}
+.foot p{margin:0}
+.lbl{font-weight:700;color:var(--soft);font-size:13px;margin-right:6px}
+.extras{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:44px;border-radius:18px;border:1px dashed var(--soft);background:none;padding:0 12px;cursor:pointer;font-size:14px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-size:16px}
+.btn.primary{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
+.btn.danger{color:var(--accent)}
+.add{width:100%;margin-top:10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:56px;border:0;background:none;font-size:14px;cursor:pointer;color:var(--soft)}
+.tabs button[aria-current=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+.status{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--soft)}
+.status.bad{color:var(--accent);border-color:var(--accent);cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:15px;max-width:92vw}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;min-height:44px;padding:0 10px;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
+@media (max-width:600px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+.dlg-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:8px;background:var(--card);padding:16px 0 8px;margin-bottom:2px}
+.dlg-head h2{flex:1;margin:6px 0 0}
+.dlg-x{flex:none;width:44px;height:44px;margin:-2px -6px 0 0;border:0;border-radius:22px;background:var(--chip);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.dlg-foot{position:sticky;bottom:-18px;z-index:2;background:var(--card);padding:12px 0 0;margin-top:14px;border-top:1px solid var(--line)}
+.dlg-foot .btn{width:100%}
+.saved-note{font-size:13px;color:var(--soft);margin:0 0 4px}
+.danger-zone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.danger-zone .btn{width:100%}
+.ask-item{width:100%;margin:4px 0 6px}
+.bx::after{content:"";position:absolute;inset:-10px}
+.start-chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:16px;background:#ffffff1f;text-decoration:none;font-weight:700}
+.blink{display:flex;gap:6px;width:100%}.blink .linkbox{flex:1}
+.bedit-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+dialog::backdrop{background:#0008}
+dialog:focus{outline:none}
+dialog h2{font-size:20px;margin-bottom:6px;overflow-wrap:anywhere}
+dialog .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+dialog label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.dur{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dur span{flex:1;text-align:center;font-weight:700}
+.bk{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.bk .when{font-weight:700;white-space:nowrap}
+.bsum{border:1px solid var(--line);background:var(--deep);color:var(--deep-ink);border-radius:16px;padding:16px;margin:4px 0 6px}
+.bnum{font-size:15px}.bnum b{font:700 34px/1 "Inter Tight",sans-serif;margin-right:4px}
+.bbar{height:8px;border-radius:4px;background:#ffffff26;margin:10px 0 8px;overflow:hidden}
+.bbar span{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bsub{font-size:14px;opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.bc{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cat);border-radius:14px;padding:12px;box-shadow:0 1px 2px #0000000d}
+.bkick{font-size:13px;color:var(--soft)}
+.btitle{font:700 16px/1.25 "Inter Tight",sans-serif;text-align:left;background:none;border:0;padding:0;cursor:pointer;flex:1;overflow-wrap:anywhere}
+div.btitle{cursor:default}
+.bchip{align-self:flex-start;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--chip)}
+.bchip.urgent{background:var(--accent);color:#fff}.bchip.ok{background:light-dark(#dff2ea,#1d3a30);color:var(--ok)}
+.bfoot{display:flex;gap:6px;align-items:center;margin-top:4px}
+.bgo{flex:1;display:grid;place-items:center;min-height:44px;border-radius:20px;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));font-weight:700;font-size:14px;text-decoration:none;border:0;cursor:pointer}
+.bgo.alt{background:var(--chip);color:var(--ink)}.bgo.add{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
+.bedit-area{display:grid;gap:8px;width:100%}
+.battach{position:relative;display:grid;place-items:center;min-height:40px;border-radius:20px;border:1.5px dashed var(--soft);font-size:14px;font-weight:700;cursor:pointer;text-align:center;padding:0 8px}
+.battach:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.bfiles{display:flex;flex-wrap:wrap;gap:6px}
+.bfile{position:relative}
+.bfile a{display:block;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip);text-decoration:none}
+.bfile img{width:100%;height:100%;object-fit:cover;display:block}
+.bfile .pdf{display:grid;place-items:center;height:100%;font:700 13px "Inter Tight",sans-serif;color:var(--accent);text-align:center;line-height:1.1}
+.bfile .pdf small{display:block;font:400 10px "Atkinson Hyperlegible",sans-serif;color:var(--soft);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;outline-offset:2px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-size:15px;line-height:1;cursor:pointer}
+dialog .bfiles{margin:6px 0}
+.bedit{min-height:44px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
+.linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.sect{font-size:15px;margin:18px 4px 4px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin:2px 0 6px}
+.plans button{min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;cursor:pointer;color:var(--soft)}
+.plans button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.plans .bk-btn[aria-pressed=true]{background:var(--accent);color:#fff}
+.plan-when{font-size:14px;color:var(--soft);margin:0 4px 6px}.plan-when.on{color:var(--accent);font-weight:700}
+.ov-hero{background:var(--deep);color:var(--deep-ink);border-radius:20px;padding:20px 18px 16px;margin:4px 0 4px}
+.ov-kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.ov-hero h2{font-size:34px;margin:4px 0 6px}
+.ov-when{font-size:15px;opacity:.9}
+.ov-stays{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.ov-stays span{font-size:13px;border:1px solid #ffffff33;border-radius:20px;padding:3px 10px}
+.tl{list-style:none;margin:12px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:25px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:10px;padding:6px 0;cursor:pointer}
+.tl .dt{position:relative;z-index:1;align-self:start;margin-top:8px;text-align:center;background:var(--bg);font-family:"Inter Tight",sans-serif;line-height:1.05;padding:4px 0}
+.tl .dt b{display:block;font-size:24px}
+.tl .dt small{display:block;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.tl .dc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px #0000000d}
+.tl li:hover .dc{border-color:var(--soft)}
+.tl li.today .dc{border:2px solid var(--accent)}
+.tl h3{font:700 17px/1.25 "Inter Tight",sans-serif;margin:0}
+.tl .night{font-size:13px;color:var(--soft);margin-top:2px}
+.tl .hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl .hl span{font-size:13px;background:var(--chip);border-radius:20px;padding:3px 10px;overflow-wrap:anywhere}
+.tl .hl b{margin-right:5px}
+.tl .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl .badges:empty{display:none}
+.bval{display:block;width:100%;min-height:44px;margin:14px 0 8px;border:0;border-radius:22px;background:var(--deep-ink);color:var(--deep);font-weight:700;font-size:15px;cursor:pointer}
+.bval:disabled{opacity:.6}
+.route{--rail:light-dark(var(--deep),var(--ok));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-top:14px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.rhead h3{flex:1 0 auto;margin:0;font:700 12px "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.rtot{font-size:13px;font-weight:700;background:var(--chip);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.rsteps{list-style:none;margin:0;padding:0}
+.rstop,.rleg{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:center}
+.rstop{font-weight:700;font-size:15px;line-height:1.3}
+.rstop::before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--rail);background:var(--card);justify-self:center}
+.rstop.end::before{background:var(--rail)}
+.rleg{min-height:30px;font-size:13px;color:var(--soft)}
+.rleg::before{content:"";align-self:stretch;justify-self:center;width:0;border-left:2px solid var(--rail);opacity:.5;margin:2px 0}
+.rleg.walk::before{border-left-style:dotted;opacity:.8}
+.rnote{margin-top:8px;font-size:13px;color:var(--soft)}
+.facts{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fact{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.fact:first-child{border-top:0}
+.fact b{display:block;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.draft-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+.center{text-align:center;padding:48px 16px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.it{transition:transform .12s}}
+</style>
+</head>
+<body>
+<header class="top" id="top"><div class="row"><h1 id="title">Trip plan</h1></div></header>
+<div class="mapwrap" id="mapwrap" hidden></div>
+<main id="main"><p class="center">Loading the plan…</p></main>
+<nav class="tabs" id="tabs" hidden>
+ <button data-tab="overview">Overview</button><button data-tab="days">Days</button><button data-tab="book">Bookings</button><button data-tab="draft">Draft</button>
+</nav>
+<div class="status" id="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script id="logic">
+const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+const fmt = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, n = ((m % 60) + 60) % 60; return String(h).padStart(2, '0') + ':' + String(n).padStart(2, '0'); };
+const ceil5 = m => Math.ceil(m / 5) * 5;
+
+// Items of one day, main and not skipped, sorted by order. Order is the traveller's: fixed items are never re-sorted.
+// fixedTime: booked, never moves; late = clash. notBefore: waits for that time (meals, sunset). lastStart: last entry.
+function layoutDay(dayStart, items, opts = {}) {
+  const sunset = opts.sunset ? toMin(opts.sunset) : null;
+  let cursor = toMin(dayStart), prev = 'base';
+  return items.map(it => {
+    const travel = it.travelMin || 0, arrive = cursor + travel;
+    let start, clashMin = 0, tight = false;
+    if (it.fixedTime) {
+      start = toMin(it.fixedTime);
+      clashMin = Math.max(0, arrive - start);
+      const buffer = travel > 30 || it.travelMode === 'car' ? 30 : 15;
+      tight = clashMin === 0 && travel > 0 && start - arrive < buffer;
+    } else start = ceil5(Math.max(arrive, it.notBefore ? toMin(it.notBefore) : 0));
+    const end = start + (it.durationMin || 0);
+    const row = {
+      id: it.id, start, end, fixed: !!it.fixedTime, clashMin, tight,
+      tooLate: !!(it.lastStart && start > toMin(it.lastStart)),
+      staleTravel: (it.travelFrom ?? prev) !== prev,
+      afterDark: !!(it.needsDaylight && sunset !== null && end > sunset + 15), // 15 min: a sunset item ends at sunset by design
+    };
+    cursor = end; prev = it.id;
+    return row;
+  });
+}
+
+// An unbooked meal shows no time; its duration and notBefore still count in the layout.
+const untimed = it => it.category === 'Food & drink' && !it.fixedTime;
+const timeLabel = (r, it) => untimed(it) ? '' : (r.fixed ? '' : '~') + fmt(r.start);
+
+function nextOrder(before, after) {
+  if (before === undefined && after === undefined) return 1;
+  if (before === undefined) return after - 1;
+  if (after === undefined) return before + 1;
+  return (before + after) / 2;
+}
+
+const ll = p => p.lat + ',' + p.lng;
+// end: tonight's stay. Without one the route ends at the last stop.
+function mapsDayUrl(base, items, mode, end) {
+  const stops = items.filter(i => typeof i.lat === 'number' && typeof i.lng === 'number');
+  if (end && typeof end.lat === 'number') stops.push(end);
+  const q = new URLSearchParams({ api: '1' });
+  if (base && typeof base.lat === 'number') q.set('origin', ll(base));
+  if (stops.length) q.set('destination', ll(stops[stops.length - 1]));
+  if (stops.length > 1) q.set('waypoints', stops.slice(0, -1).map(ll).join('|'));
+  if (mode) q.set('travelmode', mode);
+  return 'https://www.google.com/maps/dir/?' + q.toString();
+}
+
+// Equirectangular, x scaled by cos(mean latitude), fitted to the box with north up.
+// fit returns the projection, so a background map can share it with the pins.
+function fit(points, w, h, pad) {
+  const k = Math.cos(points.reduce((s, p) => s + p.lat, 0) / points.length * Math.PI / 180);
+  const xs = points.map(p => p.lng * k), ys = points.map(p => p.lat);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = Math.min((w - 2 * pad) / ((x1 - x0) || 1e-9), (h - 2 * pad) / ((y1 - y0) || 1e-9));
+  const ox = (w - (x1 - x0) * s) / 2, oy = (h - (y1 - y0) * s) / 2;
+  return (lat, lng) => ({ x: ox + (lng * k - x0) * s, y: h - oy - (lat - y0) * s });
+}
+function project(points, w, h, pad) {
+  if (!points.length) return [];
+  const f = fit(points, w, h, pad);
+  return points.map(p => f(p.lat, p.lng));
+}
+
+// Changes that Claude proposes from the page. Model output: check every op before it becomes a write.
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function opsToChanges(ops, items, days) {
+  const changes = [], rejected = [];
+  const bad = (op, reason) => rejected.push({ op, reason });
+  for (const op of Array.isArray(ops) ? ops : []) {
+    if (!op || typeof op !== 'object') { bad(op, 'not an op'); continue; }
+    if (op.op === 'order') {
+      if (!days.includes(op.day) || !Array.isArray(op.ids)) { bad(op, 'bad day or ids'); continue; }
+      const main = Object.values(items).filter(i => i.day === op.day && i.kind !== 'extra' && i.status !== 'skipped').map(i => i.id);
+      if (op.ids.length !== main.length || !main.every(id => op.ids.includes(id))) { bad(op, 'the ids must be the main items of the day'); continue; }
+      op.ids.forEach((id, n) => { if (items[id].order !== (n + 1) * 10) changes.push({ path: 'items/' + id, patch: { order: (n + 1) * 10 } }); });
+      continue;
+    }
+    const it = items[op.id];
+    if (!it) { bad(op, 'unknown item'); continue; }
+    const ok = (cond, patch) => cond ? changes.push({ path: 'items/' + op.id, patch }) : bad(op, 'bad value');
+    if (op.op === 'status') ok(['planned', 'done', 'skipped'].includes(op.status), { status: op.status });
+    else if (op.op === 'duration') ok(Number.isInteger(op.minutes) && op.minutes >= 15 && op.minutes <= 720, { durationMin: op.minutes });
+    else if (op.op === 'kind') ok(['main', 'extra'].includes(op.kind), { kind: op.kind });
+    else if (op.op === 'day') ok(op.day === null || days.includes(op.day), { day: op.day });
+    else if (op.op === 'notBefore') ok(op.time === null || HHMM.test(op.time || ''), { notBefore: op.time });
+    else bad(op, 'unknown op');
+  }
+  return { changes, rejected };
+}
+
+const DONE = new Set(['Booked', 'No booking needed']);
+const LEAD = { 'Book 3 months before': 90, 'Book 1 month before': 30, 'Book 2 weeks before': 14, 'Book 1 week before': 7, 'Book 1 day before': 1 };
+const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+function deadline(i) {
+  if (isISO(i.bookBy)) return i.bookBy;
+  if (!isISO(i.day) || !LEAD[i.booking]) return null;
+  const [y, m, d] = i.day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - LEAD[i.booking])).toISOString().slice(0, 10);
+}
+// Open bookings, Book now first, then by deadline (a date, or the trip day minus the lead time).
+function bookBy(items) {
+  const key = i => [i.booking === 'Book now' ? 0 : 1, i.deadline || '9999', i.day || '9999'];
+  return items.filter(i => i.booking && !DONE.has(i.booking)).map(i => ({ ...i, deadline: deadline(i) })).sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let n = 0; n < 3; n++) if (ka[n] !== kb[n]) return ka[n] < kb[n] ? -1 : 1;
+    return 0;
+  });
+}
+// A day has a main plan and may have a backup plan: items with plan 'backup'. The day's usePlan picks one.
+function inPlan(it, usePlan) { return (it.plan === 'backup') === (usePlan === 'backup'); }
+function dayStart(d) { return (d.usePlan === 'backup' && d.backupStart) || d.start || '09:00'; }
+// A pasted booking link: '' clears it (null), anything that is not a web link is refused (undefined).
+function normUrl(text) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  const u = /^https?:\/\//i.test(t) ? t.replace(/^http:/i, 'https:') : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? 'https://' + t : null;
+  try { return u && !/\s/.test(u) && new URL(u).protocol === 'https:' ? u : undefined; } catch { return undefined; }
+}
+// Each stay once, in date order, with the days that sleep there and its booking link.
+function staysOf(days) {
+  const out = [];
+  for (const id of Object.keys(days).sort()) {
+    const d = days[id]; if (!d.base) continue;
+    let s = out.find(x => x.base === d.base);
+    if (!s) out.push(s = { base: d.base, url: null, files: [], days: [] });
+    s.days.push(id);
+    if (!s.url && d.baseUrl) s.url = d.baseUrl;
+    if (!s.files.length && Array.isArray(d.baseFiles)) s.files = d.baseFiles;
+  }
+  return out;
+}
+// Booking files: screenshots and photos show as pictures, PDFs as a link; nothing else is taken.
+function fileKind(type) { return /^image\//.test(type || '') ? 'image' : type === 'application/pdf' ? 'pdf' : null; }
+function bookedOf(items) {
+  return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped')
+    .sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+}
+// The Overview tab: each stay with its nights, the booking count, and for each day up to 4 highlights of the main plan.
+function overviewOf(meta, days, items) {
+  const live = items.filter(i => i.status !== 'skipped'), booked = bookedOf(live).length;
+  const open = live.filter(i => i.booking && !DONE.has(i.booking));
+  return {
+    stays: staysOf(days).map(s => ({ base: s.base, nights: s.days.length })),
+    booked, total: booked + open.length,
+    days: Object.keys(days).sort().map(id => ({
+      id, title: days[id].title || '', base: days[id].base || '',
+      highlights: live.filter(i => i.day === id && inPlan(i, 'main') && i.kind !== 'extra' && !untimed(i) && !(i.category === 'Travel' && !i.fixedTime))
+        .sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 4).map(i => ({ title: i.title, time: i.fixedTime || null })),
+      backup: items.some(i => i.day === id && i.plan === 'backup'),
+      open: open.filter(i => i.day === id).length,
+    })),
+  };
+}
+// Draft tab, Ask Claude: Claude may add ideas or put a draft (an item with no day) on a trip day. Nothing else changes.
+function draftOpsToChanges(ops, items, days, newId) {
+  const changes = [], rejected = [];
+  let n = 0;
+  for (const op of Array.isArray(ops) ? ops : []) {
+    const title = op && typeof op.title === 'string' ? op.title.trim().slice(0, 120) : '';
+    if (op && op.op === 'add' && title) {
+      const m = Number.isFinite(op.minutes) ? Math.round(op.minutes) : 60;
+      changes.push({ path: 'items/' + newId(n++), patch: { title, durationMin: Math.min(720, Math.max(15, m)), notes: typeof op.notes === 'string' ? op.notes.slice(0, 500) : '', day: null, kind: 'main', status: 'planned', category: 'Activity' } });
+    } else if (op && op.op === 'day' && items[op.id] && !items[op.id].day && days.includes(op.day)) {
+      const last = Math.max(0, ...Object.values(items).filter(i => i.day === op.day).map(i => i.order || 0));
+      changes.push({ path: 'items/' + op.id, patch: { day: op.day, order: last + 10 } });
+    } else rejected.push(op);
+  }
+  return { changes, rejected };
+}
+// Item sheet, Ask Claude: Claude may change only this item. A booked or fixed item keeps what was booked:
+// only its notes change, or it is skipped. Fields that do not fit are dropped and the op counts as rejected.
+const ITEM_CATS = ['Travel', 'Activity', 'Tour / ticket', 'Food & drink', 'Accommodation'];
+function itemOpsToChanges(ops, item) {
+  const patch = {}, rejected = [], locked = !!(item.fixedTime || item.booking === 'Booked');
+  const text = (v, n) => typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null;
+  for (const op of Array.isArray(ops) ? ops : []) {
+    if (!op || (op.id && op.id !== item.id)) { rejected.push(op); continue; }
+    if (op.op === 'status' && (op.status === 'skipped' || op.status === 'planned')) { patch.status = op.status; continue; }
+    if (op.op !== 'edit') { rejected.push(op); continue; }
+    let dropped = false;
+    const set = (k, v, ok) => { if (v === undefined) return; if (ok && v !== null) patch[k] = v; else dropped = true; };
+    set('notes', op.notes === undefined ? undefined : text(op.notes, 500), true);
+    set('title', op.title === undefined ? undefined : text(op.title, 120), !locked);
+    if (op.minutes !== undefined) set('durationMin', Number.isFinite(op.minutes) ? Math.min(720, Math.max(5, Math.round(op.minutes))) : null, !locked);
+    set('cost', op.cost === undefined ? undefined : text(op.cost, 60), !locked);
+    set('mapsQuery', op.place === undefined ? undefined : text(op.place, 120), !locked);
+    set('category', op.category, !locked && ITEM_CATS.includes(op.category));
+    if (op.notBefore !== undefined) {
+      if (!locked && op.notBefore === null) patch.notBefore = null;
+      else set('notBefore', op.notBefore, !locked && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.notBefore));
+    }
+    if (dropped) rejected.push(op);
+  }
+  // a new name is a new place: the old map point would be wrong
+  if (patch.title && patch.title !== item.title) { patch.lat = null; patch.lng = null; }
+  return { changes: Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [], rejected };
+}
+// Day Ask Claude, op "add": a new item for the day. The page places it after op.after (askClaude).
+function addOpToPatch(op, day, plan) {
+  const title = op && typeof op.title === 'string' ? op.title.trim().slice(0, 120) : '';
+  if (!title) return null;
+  const p = { title, durationMin: Number.isFinite(op.minutes) ? Math.min(720, Math.max(5, Math.round(op.minutes))) : 60,
+    category: ITEM_CATS.includes(op.category) ? op.category : 'Activity' };
+  if (typeof op.notBefore === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.notBefore)) p.notBefore = op.notBefore;
+  if (typeof op.place === 'string' && op.place.trim()) p.mapsQuery = op.place.trim().slice(0, 120);
+  if (typeof op.notes === 'string' && op.notes.trim()) p.notes = op.notes.trim().slice(0, 500);
+  Object.assign(p, { day, kind: 'main', status: 'planned' });
+  if (plan === 'backup') p.plan = 'backup';
+  return p;
+}
+// Validate: the list the page sends to Claude, who opens each link and file and compares it with the plan.
+function validateList(days, items) {
+  const live = items.filter(i => i.status !== 'skipped');
+  const ids = fs => (fs || []).map(f => f.id).join(', ') || 'none';
+  const next = d => { const [y, m, n] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, n + 1)); return t.toISOString().slice(0, 10); };
+  const its = [...bookedOf(live), ...live.filter(i => i.booking && !DONE.has(i.booking))].sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+  return ['Validate these bookings against the trip plan. Open each link and file; list every date, time or place that does not match, and offer the fix.',
+    ...its.map(i => `- [${i.id}] ${i.title}${i.plan === 'backup' ? ' (backup plan)' : ''} | ${i.booking === 'Booked' ? 'booked' : 'not booked yet'} | plan: ${i.day || 'no day'} ${i.fixedTime || 'any time'} | stay that night: ${(days[i.day] || {}).base || 'none'} | link: ${i.confirmUrl || 'none'} | files: ${ids(i.files)}`),
+    ...staysOf(days).map(st => `- Stay: ${st.base} | nights ${st.days[0]} to ${st.days[st.days.length - 1]}, check out ${next(st.days[st.days.length - 1])} | link: ${st.url || 'none'} | files: ${ids(st.files)}`)].join('\n');
+}
+// A comment holds 4 KiB: cut at line ends, and inside a long line only between characters.
+function splitParts(text, max = 3500) {
+  const enc = new TextEncoder(), bytes = t => enc.encode(t).length, parts = [];
+  let cur = '';
+  for (const line of text.split(/(?<=\n)/)) {
+    if (bytes(cur + line) <= max) { cur += line; continue; }
+    if (cur) parts.push(cur);
+    cur = '';
+    for (const ch of line) { if (bytes(cur + ch) > max) { parts.push(cur); cur = ''; } cur += ch; }
+  }
+  if (cur || !parts.length) parts.push(cur);
+  return parts;
+}
+// When the traveller reorders a day, the page re-estimates the legs that changed from the map: straight-line
+// distance with a road factor, tuned on Google Maps times for city and country legs (about 15% off). Claude replaces them
+// with Google Maps times when asked in chat. Walk up to 2 km, else the item's own mode or drive.
+function kmBetween(a, b) {
+  const r = x => x * Math.PI / 180, h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+const ROAD = ['walk', 'car', 'taxi'];
+// how the traveller gets to an item: a road mode (drawn as a path), or a named vehicle (drawn as an arc).
+// A Travel item has no travelMode (its duration is the journey): its title says it, when it is a journey ("Train to Porto").
+// A Travel item that is a task ("Car drop off", "Check-in & flight home") names no leg. basemap.py's mode_of matches.
+const JOURNEY = /\bto\b/i;
+const WAYS = [[/\b(flights?|fly|plane)\b/i, '✈', 'Flight'], [/\b(taxi|cab|uber|drive|car)\b/i, 'car'], [/\bwalk/i, 'walk'],
+  [/\b(trains?|rail)\b/i, '🚆', 'Train'], [/\b(bus|coach)\b/i, '🚌', 'Bus'], [/\b(ferry|boat)\b/i, '⛴', 'Ferry'], [/\b(tram|metro|subway|underground)\b/i, '🚋', 'Tram']];
+function wayOf(it) {
+  if (ROAD.includes(it.travelMode)) return { mode: it.travelMode };
+  const travel = it.category === 'Travel', text = travel ? (JOURNEY.test(it.title || '') ? it.title : '') : it.travelText || '';
+  const w = WAYS.find(([re, , name]) => re.test(text) && (name || travel)); // road words only from a Travel title, as in mode_of
+  return !w ? { mode: it.travelMode } : w.length === 2 ? { mode: w[1] } : { mode: it.travelMode, way: { icon: w[1], name: w[2] } };
+}
+function estLeg(km, mode) {
+  return mode === 'walk' ? Math.round(2 + km * 1.3 / 4.8 * 60) : Math.round((3 + km * 1.3 / (km < 15 ? 55 : 75) * 60) * 1.1);
+}
+const placedPt = p => p && typeof p.lat === 'number' && typeof p.lng === 'number';
+const WAY = { car: 'Drive', walk: 'Walk', taxi: 'Taxi', bus: 'Bus', train: 'Train' };
+function retravel(start, items) {
+  const out = [];
+  items.forEach((it, i) => {
+    const prevId = i ? items[i - 1].id : 'base', from = i ? items[i - 1] : start;
+    // no travelFrom: Claude's travelMin stands; none either (an idea put on the day): estimate it
+    const fine = it.travelFrom ? it.travelFrom === prevId : it.travelMin != null || it.category === 'Travel'; // a Travel item's journey is its durationMin: never re-estimate it as a drive
+    if (fine || !placedPt(it) || !placedPt(from)) return;
+    const km = kmBetween(from, it), mode = km <= 2 ? 'walk' : it.travelMode && it.travelMode !== 'walk' ? it.travelMode : 'car', min = estLeg(km, mode);
+    out.push({ id: it.id, patch: { travelFrom: prevId, travelMin: min, travelMode: mode, travelText: '≈ ' + (WAY[mode] || 'Travel') + ' ' + min + ' min, from the map' } });
+  });
+  return out;
+}
+function routeLine(start, items, end) {
+  const name = t => String(t || '').split(/[:(]/)[0].trim().slice(0, 40);
+  const stops = placedPt(start) ? [start.name] : [], icon = m => Object.keys(LEG).find(k => LEG[k] === m) || '🚗';
+  let last = placedPt(start) ? start : null;
+  for (const it of items) {
+    if (!placedPt(it)) continue;
+    stops.push(last ? name(it.title) + ' ' + icon(it.travelMode) + (it.travelMin || 0) : name(it.title));
+    last = it;
+  }
+  if (placedPt(end) && last) { const km = kmBetween(last, end), m = km <= 2 ? 'walk' : 'car'; stops.push(end.name + ' ' + icon(m) + estLeg(km, m)); }
+  return stops.length < 2 ? null : stops.join(' → ') + ' · ≈ times from the map';
+}
+// The day's route line, "A → B 🚗35 → C 🚶10 · note", as stops with the leg that reaches each one.
+const LEG = { '🚗': 'car', '🚶': 'walk', '🚕': 'taxi', '🚆': 'train', '🚌': 'bus', '🚇': 'metro', '⛴': 'ferry', '🚲': 'bike', '✈': 'plane' };
+function parseRoute(text) {
+  if (!text || !text.trim()) return null;
+  const k = text.indexOf(' · '), path = k < 0 ? text : text.slice(0, k), totals = {};
+  const stops = path.split('→').map(t => t.trim()).filter(Boolean).map(t => {
+    const m = t.match(/^(.*?)\s*(🚗|🚶|🚕|🚆|🚌|🚇|⛴|🚲|✈)\uFE0F?\s*(\d+)$/u);
+    if (!m) return { name: t, mode: null, min: null };
+    const mode = LEG[m[2]], min = +m[3];
+    totals[mode] = (totals[mode] || 0) + min;
+    return { name: m[1], mode, min };
+  });
+  return { stops, note: k < 0 ? '' : text.slice(k + 3).trim(), totals };
+}
+function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
+</script>
+<script id="app">
+{
+const $ = id => document.getElementById(id);
+const CAT = { 'Travel': '--t-travel', 'Activity': '--t-act', 'Tour / ticket': '--t-tour', 'Food & drink': '--t-food', 'Accommodation': '--t-stay' };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function h(tag, attrs, ...kids) {
+  const e = tag.startsWith('svg:') ? document.createElementNS(SVGNS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const safe = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+function linkBox(value, label, save) {
+  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste a link or screenshot', 'aria-label': label, class: 'linkbox' });
+  box.addEventListener('change', () => { const u = normUrl(box.value); if (u === undefined) return toast('That is not a web link. Paste the link from your booking.'); save(u); });
+  return box;
+}
+// One stay's booking link goes on every night there.
+const saveStayUrl = (s, url) => act(url ? 'Booking link saved' : 'Booking link removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseUrl: url } })));
+const blob = f => '/_blob/' + encodeURIComponent(f.id);
+// shortcut: removing a file only unlinks it (Undo can bring it back); the upload stays in the page's storage.
+const saveStayFiles = (s, files) => act(files.length ? 'File saved' : 'File removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseFiles: files } })));
+const saveItemFiles = (it, files) => act(files.length ? 'Booked · file saved' : 'File removed', [{ path: 'items/' + it.id, patch: files.length ? { files, booking: 'Booked' } : { files } }]);
+function upload(file, done) {
+  if (!S.assets) return toast('Files cannot be added from this view.');
+  const type = file.type || '';
+  if (!fileKind(type)) return toast('Add a picture, a screenshot or a PDF.');
+  if (file.size > 32 * 1024 * 1024) return toast('That file is over 32 MB.');
+  toast('Uploading…');
+  S.assets.upload(file).then(r => done({ id: r.id, name: file.name || 'Screenshot', type: r.contentType || type }), e => toast(e && e.message ? e.message : 'The upload failed. Try again.'));
+}
+function fileRow(files, remove) {
+  return files.length > 0 && h('div', { class: 'bfiles' }, files.map(f => h('span', { class: 'bfile' },
+    h('a', { href: blob(f), target: '_blank', rel: 'noopener', 'aria-label': 'Open ' + f.name },
+      fileKind(f.type) === 'image' ? h('img', { src: blob(f), alt: f.name, loading: 'lazy' }) : h('span', { class: 'pdf' }, 'PDF', h('small', {}, f.name))),
+    remove && h('button', { class: 'bx', 'aria-label': 'Remove ' + f.name, on: { click: () => remove(f) } }, '×'))));
+}
+const saveItemUrl = (it, url) => act(url ? 'Booked · link saved' : 'Booking link removed', [{ path: 'items/' + it.id, patch: url ? { confirmUrl: url, booking: 'Booked' } : { confirmUrl: null } }]);
+const dur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min';
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dayLabel = s => parseISO(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+const placed = i => typeof i.lat === 'number' && typeof i.lng === 'number';
+
+const S = { db: null, canWrite: true, noDb: false, slow: false, err: null, meta: undefined, days: {}, items: {}, got: { meta: false, days: false, items: false }, tab: null, day: null, maps: {}, world: null, sample: null };
+let dragging = null, needRender = false, undo = null, pending = 0, failed = null, toastTimer = 0;
+
+function dayIds() {
+  const set = new Set(Object.keys(S.days));
+  if (S.meta && S.meta.firstDate && S.meta.numDays) {
+    const d0 = parseISO(S.meta.firstDate);
+    for (let i = 0; i < S.meta.numDays; i++) set.add(iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)));
+  }
+  return [...set].filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).sort();
+}
+const itemsOf = day => Object.values(S.items).filter(i => (i.day ?? null) === day).sort(byOrder);
+const planOf = day => itemsOf(day).filter(i => inPlan(i, dayDoc(day).usePlan));
+const hasBackup = day => itemsOf(day).some(i => i.plan === 'backup');
+const mainOf = day => planOf(day).filter(i => i.kind !== 'extra' && i.status !== 'skipped');
+const dayDoc = day => S.days[day] || {};
+const layoutOf = day => { const d = dayDoc(day), m = mainOf(day); return { m, rows: layoutDay(dayStart(d), m, { sunset: d.sunset }) }; };
+
+// ---------- writes ----------
+const chains = {};
+function setStatus() {
+  const el = $('status');
+  el.hidden = false; el.className = 'status'; el.onclick = null;
+  if (!S.canWrite) el.textContent = 'View only';
+  else if (failed) { el.className = 'status bad'; el.textContent = 'Not saved. Tap to retry'; el.onclick = () => { const f = failed; failed = null; write(f.path, f.patch, true); }; }
+  else if (pending) el.textContent = 'Saving…';
+  else { el.textContent = 'Saved'; clearTimeout(setStatus.t); setStatus.t = setTimeout(() => { if (!pending && !failed && S.canWrite) el.hidden = true; }, 1500); }
+}
+function local(path) { const [col, id] = path.split('/'); return col === 'items' ? S.items[id] : col === 'days' ? S.days[id] : null; }
+function write(path, patch, raw) {
+  if (!S.db || !S.canWrite) return;
+  const [col, id] = path.split('/');
+  const store = col === 'items' ? S.items : S.days;
+  const body = patch === null ? null : raw ? patch : { ...patch, updatedBy: 'page', updatedAt: new Date().toISOString() };
+  if (body === null) delete store[id]; else store[id] = { ...(store[id] || {}), ...body, ...(col === 'items' ? { id } : {}) };
+  const full = store[id] ? { ...store[id] } : null;
+  if (full) delete full.id;
+  const ref = S.db.doc(path);
+  const once = () => body === null ? ref.delete() : ref.update(body).catch(e => e && e.code === 'invalid_argument' ? ref.set(full) : Promise.reject(e));
+  const run = () => once().catch(e => e && e.code === 'unavailable' ? new Promise(r => setTimeout(r, 400 + Math.random() * 800)).then(once) : Promise.reject(e));
+  pending++; setStatus();
+  chains[path] = (chains[path] || Promise.resolve()).then(run).then(() => { if (failed && failed.path === path) failed = null; }, e => {
+    if (e && ['invalid_argument', 'revoked', 'not_granted'].includes(e.code)) { S.canWrite = false; S.err = 'Changes cannot be saved from this view.'; }
+    else failed = { path, patch: body ?? null };
+  }).finally(() => { pending--; setStatus(); render(); });
+}
+// One user action: several doc patches, undoable as one.
+function act(label, changes) {
+  const before = changes.map(({ path, patch }) => {
+    const cur = local(path);
+    if (patch === null) return { path, patch: cur ? strip(cur) : null, raw: true };
+    if (!cur) return { path, patch: null };
+    const prev = {}; for (const k of Object.keys(patch)) prev[k] = cur[k] ?? null;
+    return { path, patch: prev };
+  });
+  // the day's route line and day cost were written by Claude for the old order
+  const touched = new Set();
+  for (const { path, patch } of changes) {
+    // a booking link does not change the route or the cost
+    if (patch && Object.keys(patch).every(k => k === 'confirmUrl' || k === 'booking' || k === 'files')) continue;
+    const it = local(path); if (path.startsWith('items/')) { if (it && it.day) touched.add(it.day); if (patch && patch.day) touched.add(patch.day); }
+  }
+  for (const { path, patch, raw } of changes) write(path, patch, raw);
+  // re-estimate the changed legs and redraw the route of each day this touched; Undo takes them back too
+  for (const d of touched) {
+    if (!S.days[d]) continue;
+    for (const c of autoRoute(d)) {
+      const cur = local(c.path) || {}, prev = {}; for (const k of Object.keys(c.patch)) prev[k] = cur[k] ?? null;
+      before.push({ path: c.path, patch: prev }); write(c.path, c.patch);
+    }
+  }
+  undo = before; toast(label);
+  render();
+}
+const strip = o => { const c = { ...o }; delete c.id; return c; };
+// The day's legs and route line after a change, from the map (retravel, routeLine). The day starts at the
+// previous night's base and ends at tonight's.
+function autoRoute(day) {
+  const ids = dayIds(), k = ids.indexOf(day), p = k > 0 ? dayDoc(ids[k - 1]) : {}, d = dayDoc(day);
+  const start = placedPt({ lat: p.baseLat, lng: p.baseLng }) ? { name: p.base, lat: p.baseLat, lng: p.baseLng } : null;
+  const end = placedPt({ lat: d.baseLat, lng: d.baseLng }) ? { name: d.base, lat: d.baseLat, lng: d.baseLng } : null;
+  const out = [], dayPatch = {};
+  for (const plan of ['main', 'backup']) {
+    const m = itemsOf(day).filter(i => inPlan(i, plan) && i.kind !== 'extra' && i.status !== 'skipped');
+    if (plan === 'backup' && !m.length) continue;
+    const ch = retravel(start, m), byId = Object.fromEntries(ch.map(c => [c.id, c.patch]));
+    for (const c of ch) out.push({ path: 'items/' + c.id, patch: c.patch });
+    const line = routeLine(start, m.map(i => ({ ...i, ...byId[i.id] })), end);
+    if (line) dayPatch[plan === 'backup' ? 'backupRouteText' : 'routeText'] = line;
+  }
+  out.push({ path: 'days/' + day, patch: dayPatch });
+  return out;
+}
+function toast(msg) {
+  document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
+  const t = h('div', { class: 'toast', role: 'status' }, msg, undo && h('button', { on: { click: () => { const u = undo; undo = null; t.remove(); for (const c of u) write(c.path, c.patch, true); render(); } } }, 'Undo'));
+  (dlg.open ? dlg : document.body).append(t); toastTimer = setTimeout(() => t.remove(), 6000);
+}
+
+// ---------- map ----------
+// Drop-in for the page's drawMap/baseLayer/loadBase: same SVG and projection, plus pan and zoom.
+// Background paths sit in one <g> moved by a transform (strokes stay thin: non-scaling-stroke); pins, legs,
+// labels and arcs are redrawn in screen space each frame, so text keeps its size at every zoom.
+let mapDraw = null, mapView = {}; // mapView[day key] = {lat, lng, k}: the view survives redraws and full screen
+const ro = new ResizeObserver(() => mapDraw && mapDraw());
+ro.observe($('mapwrap'));
+function legDash(mode) { return mode === 'walk' ? '1 7' : mode === 'transit' ? '9 6' : null; }
+const BASE = { water: '#0b3a4f', park: '#1a5a4c', coast: '#7fb3c4', river: '#3f8aa3', minor: 'rgba(234,244,241,.2)', major: 'rgba(234,244,241,.42)', rail: 'rgba(234,244,241,.3)', border: 'rgba(234,244,241,.5)' };
+// one colour per leg, in visit order, so a walk there and back reads as two legs
+const LEG_COLOURS = ['#ffd166', '#7bdff2', '#ff9fb2', '#f8f9fa', '#b9a3ff', '#ff8c42']; // worst pair still distinct for red-green colour blindness
+const LABEL = { 'font-size': 12, fill: '#eaf4f1', stroke: '#0e3b36', 'stroke-width': 4, 'paint-order': 'stroke' };
+const kmOf = (a, b) => 6371 * Math.hypot((b.lng - a.lng) * Math.PI / 180 * Math.cos((a.lat + b.lat) * Math.PI / 360), (b.lat - a.lat) * Math.PI / 180);
+let world = null; // no map file: Natural Earth 1:110m from jsDelivr, so a background is always drawn
+function loadWorld() {
+  return world ||= Promise.all([import('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json/+esm'), import('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm')])
+    .then(([w, t]) => { const topo = w.default, o = topo.objects.countries, ll = g => g.coordinates.map(l => l.map(([x, y]) => [y, x]));
+      return { borders: ll(t.mesh(topo, o, (a, b) => a !== b)), coast: ll(t.mesh(topo, o, (a, b) => a === b)) }; })
+    .catch(() => { world = null; return null; }); // try again next time; draw no credit over an empty map
+}
+// numbers of the stops under one badge: "4–7" when they follow on, else "2,5", else "6 stops"
+function badge(ns) {
+  ns = ns.flatMap(n => { const [a, b = a] = String(n).split('–').map(Number); return Array.from({ length: b - a + 1 }, (_, j) => a + j); }).sort((a, b) => a - b);
+  const s = ns.at(-1) - ns[0] === ns.length - 1 ? ns[0] + '–' + ns.at(-1) : ns.join(',');
+  return s.length > 7 ? ns.length + ' stops' : s;
+}
+function drawMap(pts, opts) {
+  const wrap = $('mapwrap'); wrap.replaceChildren();
+  if (!pts.length) { wrap.append(h('div', { class: 'empty-map' }, opts.empty)); return; }
+  const W = wrap.clientWidth, H = wrap.clientHeight, full = wrap.classList.contains('full');
+  if (!W || !H) return; // hidden: the ResizeObserver draws it once it has a size
+  const base0 = opts.base || opts.world || {};
+  const routeOf = (a, p) => (base0.legs || []).find(l => l[0] === a.lat && l[1] === a.lng && l[2] === p.lat && l[3] === p.lng);
+  // the first view holds every pin and the whole of every routed path
+  const routes = pts.flatMap((p, i) => i && !p.noLeg ? (routeOf(pts[i - 1], p)?.[4] || []).map(([lat, lng]) => ({ lat, lng })) : []);
+  const f = fit(pts.concat(routes), W - 44, opts.link ? H - 40 : H, 34); // keep pins clear of the zoom buttons and the Maps button
+  const xy = pts.map(p => f(p.lat, p.lng));
+  const svg = h('svg:svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.label });
+  const geo = h('svg:g'), ovl = h('svg:g'), base = opts.base || opts.world || {};
+  const path = (lines, close) => lines.map(l => l.map((p, i) => { const q = f(p[0], p[1]); return (i ? 'L' : 'M') + q.x.toFixed(2) + ' ' + q.y.toFixed(2); }).join('') + (close ? 'Z' : '')).join('');
+  const layer = (g, m) => {
+    const add = (lines, a, close) => lines && lines.length && g.append(h('svg:path', { d: path(lines, close), fill: close ? a.fill : 'none', stroke: a.stroke || 'none', 'stroke-width': a.w || 0, 'stroke-dasharray': a.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }));
+    add(m.parks, { fill: BASE.park }, true); add(m.water, { fill: BASE.water }, true);
+    add(m.coast, { stroke: BASE.coast, w: 1.2 }); add(m.borders, { stroke: BASE.border, w: 1, dash: '5 3' });
+    add(m.rivers, { stroke: BASE.river, w: 1 }); add(m.minor, { stroke: BASE.minor, w: .8 });
+    add(m.rail, { stroke: BASE.rail, w: 1, dash: '4 3' }); add(m.major, { stroke: BASE.major, w: 1.6 });
+    return g;
+  };
+  layer(geo, base);
+  // street-level patches around groups of stops (big days): shown once the patch is about a third of the map wide
+  const patches = (base.detail || []).map(d => ({ d, g: layer(h('svg:g'), d), a: f(d.bbox[2], d.bbox[1]), b: f(d.bbox[0], d.bbox[3]) }));
+  patches.forEach(p => geo.append(p.g));
+  // each leg: its routed path when basemap.py found one, an arc for a long hop with no road, else a straight line
+  const legs = [];
+  pts.forEach((p, i) => {
+    if (!i || p.noLeg) return;
+    const a = pts[i - 1], r = routeOf(a, p);
+    // a walk or drive with no path is a straight line; a train, bus, flight or unknown mode is an arc
+    const leg = { i, arc: !r && !ROAD.includes(p.mode), ends: [a.lat, a.lng, p.lat, p.lng].join() };
+    // the next colour in turn, but never one a leg between the same two places already has (there and back)
+    const back = [p.lat, p.lng, a.lat, a.lng].join(), pair = legs.filter(o => o.ends === leg.ends || o.ends === back).map(o => o.colour);
+    for (let k = legs.length; ; k++) if (!pair.includes(leg.colour = LEG_COLOURS[k % LEG_COLOURS.length]) || pair.length >= LEG_COLOURS.length) break;
+    const time = p.legLabel || (leg.arc ? '' : '≈ ' + dur(r && r[5] || estLeg(kmBetween(a, p), p.mode === 'walk' ? 'walk' : 'car')));
+    leg.label = [p.way && p.way.icon + ' ' + p.way.name, time].filter(Boolean).join(' ');
+    if (r) { leg.q = r[4].map(c => f(c[0], c[1])); geo.append(h('svg:path', { d: path([r[4]]), fill: 'none', stroke: leg.colour, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': legDash(p.mode), opacity: p.stale ? .35 : .9, 'vector-effect': 'non-scaling-stroke' })); leg.routed = true; }
+    legs.push(leg);
+  });
+  svg.append(geo, ovl); wrap.append(svg);
+
+  const kMax = Math.max(6, kmOf(...['min', 'max'].map(m => ({ lat: Math[m](...pts.map(p => p.lat)), lng: Math[m](...pts.map(p => p.lng)) }))) / 0.8);
+  const key = opts.key;
+  let v = { k: 1, x: 0, y: 0 }, moved_by_user = false; // the view is kept only once the traveller moved it
+  const clamp = () => { v.k = Math.min(kMax, Math.max(1, v.k)); v.x = Math.min(0, Math.max(W - W * v.k, v.x)); v.y = Math.min(0, Math.max(H - H * v.k, v.y)); };
+  const S2 = q => ({ x: q.x * v.k + v.x, y: q.y * v.k + v.y });
+  const zoomAt = (k, cx, cy) => { v.x = cx - (cx - v.x) * k / v.k; v.y = cy - (cy - v.y) * k / v.k; v.k = k; };
+  // the view kept as a place and a scale (px per degree), so a resize or full screen keeps what was in view
+  const p0 = pts[0], ux = f(p0.lat, p0.lng + 1).x - xy[0].x, uy = xy[0].y - f(p0.lat + 1, p0.lng).y;
+  function paint() {
+    clamp();
+    geo.setAttribute('transform', `matrix(${v.k} 0 0 ${v.k} ${v.x} ${v.y})`);
+    if (moved_by_user) mapView[key] = { lat: p0.lat + (xy[0].y - (H / 2 - v.y) / v.k) / uy, lng: p0.lng + ((W / 2 - v.x) / v.k - xy[0].x) / ux, ppd: ux * v.k };
+    ovl.replaceChildren();
+    const s = xy.map(S2), shown = patches.filter(p => (p.b.x - p.a.x) * v.k > W / 3);
+    patches.forEach(p => p.g.style.display = shown.includes(p) ? '' : 'none');
+    const labels = [], pinBoxes = s.map(q => ({ x0: q.x - 17, x1: q.x + 17, y0: q.y - 17, y1: q.y + 17 }));
+    for (const l of legs) {
+      const a = s[l.i - 1], b = s[l.i], p = pts[l.i];
+      const colour = l.colour, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      let at; // the point a fraction t along the leg, on screen
+      if (l.arc) { // quadratic arc, dashed, bowing to the left of the way of travel: the trip back curves the other way
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (a.y - b.y) / len, ny = (b.x - a.x) / len;
+        const cx = mx + nx * len * .25, cy = my + ny * len * .25;
+        ovl.append(h('svg:path', { d: `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`, fill: 'none', stroke: colour, 'stroke-width': 2.5, 'stroke-dasharray': '7 6', opacity: .9 }));
+        at = t => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * cx + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * cy + t * t * b.y });
+      } else if (l.routed) at = t => S2(l.q[Math.round(t * (l.q.length - 1))]);
+      else {
+        ovl.append(h('svg:line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: colour, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': legDash(p.mode), opacity: p.stale ? .35 : .9 }));
+        at = t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+      if (!l.label || Math.hypot(b.x - a.x, b.y - a.y) < 48) continue;
+      // in the leg's colour, at the first spot along it that is clear of the other legs' labels (a walk there and back shares one path)
+      const text = l.label, w = text.length * 6.6;
+      const box = q => ({ x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y - 20, y1: q.y - 2 });
+      const free = q => q.x0 > 4 && q.x1 < W - 48 && q.y0 > 4 && q.y1 < H - 4 && !labels.concat(pinBoxes).some(t => q.x0 < t.x1 && q.x1 > t.x0 && q.y0 < t.y1 && q.y1 > t.y0);
+      const spot = [.5, .35, .65, .2, .8, .1, .9].map(at).find(q => free(box(q)));
+      if (!spot) continue; // no clear spot at this zoom: it shows once the traveller zooms in
+      labels.push(box(spot));
+      ovl.append(h('svg:text', { x: spot.x, y: spot.y - 6, 'text-anchor': 'middle', ...LABEL, fill: colour }, text));
+    }
+    // pins closer than 26 px join one badge listing their numbers; tapping it zooms to them
+    // numbered pins first, then bases: a base under a badge joins it rather than covering it
+    const groups = [], near = (g, i) => Math.hypot(s[g.ps[0]].x - s[i].x, s[g.ps[0]].y - s[i].y) < 26;
+    pts.forEach((p, i) => { if (p.base) return; const g = groups.find(g => near(g, i)); g ? g.ps.push(i) : groups.push({ ps: [i] }); });
+    pts.forEach((p, i) => { if (!p.base) return; const g = groups.find(g => g.ps.length > 1 && near(g, i)); g ? g.ps.push(i) : groups.unshift({ ps: [i] }); });
+    const taken = [...labels]; // place names keep clear of the leg labels too
+    for (const g of groups) {
+      const p = pts[g.ps[0]], { x, y } = s[g.ps[0]], many = g.ps.length > 1;
+      const n = many ? badge(g.ps.map(i => pts[i].n).filter(Boolean)) : p.n;
+      const tap = many ? () => fitTo(g.ps.map(i => xy[i])) : p.id ? () => document.getElementById('it-' + p.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : null;
+      const el = h('svg:g', { transform: `translate(${x},${y})`, style: tap ? 'cursor:pointer' : null, 'data-tap': '' });
+      el.tap = tap;
+      if (p.base) el.append(h('svg:path', { d: 'M-11 2 L0 -10 L11 2 L8 2 L8 11 L-8 11 L-8 2 Z', fill: '#eaf4f1', stroke: '#0e3b36', 'stroke-width': 2 }));
+      else {
+        const wide = String(n).length > 2, r = p.dot ? 5 : wide ? 6 + String(n).length * 3.6 : 13;
+        el.append(many || wide ? h('svg:rect', { x: -r, y: -13, width: 2 * r, height: 26, rx: 13, fill: many ? '#0e3b36' : p.colour || '#ff6f59', stroke: '#eaf4f1', 'stroke-width': 2 }) : h('svg:circle', { r, fill: p.colour || '#ff6f59', stroke: '#eaf4f1', 'stroke-width': 2 }));
+        if (n) el.append(h('svg:text', { y: 4.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#fff' }, n));
+      }
+      if (p.tag && !many) el.append(h('svg:text', { y: p.base ? 26 : 28, 'text-anchor': 'middle', ...LABEL }, p.tag));
+      taken.push({ x0: x - 22, x1: x + 22, y0: y - 20, y1: y + 34 });
+      ovl.append(el);
+    }
+    // place names: biggest first, each kept clear of the pins and of names already placed
+    let placed = 0;
+    for (const [name, lat, lng] of [...(base.places || []), ...shown.flatMap(p => p.d.places || [])]) {
+      if (placed >= 14) break;
+      const q = S2(f(lat, lng)), w = name.length * 6.4, b = { x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y - 12, y1: q.y + 3 };
+      if (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4 || taken.some(t => b.x0 < t.x1 && b.x1 > t.x0 && b.y0 < t.y1 && b.y1 > t.y0)) continue;
+      taken.push(b); placed++;
+      ovl.insertBefore(h('svg:text', { x: q.x, y: q.y, 'text-anchor': 'middle', 'font-size': 11, fill: 'rgba(234,244,241,.72)' }, name), ovl.firstChild);
+    }
+    // scale bar: a round distance about 70 px long
+    const kmPx = kmOf(pts[0], { lat: pts[0].lat, lng: pts[0].lng + 1 }) / (f(pts[0].lat, pts[0].lng + 1).x - xy[0].x) / v.k;
+    const d = [.05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(d => d / kmPx >= 50) || 1000, px = d / kmPx;
+    ovl.append(h('svg:path', { d: `M10 ${H - 26}v4h${px}v-4`, fill: 'none', stroke: '#eaf4f1', 'stroke-width': 1.5, opacity: .8 }), h('svg:text', { x: 12, y: H - 30, 'font-size': 11, fill: '#eaf4f1', opacity: .8 }, d < 1 ? d * 1000 + ' m' : d + ' km'));
+  }
+  let anim = 0;
+  function fitTo(qs, ms = 250) { // zoom so the points fill the map, with room for the pins
+    const x0 = Math.min(...qs.map(q => q.x)), x1 = Math.max(...qs.map(q => q.x)), y0 = Math.min(...qs.map(q => q.y)), y1 = Math.max(...qs.map(q => q.y));
+    const k = Math.min(kMax, (W - 44 - 68) / Math.max(x1 - x0, 1), (H - 40 - 68) / Math.max(y1 - y0, 1)); // the free area: left of the buttons, above the Maps link
+    go({ k, x: (W - 44) / 2 - (x0 + x1) / 2 * k, y: (H - 40) / 2 - (y0 + y1) / 2 * k }, ms);
+  }
+  function go(t, ms = 200) {
+    moved_by_user = true;
+    const from = { ...v }, t0 = performance.now(); cancelAnimationFrame(anim);
+    const step = now => { const e = Math.min(1, (now - t0) / ms), q = e * (2 - e); for (const k in v) v[k] = from[k] + (t[k] - from[k]) * q; paint(); if (e < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  const zoomBy = (z, cx = W / 2, cy = H / 2) => { const t = { ...v }; const k = Math.min(kMax, Math.max(1, v.k * z)); t.x = cx - (cx - v.x) * k / v.k; t.y = cy - (cy - v.y) * k / v.k; t.k = k; go(t); };
+
+  // gestures. In the page, one finger scrolls the page (touch-action: pan-y); two fingers pan and pinch the map.
+  // Full screen, one finger pans. A mouse drags. Wheel zooms with Ctrl/⌘ (trackpad pinch sends Ctrl) or full screen.
+  const ptrs = new Map(); let last = null, moved = 0, tapAt = { t: 0 };
+  const hint = msg => { wrap.querySelector('.hint')?.remove(); const el = h('div', { class: 'hint' }, msg); wrap.append(el); setTimeout(() => el.remove(), 1400); };
+  const centroid = () => { const a = [...ptrs.values()], n = a.length; return { x: a.reduce((s, p) => s + p.x, 0) / n, y: a.reduce((s, p) => s + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0, n }; };
+  const at = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  svg.style.touchAction = full ? 'none' : 'pan-y';
+  svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, at(e)); last = centroid(); if (ptrs.size === 1) moved = 0; cancelAnimationFrame(anim); });
+  svg.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, at(e)); const c = centroid();
+    const pan = c.n > 1 || e.pointerType === 'mouse' || full;
+    moved += Math.hypot(c.x - last.x, c.y - last.y);
+    if (pan && c.n === last.n) {
+      if (moved > 8 && !svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId);
+      if (c.n > 1 && last.d) zoomAt(Math.min(kMax, Math.max(1, v.k * c.d / last.d)), c.x, c.y);
+      moved_by_user = true; v.x += c.x - last.x; v.y += c.y - last.y; paint();
+    } else if (!pan && moved > 12 && Math.abs(c.x - last.x) > Math.abs(c.y - last.y)) hint('Use two fingers to move the map');
+    last = c;
+  });
+  const up = e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    last = ptrs.size ? centroid() : null;
+    if (e.type !== 'pointerup' || ptrs.size || moved > 8) return;
+    const q = at(e), now = performance.now();
+    if (now - tapAt.t < 300 && Math.hypot(q.x - tapAt.x, q.y - tapAt.y) < 30) { tapAt = { t: 0 }; return zoomBy(2, q.x, q.y); } // double tap
+    tapAt = { t: now, ...q };
+    const el = e.target.closest?.('[data-tap]'); el?.tap?.();
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  // the browser would scroll or zoom the whole page on a two-finger move: the map takes it
+  svg.addEventListener('touchmove', e => { if (e.touches.length > 1 || full) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey || full)) { if (v.k === 1) return; return hint(navigator.platform.startsWith('Mac') ? 'Use ⌘ + scroll to zoom the map' : 'Use Ctrl + scroll to zoom the map'); }
+    e.preventDefault(); moved_by_user = true; const q = at(e); zoomAt(Math.min(kMax, Math.max(1, v.k * Math.exp(-e.deltaY / 200))), q.x, q.y); paint();
+  }, { passive: false });
+
+  const btn = (label, txt, fn) => h('button', { 'aria-label': label, title: label, on: { click: fn } }, txt);
+  wrap.append(h('div', { class: 'zoom' },
+    btn('Zoom in', '+', () => zoomBy(2)), btn('Zoom out', '−', () => zoomBy(.5)), btn('Show the whole day', '⤢', () => go({ k: 1, x: 0, y: 0 })),
+    btn(full ? 'Close full screen' : 'Full screen map', full ? '✕' : '⛶', () => { wrap.classList.toggle('full'); document.body.classList.toggle('mapfull'); })));
+  if (opts.base) {
+    const ln = (href, t) => h('a', { href, target: '_blank', rel: 'noopener' }, t);
+    wrap.append(h('div', { class: 'attr' }, ...(opts.base.attr ? [ln('https://openfreemap.org', 'OpenFreeMap'), ' © OpenMapTiles '] : []),
+      ln('https://www.openstreetmap.org/copyright', '© OpenStreetMap'), ' · ', ln('https://www.openstreetmap.org/fixthemap', 'Fix the map')));
+    const [s0, w0, n0, e0] = opts.base.bbox;
+    if (pts.some(p => p.lat < s0 || p.lat > n0 || p.lng < w0 || p.lng > e0)) wrap.append(h('div', { class: 'stale-map' }, 'Map out of date: ask Claude to redraw it'));
+  } else if (opts.world) wrap.append(h('div', { class: 'attr' }, 'Natural Earth'));
+  if (opts.link) wrap.append(h('a', { class: 'glink', href: opts.link, target: '_blank', rel: 'noopener' }, 'Open route in Google Maps'));
+
+  const keep = mapView[key];
+  if (keep && keep.ppd > ux * 1.01) { const q = f(keep.lat, keep.lng); v.k = keep.ppd / ux; v.x = W / 2 - q.x * v.k; v.y = H / 2 - q.y * v.k; }
+  paint();
+  return { fitTo: ids => fitTo(pts.flatMap((p, i) => ids.includes(p.id) ? [xy[i]] : [])), go, view: () => ({ ...v }), zoomBy, paint };
+}
+function loadBase(day) {
+  if (day in S.maps) return S.maps[day];
+  S.maps[day] = null; // until it arrives, and for good if there is no map file
+  fetch('maps/' + encodeURIComponent(day) + '.json').then(r => r.ok ? r.json() : null).then(m => {
+    if (m && m.v === 1 && Array.isArray(m.bbox)) { S.maps[day] = m; if (S.tab === 'days' && S.day === day && mapDraw) mapDraw(); }
+    else loadWorld().then(w => { S.world = w; if (S.day === day && mapDraw) mapDraw(); });
+  }).catch(() => loadWorld().then(w => { S.world = w; if (S.day === day && mapDraw) mapDraw(); }));
+  return null;
+}
+// a leg's time as the plan states it (the same numbers as the cards), or '' when the plan has none:
+// the map then shows an estimate marked ≈
+function planLeg(it, row) {
+  if (row.staleTravel) return '';
+  if (it.travelMin) return (/^\s*≈/.test(it.travelText || '') ? '≈ ' : '') + dur(it.travelMin);
+  return it.category === 'Travel' && it.durationMin && JOURNEY.test(it.title || '') ? dur(it.durationMin) : '';
+}
+const catColour = c => getComputedStyle(document.documentElement).getPropertyValue(CAT[c] || '--t-stay').trim() || '#8f9594';
+function dayMap(day) {
+  const { m, rows } = layoutOf(day), ids = dayIds(), k = ids.indexOf(day);
+  // the day starts where the traveller slept: the previous night's base. The first day starts at its first item.
+  const d = k > 0 ? dayDoc(ids[k - 1]) : {};
+  const pts = [];
+  if (typeof d.baseLat === 'number') pts.push({ lat: d.baseLat, lng: d.baseLng, base: true });
+  let prevPlaced = pts.length > 0;
+  m.forEach((it, i) => {
+    if (!placed(it)) return;
+    const last = pts[pts.length - 1];
+    // several stops at one place (airport: flight, lunch, car) share one pin labelled "1–3"
+    if (last && !last.base && last.lat === it.lat && last.lng === it.lng) { last.n = String(last.n).split('–')[0] + '–' + (i + 1); return; }
+    pts.push({ lat: it.lat, lng: it.lng, id: it.id, n: i + 1, colour: catColour(it.category), ...wayOf(it), stale: rows[i].staleTravel, legLabel: planLeg(it, rows[i]), noLeg: !prevPlaced });
+    prevPlaced = true;
+  });
+  const modes = m.map(i => i.travelMode);
+  const mode = modes.some(x => x === 'car' || x === 'taxi') ? 'driving' : modes.includes('transit') ? 'transit' : 'walking';
+  const base = typeof d.baseLat === 'number' ? { lat: d.baseLat, lng: d.baseLng } : null;
+  // the day ends at tonight's stay
+  const t = dayDoc(day), end = typeof t.baseLat === 'number' ? { lat: t.baseLat, lng: t.baseLng } : null;
+  if (end) {
+    const last = pts[pts.length - 1];
+    // back to tonight's stay: on foot up to 2 km (as retravel and basemap.py assume), else by car
+    if (!(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, mode: last ? (kmBetween(last, end) <= 2 ? 'walk' : kmBetween(last, end) <= 150 || ROAD.includes(last.mode) ? 'car' : undefined) : undefined, noLeg: !prevPlaced });
+  }
+  loadBase(day);
+  mapDraw = () => drawMap(pts, { key: day, base: S.maps[day], world: S.world, empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placed) || (base && end) ? mapsDayUrl(base, m, mode, end) : null });
+  mapDraw();
+}
+
+// ---------- views ----------
+function header() {
+  const top = $('top'); top.replaceChildren();
+  const ids = dayIds(), i = ids.indexOf(S.day);
+  if (S.tab === 'days' && S.day) {
+    const d = dayDoc(S.day);
+    top.append(h('div', { class: 'row' },
+      h('button', { class: 'nav', 'aria-label': 'Previous day', disabled: i <= 0, on: { click: () => go(ids[i - 1]) } }, '‹'),
+      h('h1', {}, dayLabel(S.day) + (d.title ? ' · ' + d.title : '')),
+      h('button', { class: 'nav', 'aria-label': 'Next day', disabled: i >= ids.length - 1, on: { click: () => go(ids[i + 1]) } }, '›')));
+    top.append(h('div', { class: 'sub' },
+      d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
+      d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset),
+      S.canWrite ? h('a', { href: '#', class: 'start-chip', 'aria-label': 'Change when the day starts', on: { click: e => { e.preventDefault(); editStart(); } } }, '✎ Start ' + dayStart(d)) : h('span', {}, 'Start ' + dayStart(d))));
+    const chips = h('div', { class: 'chips' }, ids.map(id => h('button', { 'aria-current': id === S.day ? 'true' : 'false', on: { click: () => go(id) } }, dayLabel(id))));
+    top.append(chips);
+    requestAnimationFrame(() => chips.querySelector('[aria-current=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
+  } else {
+    const names = { overview: 'Overview', book: 'Bookings', draft: 'Draft' };
+    top.append(h('div', { class: 'row' }, h('h1', {}, names[S.tab] || 'Trip plan')));
+    if (S.meta && S.tab !== 'overview' && S.tab) top.append(h('div', { class: 'sub' }, h('span', {}, S.meta.title || S.meta.destination || ''), ids.length > 0 && h('span', {}, dayLabel(ids[0]) + ' to ' + dayLabel(ids[ids.length - 1]))));
+  }
+}
+function itemRow(it, r, n) {
+  const li = h('li', { class: 'it' + (it.status === 'done' ? ' done' : ''), id: 'it-' + it.id, 'data-id': it.id, style: `--cat:var(${CAT[it.category] || '--t-stay'})` });
+  const open = it.booking && !['Booked', 'No booking needed'].includes(it.booking);
+  const link = safe(it.bookingUrl);
+  li.append(
+    h('div', { class: 'tm' }, h('span', { class: 't' }, timeLabel(r, it)), (r.fixed || (it.notBefore && !untimed(it))) && h('small', {}, r.fixed ? 'fixed' : 'after ' + it.notBefore), h('small', {}, dur(it.durationMin || 0))),
+    h('div', { class: 'body', role: 'button', tabindex: 0, on: { click: () => sheet(it.id), keydown: e => { if (e.key === 'Enter') sheet(it.id); } } },
+      h('div', { class: 'ti' }, n + '. ' + (it.title || 'Untitled')),
+      h('div', { class: 'meta' },
+        r.clashMin > 0 && h('span', { class: 'flag bad' }, 'Clash: ' + r.clashMin + ' min late'),
+        r.tight && h('span', { class: 'flag bad' }, 'Tight'),
+        r.tooLate && h('span', { class: 'flag bad' }, 'After last entry ' + it.lastStart),
+        r.afterDark && h('span', { class: 'flag bad' }, 'After dark'),
+        it.status === 'done' && h('span', { class: 'flag book' }, 'Done'),
+        it.cost && h('span', {}, it.cost),
+        open && h('span', { class: 'flag book' }, it.booking === 'Book now' ? 'Book now' : 'To book'),
+        open && link && h('a', { href: link, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Book ↗'),
+        safe(it.confirmUrl) && h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener', on: { click: e => e.stopPropagation() } }, 'Booking ↗'),
+        it.backup && h('span', {}, it.backup))),
+    S.canWrite ? h('button', { class: 'handle', 'aria-label': 'Move ' + (it.title || 'item') + '. Drag, or use the arrow keys', on: { pointerdown: e => startDrag(e, li), keydown: e => keyMove(e, it.id) } }, '≡') : h('span'));
+  return li;
+}
+function legRow(it, r) {
+  if (!it.travelText && !it.travelMin) return null;
+  return h('li', { class: 'leg' + (r.staleTravel ? ' stale' : '') }, (it.travelText || it.travelMin + ' min') + (r.staleTravel ? ' · no map point, time unknown' : ''));
+}
+function viewDay(main) {
+  const day = S.day, d = dayDoc(day), { m, rows } = layoutOf(day);
+  const changed = d.updatedBy === 'page', backup = d.usePlan === 'backup';
+  // the switch between the main plan and the backup; it does not change the plan, so no recheck
+  if (hasBackup(day) || backup) {
+    const pick = b => () => { if (b !== backup) { write('days/' + day, { usePlan: b ? 'backup' : null }, true); toast(b ? 'Backup plan on' : 'Main plan on'); render(); } };
+    main.append(...[h('div', { class: 'plans', role: 'group', 'aria-label': 'Which plan' },
+      h('button', { 'aria-pressed': String(!backup), on: { click: pick(false) } }, 'Main plan'),
+      h('button', { 'aria-pressed': String(backup), class: 'bk-btn', on: { click: pick(true) } }, 'Backup plan')),
+      d.backupWhen && h('p', { class: 'plan-when' + (backup ? ' on' : '') }, (backup ? 'Backup on: ' : 'Backup if: ') + d.backupWhen)].filter(Boolean)); // native append prints a missing value
+  }
+  const list = h('ul', { class: 'list', id: 'daylist' });
+  m.forEach((it, i) => { list.append(legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
+  if (!m.length) main.append(h('p', { class: 'note' }, 'Nothing planned for this day yet.'));
+  main.append(list);
+  const extras = planOf(day).filter(i => i.kind === 'extra' && i.status !== 'skipped');
+  const skipped = planOf(day).filter(i => i.status === 'skipped');
+  const routeText = backup ? d.backupRouteText : d.routeText, costText = backup ? d.backupCostText : d.dayCostText;
+  main.append(...[routeCard(routeText, changed), facts([
+    ['✂️', 'Cut first if late', !backup && d.cutText], ['☔', 'Weather', d.swapText], ['💷', 'Day cost', costText && costText + (changed ? ' (may have changed)' : '')]])].filter(Boolean));
+  main.append(h('div', { class: 'foot' },
+    extras.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Extras'), h('div', { class: 'extras' }, extras.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, '+ ' + x.title)))),
+    skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title))))));
+  if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: () => addItem() } }, 'Add an item'));
+  if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
+  dayMap(day);
+}
+const ICON = Object.fromEntries(Object.entries(LEG).map(([k, v]) => [v, k]));
+// The route as stops on a line, with the travel between them; the text is shown as it is if it does not parse.
+function routeCard(text, changed) {
+  const r = parseRoute(text);
+  if (!r) return null;
+  const tot = Object.entries(r.totals);
+  return h('section', { class: 'route', 'aria-label': 'Route' },
+    h('div', { class: 'rhead' }, h('h3', {}, 'Route'), tot.map(([m, n]) => h('span', { class: 'rtot' }, ICON[m] + ' ' + dur(n)))),
+    changed && (r.note.includes('≈') ? h('p', { class: 'note' }, '≈ Times re-estimated from the map after your change. Claude puts in Google Maps times next time you ask in chat.')
+      : h('p', { class: 'note warn' }, 'The day changed, and some stops have no map point: ask Claude in chat to recheck the route.')),
+    h('ol', { class: 'rsteps' }, r.stops.flatMap((st, i) => [
+      i > 0 && h('li', { class: 'rleg ' + (st.mode || ''), 'aria-hidden': st.min == null ? 'true' : null }, st.min != null ? ICON[st.mode] + ' ' + dur(st.min) : ''),
+      h('li', { class: 'rstop' + (i === 0 || i === r.stops.length - 1 ? ' end' : '') }, st.name)].filter(Boolean))),
+    r.note && h('div', { class: 'rnote' }, r.note));
+}
+function facts(rows) {
+  rows = rows.filter(r => r[2]);
+  return rows.length ? h('section', { class: 'facts' }, rows.map(([ic, lbl, txt]) => h('div', { class: 'fact' }, h('span', { 'aria-hidden': 'true' }, ic), h('div', {}, h('b', {}, lbl), txt)))) : null;
+}
+function viewOverview(main) {
+  const m = S.meta || {}, ids = dayIds(), o = overviewOf(m, S.days, Object.values(S.items)), today = iso(new Date());
+  const first = ids.length && parseISO(ids[0]), last = ids.length && parseISO(ids[ids.length - 1]);
+  const range = ids.length ? first.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + last.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  main.append(h('section', { class: 'ov-hero' },
+    h('div', { class: 'ov-kick' }, 'Your trip'),
+    h('h2', {}, m.destination || m.title || 'Trip'),
+    h('div', { class: 'ov-when' }, [range, ids.length + (ids.length === 1 ? ' day' : ' days'), m.travellers].filter(Boolean).join(' · ')),
+    o.stays.length > 0 && h('div', { class: 'ov-stays' }, o.stays.map(st => h('span', {}, '🏠 ' + st.base + ' · ' + st.nights + (st.nights === 1 ? ' night' : ' nights')))),
+    o.total > 0 && h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(o.booked / o.total * 100)}%` })),
+    o.total > 0 && h('div', { class: 'bsub' }, o.booked + ' of ' + o.total + ' booked')));
+  main.append(h('ol', { class: 'tl' }, o.days.map(d => {
+    const dt = parseISO(d.id), open = () => go(d.id);
+    return h('li', { class: d.id === today ? 'today' : '', role: 'link', tabindex: 0, 'aria-label': dayLabel(d.id) + (d.title ? ', ' + d.title : ''), on: { click: open, keydown: e => { if (e.key === 'Enter') open(); } } },
+      h('div', { class: 'dt' }, h('small', {}, dt.toLocaleDateString('en-GB', { weekday: 'short' })), h('b', {}, String(dt.getDate())), h('small', {}, dt.toLocaleDateString('en-GB', { month: 'short' }))),
+      h('div', { class: 'dc' },
+        h('h3', {}, d.title || dayLabel(d.id)),
+        d.base && h('div', { class: 'night' }, 'Night: ' + d.base),
+        d.highlights.length > 0 && h('div', { class: 'hl' }, d.highlights.map(x => h('span', {}, x.time && h('b', {}, x.time), x.title))),
+        h('div', { class: 'badges' }, d.backup && h('span', { class: 'bchip ok' }, 'Backup ready'), d.open > 0 && h('span', { class: 'bchip urgent' }, d.open + ' to book'))));
+  })));
+}
+function viewBook(main) {
+  const live = Object.values(S.items).filter(i => i.status !== 'skipped');
+  const open = bookBy(live), stays = staysOf(S.days), booked = bookedOf(live);
+  const has = (u, f) => !!safe(u) || (f || []).length > 0;
+  const total = open.length + booked.length, linked = booked.filter(i => has(i.confirmUrl, i.files)).length + stays.filter(s => has(s.url, s.files)).length;
+  if (total) main.append(h('div', { class: 'bsum' },
+    h('div', { class: 'bnum' }, h('b', {}, String(booked.length)), ' of ' + total + ' booked'),
+    h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(booked.length / total * 100)}%` })),
+    h('div', { class: 'bsub' }, open.length ? open.length + ' still to book · ' : 'Everything is booked · ', linked + (linked === 1 ? ' booking' : ' bookings') + ' with a link or file'),
+    h('button', { class: 'bval', on: { click: e => validate(e.currentTarget) } }, S.canSend === 'available' ? 'Validate with Claude' : 'Copy for Claude to validate'),
+    h('div', { class: 'bsub' }, 'Claude opens your links and files and checks the dates, times and places against the plan.')));
+  const section = (title, cards) => cards.length && main.append(h('h2', { class: 'sect' }, title), h('div', { class: 'cards' }, cards));
+  section('To book', open.map(it => card({
+    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Draft', it.fixedTime, it.plan === 'backup' && 'Backup'].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
+    chip: it.booking === 'Book now' ? 'Book now' : it.deadline ? 'By ' + dayLabel(it.deadline) : it.bookBy ? 'By ' + it.bookBy : it.booking.replace('Book ', ''),
+    chipCls: it.booking === 'Book now' ? 'urgent' : 'due', opLink: safe(it.bookingUrl), save: u => u && saveItemUrl(it, u), files: it.files || [], saveFiles: f => saveItemFiles(it, f) })));
+  section('Stays', stays.map(st => card({
+    cat: 'Accommodation', kicker: dayLabel(st.days[0]) + ' · ' + st.days.length + (st.days.length === 1 ? ' night' : ' nights'), title: st.base,
+    chip: has(st.url, st.files) ? 'Booked' : null, chipCls: 'ok', link: safe(st.url), save: u => saveStayUrl(st, u), files: st.files, saveFiles: f => saveStayFiles(st, f) })));
+  section('Booked', booked.map(it => card({
+    cat: it.category, kicker: [it.day ? dayLabel(it.day) : 'Draft', it.fixedTime].filter(Boolean).join(' · '), title: it.title, open: () => sheet(it.id),
+    chip: 'Booked', chipCls: 'ok', link: safe(it.confirmUrl), save: u => saveItemUrl(it, u), files: it.files || [], saveFiles: f => saveItemFiles(it, f) })));
+  if (!total && !stays.length) main.append(h('p', { class: 'note' }, 'Nothing to book.'));
+}
+// A booking card: the link is one tap; the paste box shows only when asked for.
+function card(c) {
+  let foot;
+  const files = c.files || [];
+  const editing = () => {
+    const box = linkBox(c.link, 'Booking link for ' + c.title, u => c.save(u));
+    const add = f => upload(f, rec => c.saveFiles([...files, rec]));
+    const pick = h('input', { type: 'file', accept: 'image/*,application/pdf', class: 'vh', 'aria-label': 'Attach a file or screenshot' });
+    pick.addEventListener('change', () => { for (const f of pick.files) add(f); });
+    // a screenshot pasted into the box uploads like a picked file
+    box.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); fs.forEach(add); } });
+    const idle = [...foot.childNodes], restore = () => foot.replaceChildren(...idle);
+    // the box saves when it loses focus (Save does that); with nothing changed, Save just closes
+    const done = () => { box.blur(); if (box.value.trim() === (c.link || '')) restore(); };
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(); } if (e.key === 'Escape') restore(); });
+    foot.replaceChildren(h('div', { class: 'bedit-area' }, box,
+      h('div', { class: 'bedit-acts' }, h('button', { class: 'bgo alt', on: { click: restore } }, 'Cancel'), h('button', { class: 'bgo', on: { click: done } }, 'Save')),
+      S.assets ? h('label', { class: 'battach' }, pick, 'Attach a file') : h('p', { class: 'note' }, 'Files cannot be added from this view.'),
+      fileRow(files, f => c.saveFiles(files.filter(x => x.id !== f.id)))));
+    box.focus();
+  };
+  foot = h('div', { class: 'bfoot' },
+    c.link ? h('a', { class: 'bgo', href: c.link, target: '_blank', rel: 'noopener' }, 'Open ↗')
+      : c.opLink && h('a', { class: 'bgo alt', href: c.opLink, target: '_blank', rel: 'noopener' }, 'Book ↗'),
+    S.canWrite && h('button', { class: c.link || c.opLink || files.length ? 'bedit' : 'bgo add', 'aria-label': (c.link || files.length ? 'Change the booking link or files for ' : 'Add a booking link or file for ') + c.title, on: { click: editing } }, c.link || files.length ? 'Edit' : c.opLink ? '+ Add' : '+ Link or file'));
+  return h('article', { class: 'bc', style: `--cat:var(${CAT[c.cat] || '--t-stay'})` },
+    h('div', { class: 'bkick' }, c.kicker),
+    c.open ? h('button', { class: 'btitle', on: { click: c.open } }, c.title) : h('div', { class: 'btitle' }, c.title),
+    c.chip && h('span', { class: 'bchip ' + (c.chipCls || '') }, c.chip),
+    fileRow(files),
+    foot);
+}
+// Validate: post the list as a comment thread and send it to the Claude chat of this page; without that, copy it.
+async function validate(btn) {
+  const text = validateList(S.days, Object.values(S.items)), parts = splitParts(text);
+  const copy = async why => {
+    try { await navigator.clipboard.writeText(text); toast((why ? why + ' ' : '') + 'Copied. Paste it into the chat with Claude.'); }
+    catch { toast((why ? why + ' ' : '') + 'Could not copy the list.'); }
+  };
+  btn.disabled = true;
+  try {
+    const c = S.comments;
+    S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off';
+    if (S.canSend !== 'available') return await copy();
+    const anchor = await c.anchorFor(btn);
+    if (parts.length === 1) await c.sendToClaude({ anchor, text: parts[0] });
+    else {
+      // one thread: the first parts as comments, the last one sent to Claude, so Claude starts once
+      const { threadId } = await c.create({ anchor, text: parts[0] });
+      for (const p of parts.slice(1, -1)) await c.reply(threadId, p);
+      await c.sendToClaude({ threadId, text: parts[parts.length - 1] });
+    }
+    toast('Sent to Claude. The answer comes in the comment thread, from the chat that made this page. No answer? Ask in that chat: "validate my bookings".');
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'consent_required') toast('Not sent: allow this page to comment, then try again.');
+    else await copy(code === 'thread_limit' ? 'This page has too many comment threads.' : code === 'rate_limited' ? 'Too many requests just now.' : 'Could not send to Claude.');
+  } finally { btn.disabled = false; }
+}
+function viewDraft(main) {
+  const list = itemsOf(null);
+  main.append(h('p', { class: 'note' }, 'Ideas with no day yet. Play with them here: tap one to change it or put it on a day, or ask Claude for ideas.'));
+  if (S.canWrite) main.append(h('div', { class: 'grid draft-acts' },
+    h('button', { class: 'btn', on: { click: () => addItem(true) } }, '+ Add idea'),
+    S.sample && h('button', { class: 'btn primary', on: { click: askDrafts } }, 'Ask Claude')));
+  if (!list.length) main.append(h('p', { class: 'center' }, 'No ideas yet. Items you take off a day wait here too.'));
+  else main.append(h('div', { class: 'cards' }, list.map(it => h('article', { class: 'bc', style: `--cat:var(${CAT[it.category] || '--t-stay'})` },
+    h('div', { class: 'bkick' }, dur(it.durationMin || 0) + (it.cost ? ' · ' + it.cost : '')),
+    h('button', { class: 'btitle', on: { click: () => sheet(it.id) } }, it.title || 'Untitled'),
+    it.notes && h('div', { class: 'bkick' }, it.notes)))));
+}
+// Ask Claude about the drafts: Claude may add ideas or put drafts on days (draftOpsToChanges);
+// nothing is written until the traveller taps Apply.
+function askDrafts() {
+  const q = h('textarea', { placeholder: 'For example: 3 rainy-day ideas for Lisbon' });
+  const out = h('div', { class: 'ask-out', 'aria-live': 'polite' }), send = h('button', { class: 'btn primary' }, 'Ask');
+  send.addEventListener('click', async () => {
+    if (!q.value.trim()) return;
+    send.disabled = true; out.replaceChildren('Thinking…');
+    const data = { drafts: itemsOf(null).map(i => ({ id: i.id, title: i.title, durationMin: i.durationMin, notes: i.notes })),
+      days: dayIds().map(id => ({ id, title: dayDoc(id).title, base: dayDoc(id).base, items: mainOf(id).map(i => i.title) })), destination: S.meta && S.meta.destination };
+    const prompt = 'You help a traveller with the ideas list of a trip plan: ideas that have no day yet. Answer the request using the data below.\n' +
+      'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
+      '{"op":"add","title":"short name of a real place or activity","minutes":15-720,"notes":"one short line: why, and when it fits"}\n' +
+      '{"op":"day","id":"a draft id","day":"one of the day ids"} puts a draft at the end of that day.\n' +
+      'Do not change anything else. If nothing should change, return "ops": [].\n' +
+      'Request: ' + JSON.stringify(q.value.trim()) + '\nData: ' + JSON.stringify(data);
+    try {
+      const ans = await S.sample.json(prompt, { modelTier: 'default' });
+      const stamp = Date.now().toString(36);
+      const { changes, rejected } = draftOpsToChanges(ans && ans.ops, S.items, dayIds(), n => 'p' + stamp + n);
+      const say = c => c.patch.title ? 'add idea: ' + c.patch.title : 'put ' + (S.items[c.path.slice(6)]?.title || '') + ' on ' + dayLabel(c.patch.day);
+      out.replaceChildren(...[String((ans && ans.reply) || ''),
+        changes.length > 0 && h('ul', {}, changes.map(c => h('li', {}, say(c)))),
+        rejected.length > 0 && h('p', { class: 'note' }, rejected.length + ' suggested change' + (rejected.length > 1 ? 's were' : ' was') + ' left out: only ideas can change here.'),
+        changes.some(c => c.patch.day) && h('p', { class: 'note' }, 'Travel times on those days are re-estimated from the map.'),
+        changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the ideas', changes); } } }, 'Apply')].filter(Boolean));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
+      else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
+    } finally { send.disabled = false; }
+  });
+  openDlg(h('h2', {}, 'Ask Claude about ideas'), q, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Close'), send), out);
+  q.focus();
+}
+function render() {
+  if (dragging) { needRender = true; return; }
+  const main = $('main'), wrap = $('mapwrap'); main.replaceChildren(); mapDraw = null;
+  const msg = t => { main.append(h('p', { class: 'center' }, t)); wrap.hidden = true; $('tabs').hidden = true; };
+  if (S.noDb) { header(); return msg('Open this page in Claude, signed in, to see the plan.'); }
+  if (S.meta === undefined) { header(); return msg(S.slow ? 'The plan cannot be reached yet. Check the connection.' : 'Loading the plan…'); }
+  if (S.meta === null) { header(); return msg('No plan here yet. Ask Claude to plan the trip, and it fills this page.'); }
+  const ids = dayIds();
+  if (ids.length && (!S.day || !ids.includes(S.day))) { const t = iso(new Date()); S.day = ids.includes(t) ? t : ids[0]; }
+  if (!S.tab && ids.length) S.tab = defaultTab(iso(new Date()), ids);
+  $('tabs').hidden = false;
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'true' : 'false');
+  header();
+  wrap.hidden = S.tab !== 'days';
+  if (wrap.hidden) closeFull();
+  if (S.err) main.append(h('p', { class: 'note warn' }, S.err));
+  else if (S.slow && !(S.got.items && S.got.days)) main.append(h('p', { class: 'note warn' }, 'This may be out of date: the plan cannot be reached.'));
+  if (S.tab === 'days' && S.day) viewDay(main);
+  else if (S.tab === 'overview' || !S.tab) viewOverview(main);
+  else if (S.tab === 'book') viewBook(main);
+  else if (S.tab === 'draft') viewDraft(main);
+}
+function go(day) { location.hash = 'd-' + day; }
+function route() {
+  const hsh = location.hash.slice(1);
+  if (hsh.startsWith('d-')) { S.tab = 'days'; S.day = hsh.slice(2); }
+  else if (['overview', 'book', 'draft'].includes(hsh)) S.tab = hsh;
+  else if (hsh === 'trip' || hsh === 'tray') S.tab = hsh === 'trip' ? 'overview' : 'draft'; // old links
+  else S.tab = null;
+  render(); window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+function closeFull() { $('mapwrap').classList.remove('full'); document.body.classList.remove('mapfull'); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('mapwrap').classList.contains('full')) { closeFull(); render(); } });
+$('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; location.hash = t.dataset.tab === 'days' ? 'd-' + (S.day || '') : t.dataset.tab; });
+
+// ---------- reorder ----------
+function orderPatch(ids, id) {
+  const main = ids.filter(x => x !== id);
+  const k = ids.indexOf(id), before = S.items[main[k - 1]], after = S.items[main[k]];
+  // between the visible neighbours; extras and skipped items keep their own order
+  return nextOrder(before && before.order, after && after.order);
+}
+function startDrag(e, li) {
+  if (!S.canWrite || (e.button !== undefined && e.button !== 0)) return;
+  e.preventDefault();
+  const list = li.parentElement, handle = e.currentTarget;
+  handle.setPointerCapture(e.pointerId);
+  list.querySelectorAll('.leg').forEach(x => x.hidden = true);
+  li.classList.add('drag');
+  dragging = { li, list, y0: e.clientY, top0: li.offsetTop, id: li.dataset.id, from: [...list.querySelectorAll('li.it')].map(x => x.dataset.id) };
+  const move = ev => {
+    const D = dragging; if (!D) return;
+    const sibs = [...D.list.querySelectorAll('li.it')].filter(x => x !== D.li);
+    const y = ev.clientY;
+    const target = sibs.find(s => { const r = s.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+    if (target !== D.li.nextElementSibling) { D.list.insertBefore(D.li, target); relabel(); }
+    D.li.style.transform = `translateY(${ev.clientY - D.y0 - (D.li.offsetTop - D.top0)}px)`;
+    // shortcut: no auto-scroll while dragging; a day rarely has more items than fit on a phone screen. Add it if long days appear.
+  };
+  const up = () => {
+    const D = dragging; dragging = null;
+    handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+    D.li.classList.remove('drag'); D.li.style.transform = '';
+    const ids = [...D.list.querySelectorAll('li.it')].map(x => x.dataset.id);
+    if (ids.join() !== D.from.join()) act('Moved ' + S.items[D.id].title, [{ path: 'items/' + D.id, patch: { order: orderPatch(ids, D.id) } }]);
+    else render();
+    needRender = false;
+  };
+  handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+}
+function relabel() {
+  const ids = [...dragging.list.querySelectorAll('li.it')].map(x => x.dataset.id);
+  const items = ids.map(id => S.items[id]), rows = layoutDay(dayStart(dayDoc(S.day)), items, { sunset: dayDoc(S.day).sunset });
+  [...dragging.list.querySelectorAll('li.it')].forEach((li, i) => { li.querySelector('.t').textContent = timeLabel(rows[i], items[i]); li.querySelector('.ti').textContent = (i + 1) + '. ' + (items[i].title || 'Untitled'); });
+}
+function keyMove(e, id) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const ids = mainOf(S.day).map(i => i.id), k = ids.indexOf(id), j = k + (e.key === 'ArrowUp' ? -1 : 1);
+  if (j < 0 || j >= ids.length) return;
+  ids.splice(k, 1); ids.splice(j, 0, id);
+  act('Moved ' + S.items[id].title, [{ path: 'items/' + id, patch: { order: orderPatch(ids, id) } }]);
+  requestAnimationFrame(() => document.querySelector(`#it-${CSS.escape(id)} .handle`)?.focus());
+}
+
+// ---------- dialogs ----------
+const dlg = $('dlg');
+// Every dialog gets a header: its title and a close X. A leading h2 becomes the title.
+function openDlg(...kids) {
+  kids = kids.flat().filter(Boolean);
+  const title = kids[0] && kids[0].tagName === 'H2' ? kids.shift() : h('h2', {}, '');
+  title.id = 'dlg-title';
+  dlg.setAttribute('aria-labelledby', 'dlg-title');
+  dlg.replaceChildren(h('div', { class: 'dlg-head' }, title, h('button', { class: 'dlg-x', 'aria-label': 'Close', on: { click: () => dlg.close() } }, '×')), ...kids);
+  // focus the sheet, not its first control, so no keyboard pops up and no ring shows on open
+  if (!dlg.open) { dlg.showModal(); dlg.tabIndex = -1; dlg.focus(); }
+}
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+function ask(text, yes) {
+  return new Promise(res => openDlg(h('h2', {}, 'Are you sure?'), h('p', {}, text), h('div', { class: 'grid' },
+    h('button', { class: 'btn', on: { click: () => { dlg.close(); res(false); } } }, 'Cancel'),
+    h('button', { class: 'btn primary', on: { click: () => { dlg.close(); res(true); } } }, yes))));
+}
+function moveTo(id, day) {
+  const last = itemsOf(day || null).filter(i => i.id !== id).pop();
+  act((day ? 'Moved to ' + dayLabel(day) : 'Moved to Draft'), [{ path: 'items/' + id, patch: { day: day || null, order: nextOrder(last && last.order) } }]);
+}
+function sheet(id) {
+  const it = S.items[id]; if (!it) return;
+  const info = [
+    it.reason && h('p', {}, it.reason),
+    h('p', { class: 'meta' }, [it.category, it.cost, it.travelText && 'Getting there: ' + it.travelText].filter(Boolean).join(' · ')),
+    it.booking && h('p', {}, h('span', { class: 'lbl' }, 'Booking'), it.booking + (it.bookBy ? ' · by ' + (/^\d{4}-\d\d-\d\d$/.test(it.bookBy) ? dayLabel(it.bookBy) : it.bookBy) : ''), safe(it.bookingUrl) ? ' · ' : '', safe(it.bookingUrl) && h('a', { href: it.bookingUrl, target: '_blank', rel: 'noopener' }, 'Book ↗')),
+    safe(it.confirmUrl) && h('p', {}, h('span', { class: 'lbl' }, 'Your booking'), h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener' }, 'Open ↗')),
+    fileRow(it.files || []),
+    it.backup && h('p', {}, h('span', { class: 'lbl' }, 'If closed, wet or late'), it.backup),
+    it.lastStart && h('p', {}, h('span', { class: 'lbl' }, 'Last entry'), it.lastStart),
+    it.notes && h('p', {}, h('span', { class: 'lbl' }, 'Notes'), it.notes),
+    (placed(it) || it.mapsQuery) && h('p', {}, h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placed(it) ? it.lat + ',' + it.lng : it.mapsQuery), target: '_blank', rel: 'noopener' }, 'Open in Google Maps ↗')),
+  ];
+  if (!S.canWrite) return openDlg(h('h2', {}, it.title), info);
+  const p = 'items/' + id;
+  const title = h('input', { value: it.title || '', 'aria-label': 'Name' });
+  title.addEventListener('change', () => { if (title.value.trim() && title.value !== it.title) act('Renamed', [{ path: p, patch: { title: title.value.trim() } }]); });
+  const durTxt = h('span', {}, it.durationMin ? dur(it.durationMin) : 'Not set');
+  const setDur = d => { const v = Math.max(15, (S.items[id].durationMin || 0) + d); act('Duration ' + dur(v), [{ path: p, patch: { durationMin: v } }]); durTxt.textContent = dur(v); };
+  const fixed = h('input', { type: 'time', value: it.fixedTime || '', step: 300 });
+  fixed.addEventListener('change', () => act(fixed.value ? 'Fixed at ' + fixed.value : 'Time no longer fixed', [{ path: p, patch: { fixedTime: fixed.value || null } }]));
+  const notBefore = h('input', { type: 'time', value: it.notBefore || '', step: 300 });
+  notBefore.addEventListener('change', () => act(notBefore.value ? 'Not before ' + notBefore.value : 'No earliest time', [{ path: p, patch: { notBefore: notBefore.value || null } }]));
+  const sel = h('select', { 'aria-label': 'Day' }, dayIds().map(d => h('option', { value: d, selected: d === it.day }, dayLabel(d))), h('option', { value: '', selected: !it.day }, 'Draft'));
+  sel.addEventListener('change', async () => {
+    const to = sel.value || null; if (to === (it.day ?? null)) return;
+    if (it.fixedTime && it.day && !(await ask(`${it.title} is fixed at ${it.fixedTime} on ${dayLabel(it.day)}. A booking may not move with it.`, 'Move it'))) return;
+    dlg.close(); moveTo(id, to);
+  });
+  const btn = (label, f, cls) => h('button', { class: 'btn' + (cls ? ' ' + cls : ''), on: { click: () => { dlg.close(); f(); } } }, label);
+  // edits save as they happen; Save only commits the field being typed in, then closes
+  const save = () => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); dlg.close(); };
+  openDlg(h('h2', {}, it.title || 'Untitled'), h('p', { class: 'saved-note' }, 'Changes save as you go. Undo is in the message at the bottom.'),
+    S.sample && h('button', { class: 'btn ask-item', on: { click: () => askItem(id) } }, '✨ Ask Claude to change this'), info,
+    h('label', {}, 'Name'), title,
+    h('label', {}, 'How long'),
+    h('div', { class: 'dur' }, h('button', { class: 'btn', 'aria-label': 'Shorter by 15 minutes', on: { click: () => setDur(-15) } }, '−15'), durTxt, h('button', { class: 'btn', 'aria-label': 'Longer by 15 minutes', on: { click: () => setDur(15) } }, '+15')),
+    h('label', {}, 'Fixed time'), fixed, h('p', { class: 'note' }, 'For a booking or timed entry. Leave empty and it moves with the day.'),
+    !it.fixedTime && h('label', {}, 'Not before'), !it.fixedTime && notBefore, !it.fixedTime && h('p', { class: 'note' }, 'For meals or sunset. Leave empty to start as early as the day allows.'),
+    h('label', {}, 'Day'), sel,
+    h('label', {}, 'Your booking link'), linkBox(it.confirmUrl, 'Your booking link', u => saveItemUrl(it, u)),
+    h('div', { class: 'grid' },
+      btn(it.status === 'done' ? 'Not done' : 'Mark done ✓', () => act(it.status === 'done' ? 'Marked not done' : 'Done', [{ path: p, patch: { status: it.status === 'done' ? 'planned' : 'done' } }])),
+      btn(it.status === 'skipped' ? 'Restore' : 'Skip', () => act(it.status === 'skipped' ? 'Restored' : 'Skipped', [{ path: p, patch: { status: it.status === 'skipped' ? 'planned' : 'skipped' } }])),
+      btn(it.kind === 'extra' ? 'Add to the day' : 'Make it an extra', () => act(it.kind === 'extra' ? 'Added to the day' : 'Now an extra', [{ path: p, patch: { kind: it.kind === 'extra' ? 'main' : 'extra', order: it.kind === 'extra' ? nextOrder(mainOf(it.day).pop()?.order) : it.order } }])),
+      it.day && btn(it.plan === 'backup' ? 'Move to main plan' : 'Move to backup plan', () => act(it.plan === 'backup' ? 'Moved to the main plan' : 'Moved to the backup plan', [{ path: p, patch: { plan: it.plan === 'backup' ? null : 'backup' } }])),
+      false),
+    h('div', { class: 'danger-zone' }, h('button', { class: 'btn danger', on: { click: async () => { if (await ask('Delete ' + (it.title || 'this item') + ' from the plan?', 'Delete')) act('Deleted ' + it.title, [{ path: p, patch: null }]); } } }, 'Delete item')),
+    h('div', { class: 'dlg-foot' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save')));
+}
+function addItem(draft) {
+  const t = h('input', { 'aria-label': 'What', placeholder: 'What' }), d = h('input', { type: 'number', min: 15, step: 15, value: 60, 'aria-label': 'Minutes' });
+  const ok = () => {
+    const title = t.value.trim(); if (!title) return t.focus();
+    const id = 'p' + Date.now().toString(36);
+    dlg.close();
+    act('Added ' + title, [{ path: 'items/' + id, patch: draft ? { title, durationMin: Math.max(15, +d.value || 60), day: null, order: nextOrder(itemsOf(null).pop()?.order), kind: 'main', status: 'planned', category: 'Activity' }
+      : { title, durationMin: Math.max(15, +d.value || 60), day: S.day, order: nextOrder(mainOf(S.day).pop()?.order), kind: 'main', status: 'planned', category: 'Activity', ...(dayDoc(S.day).usePlan === 'backup' ? { plan: 'backup' } : {}) } }]);
+  };
+  openDlg(h('h2', {}, draft ? 'Add an idea' : 'Add an item'), h('label', {}, 'What'), t, h('label', {}, 'Minutes'), d, h('p', { class: 'note' }, 'Ask Claude to fill in travel, cost and the map.'), h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: ok } }, 'Add')));
+  t.focus();
+}
+// Ask Claude from the page: Claude proposes changes as ops, the page checks them (opsToChanges) and shows
+// them; nothing is written until the traveller taps Apply. Changed legs are re-estimated from the map (autoRoute).
+function askClaude() {
+  const q = h('textarea', { placeholder: 'For example: it is raining, swap the walk for something indoors' });
+  const out = h('div', { class: 'ask-out', 'aria-live': 'polite' });
+  const send = h('button', { class: 'btn primary' }, 'Ask');
+  const day = S.day;
+  send.addEventListener('click', async () => {
+    if (!q.value.trim()) return;
+    send.disabled = true; out.replaceChildren('Thinking…');
+    const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
+    const d = dayDoc(day), { m, rows } = layoutOf(day);
+    const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
+      plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
+      extrasAndSkipped: planOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
+    const prompt = 'You help a traveller change one day of a trip plan. Answer the request using the data below. Change the plan to do what the traveller asks: do not only explain. A new item must be a real, specific place or task.\n' +
+      'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
+      '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
+      '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
+      '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
+      '{"op":"add","after":"id of the item it follows, or start","title":"short name","minutes":5-720,"category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" (optional),"place":"Google Maps search (optional)","notes":"one short line"}\n' +
+      '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"..."} with only the fields that change (booked or fixed items: notes only)\n' +
+      'New items are not in the order op: place them with "after".\n' +
+      'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
+      'Request: ' + JSON.stringify(q.value.trim()) + '\nData: ' + JSON.stringify(data);
+    try {
+      const ans = await S.sample.json(prompt, { modelTier: 'default' });
+      // an order op checks against the items that stay main after the other ops
+      // the other plan of this day is out of reach
+      const vis = Object.fromEntries(Object.entries(S.items).filter(([, v]) => v.day !== day || inPlan(v, dayDoc(day).usePlan)));
+      const after = Object.fromEntries(Object.entries(vis).map(([k, v]) => [k, { ...v }]));
+      const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
+      for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
+      const isNew = o => o && (o.op === 'add' || o.op === 'edit');
+      const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order' && !isNew(o)), vis, dayIds());
+      const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
+      const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
+      const plan = dayDoc(day).usePlan === 'backup' ? 'backup' : 'main';
+      for (const o of ops.filter(o => o && o.op === 'edit')) {
+        const it = vis[o.id];
+        if (!it || it.day !== day) { bad.push(o); continue; }
+        const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected);
+      }
+      // new items go after the item named in "after", in the order the other ops leave the day
+      const ord2 = Object.fromEntries(planOf(day).map(i => [i.id, i.order || 0]));
+      for (const c of all) if (c.patch.order !== undefined && c.path.slice(6) in ord2) ord2[c.path.slice(6)] = c.patch.order;
+      const stamp = Date.now().toString(36);
+      const chain = {}; // several adds after the same item keep Claude's order
+      ops.filter(o => o && o.op === 'add').forEach((o, n) => {
+        const patch = addOpToPatch(o, day, plan); if (!patch) return bad.push(o);
+        const key = String(o.after), at = chain[key] || o.after;
+        const vals = Object.values(ord2), lo = at === 'start' ? undefined : at in ord2 ? ord2[at] : Math.max(0, ...vals);
+        const hiList = vals.filter(v => lo === undefined || v > lo), hi = hiList.length ? Math.min(...hiList) : undefined;
+        const id = 'p' + stamp + n; patch.order = nextOrder(lo, hi); ord2[id] = patch.order; chain[key] = id;
+        all.push({ path: 'items/' + id, patch });
+      });
+      const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
+      const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
+      const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type' };
+      const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '') : Object.entries(c.patch).filter(([k]) => !['lat', 'lng'].includes(k)).map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : k === 'order' ? 'move ' + name(c) : k === 'status' ? (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + name(c) : k === 'kind' ? name(c) + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item') : k === 'durationMin' ? name(c) + ': ' + dur(v) : k === 'day' ? 'move ' + name(c) + ' to ' + (v ? dayLabel(v) : 'Draft') : name(c) + ': not before ' + (v || 'any time')).join(', ');
+      out.replaceChildren(...[String((ans && ans.reply) || ''),
+        all.length > 0 && h('ul', {}, [...new Set(all.map(say))].map(t => h('li', {}, t))),
+        bad.length > 0 && h('p', { class: 'note' }, bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.'),
+        fixedMoved && h('p', { class: 'note' }, 'This moves a booked item. Check the booking first.'),
+        all.length > 0 && h('p', { class: 'note' }, 'Travel times are re-estimated from the map when you apply.'),
+        all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply')].filter(Boolean)); // a false would print as text
+    } catch (e) {
+      if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
+      else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
+    } finally { send.disabled = false; }
+  });
+  openDlg(h('h2', {}, 'Ask Claude about ' + dayLabel(day)), q, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Close'), send), out);
+  q.focus();
+}
+// Ask Claude about one item (itemOpsToChanges); nothing is written until the traveller taps Apply.
+function askItem(id) {
+  const it = S.items[id]; if (!it) return;
+  const q = h('textarea', { placeholder: 'For example: cheaper, or something quicker' });
+  const out = h('div', { class: 'ask-out', 'aria-live': 'polite' }), send = h('button', { class: 'btn primary' }, 'Ask');
+  send.addEventListener('click', async () => {
+    if (!q.value.trim()) return;
+    send.disabled = true; out.replaceChildren('Thinking…');
+    const m = S.meta || {}, d = it.day ? dayDoc(it.day) : {};
+    let around = [];
+    if (it.day) { const { m: list, rows } = layoutOf(it.day); around = list.map((x, i) => ({ title: x.title, start: fmt(rows[i].start), end: fmt(rows[i].end), travelText: x.travelText, thisOne: x.id === id || undefined })); }
+    const data = { trip: { destination: m.destination, travellers: m.travellers, budgetStyle: m.budgetStyle, preferences: m.preferences, currency: m.currency },
+      item: { title: it.title, category: it.category, durationMin: it.durationMin, fixedTime: it.fixedTime, notBefore: it.notBefore, booking: it.booking, cost: it.cost, reason: it.reason, notes: it.notes, place: it.mapsQuery, travelText: it.travelText },
+      day: it.day ? { date: it.day, title: d.title, base: d.base, route: d.routeText, sunset: d.sunset, plan: around } : null };
+    const locked = it.fixedTime || it.booking === 'Booked';
+    const prompt = 'You help a traveller change one item of a trip plan. Fit the trip\'s budget style and preferences, and the day around the item: ' +
+      'where the traveller is just before and just after, and the time they have. Suggest a real, specific option (a named shop, cafe or place near the route), not a generic one.\n' +
+      'Return JSON: {"reply": "1-3 short plain sentences for the traveller: what you suggest and why", "ops": [...]}. Allowed ops:\n' +
+      (locked ? 'This item is booked or at a fixed time: only {"op":"edit","notes":"..."} or {"op":"status","status":"skipped"}.\n'
+        : '{"op":"edit","title":"short name","minutes":5-720,"notes":"one short line: what to do","cost":"price per person, local currency","place":"Google Maps search for the place","category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" or null} with only the fields that change\n{"op":"status","status":"skipped"}\n') +
+      'If nothing should change, return "ops": [].\nRequest: ' + JSON.stringify(q.value.trim()) + '\nData: ' + JSON.stringify(data);
+    try {
+      const ans = await S.sample.json(prompt, { modelTier: 'default' });
+      const { changes, rejected } = itemOpsToChanges(ans && ans.ops, it);
+      const LBL = { title: 'Name', durationMin: 'Time', notes: 'Notes', cost: 'Cost', mapsQuery: 'Place', category: 'Type', notBefore: 'Not before', status: 'Status' };
+      const show = (k, v) => k === 'durationMin' ? dur(v) : k === 'status' ? (v === 'skipped' ? 'skipped' : 'planned') : v === null ? 'any time' : String(v);
+      const rows = changes.length ? Object.entries(changes[0].patch).filter(([k]) => LBL[k]) : [];
+      out.replaceChildren(...[String((ans && ans.reply) || ''),
+        rows.length > 0 && h('ul', {}, rows.map(([k, v]) => h('li', {}, h('b', {}, LBL[k] + ': '), show(k, v)))),
+        rejected.length > 0 && h('p', { class: 'note' }, locked ? 'This item is booked, so only its notes can change here.' : 'Part of the answer did not fit the plan and was left out.'),
+        changes.length > 0 && changes[0].patch.title && h('p', { class: 'note' }, 'The new place has no map point yet: ask Claude in chat to add it.'),
+        changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed ' + (it.title || 'the item'), changes); } } }, 'Apply')].filter(Boolean));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
+      else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
+    } finally { send.disabled = false; }
+  });
+  openDlg(h('h2', {}, 'Ask Claude about ' + (it.title || 'this item')), q, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => sheet(id) } }, 'Back'), send), out);
+  q.focus();
+}
+function editStart() {
+  const d = dayDoc(S.day), key = d.usePlan === 'backup' ? 'backupStart' : 'start', cur = dayStart(d), inp = h('input', { type: 'time', value: cur, step: 300 });
+  openDlg(h('h2', {}, key === 'start' ? 'Day starts at' : 'Backup plan starts at'), inp, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
+    h('button', { class: 'btn primary', on: { click: () => { dlg.close(); if (inp.value && inp.value !== cur) act('Starts ' + inp.value, [{ path: 'days/' + S.day, patch: { [key]: inp.value } }]); } } }, 'Save')));
+  inp.focus();
+}
+
+// ---------- data ----------
+function got(k, snap) {
+  if (!snap.metadata.fromCache) S.got[k] = true;
+  if (S.got.meta && S.got.days && S.got.items) { S.slow = false; clearTimeout(slowTimer); }
+  render();
+}
+const slowTimer = setTimeout(() => { S.slow = true; render(); }, 10000);
+const onErr = e => { clearTimeout(slowTimer); S.err = e && e.code === 'revoked' ? 'This page lost its connection to the plan. Reload to try again.' : 'The plan could not be loaded fully.'; if (e && e.code === 'revoked') S.canWrite = false; if (S.meta === undefined) S.meta = null; render(); };
+route();
+(async () => {
+  const use = window.claude && window.claude.use;
+  const db = use ? await window.claude.use('db') : null;
+  if (!db) { clearTimeout(slowTimer); S.noDb = true; render(); return; }
+  S.db = db;
+  const user = await window.claude.use('user');
+  window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
+  window.claude.use('assets').then(x => { S.assets = x; if (x) render(); }).catch(() => {});
+  window.claude.use('comments').then(async c => { S.comments = c; S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off'; render(); }).catch(() => {});
+  if (user) { try { if (await user.can('data.write') === false) S.canWrite = false; } catch (e) { /* unknown: keep inputs, a rejected write turns them off */ } }
+  db.doc('trip/meta').onSnapshot(s => { S.meta = s.exists ? s.data() : null; got('meta', s); }, onErr);
+  db.collection('days').onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); got('days', q); }, onErr);
+  db.collection('items').onSnapshot(q => { S.items = Object.fromEntries(q.docs.map(d => [d.id, { ...d.data(), id: d.id }])); got('items', q); }, onErr);
+})();
+}
+</script>
+</body>
+</html>
