@@ -23,7 +23,7 @@ Compare today's date with the trip dates. Then use one mode:
 - **On the trip:** today is a trip date. Use section 7. Do not show the full plan again.
 - **After the trip:** do not plan. Answer the question.
 
-If a trip page exists (section 8), the trip page is the plan. Read its data first. To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
+If a trip page exists (section 8), the trip page is the plan. Read only the part of it that the request needs (reference, "Read only what changes"). To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If no plan exists, make a plan with sections 1 to 5.
 
 ## 1. Intake
 
@@ -470,7 +470,7 @@ The page is done when the check prints OK, the counts match, and each day has a 
 
 ### Estimated routes
 
-After the traveller changes a day, the page re-estimates the travel of that day from the map and marks the estimates "≈". Each time you read the trip, replace every "≈" leg and route with Google Maps times (reference, "Travel times"). Then tell the traveller which days you rechecked.
+After the traveller changes a day, the page re-estimates the travel of that day from the map and marks the estimates "≈". When you read a day for a change, replace its "≈" legs over 2 km with Google Maps times (reference, "Travel times"). Then tell the traveller which days you rechecked.
 
 ### The trip's chat
 
@@ -500,7 +500,7 @@ Never make a second page for the same trip. Change the data of the page that exi
 
 The Bookings tab has a "Validate with Claude" button. The button posts a comment thread on the page that starts with "Validate these bookings against the trip plan". The thread has one line for each booking: the title, the plan's date and time, the stay that night, the traveller's link, and the ids of the files that the traveller attached. When the thread comes to you:
 
-1. Read the plan from the page's database.
+1. Read the booked items from the page's database (reference, "Read only what changes"), and the days of those items.
 2. Read each file with your asset read tool (`read_asset`, with the id). Open a public link. A link to the traveller's own order is private (the link holds an order token, such as `order?x=...`). Open a private link only with a browser that you control. Never send a private link to an outside fetch or scrape service, unless the traveller says yes. If you cannot read a link, say so, and ask for a screenshot.
 3. Compare the date, the time and the place on the booking with the plan. Check the exact start (a 09:20 flight is not 09:00), the end (train arrival), the place (terminal, desk, car park, entrance), and rules that change the day: arrive early, no late entry, a shuttle bus, opening hours, luggage.
 4. Reply in the thread with one line for each booking: ✅ when it matches, or ❌ and what does not match (example: "❌ Tram tour: booking is 11:30, plan has 11:00").

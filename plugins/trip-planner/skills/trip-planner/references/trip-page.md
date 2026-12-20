@@ -124,16 +124,27 @@ Look up Google Maps times only for drives, taxis, transit and walks over 2 km. O
 
 A walk of 2 km or less needs no lookup: estimate it at 4 km/h along the straight line plus 30%, round up to 5 minutes, and start its `travelText` with "≈" (example: "≈ Walk 10 min").
 
-When the traveller changes a day on the page, the page re-estimates the changed legs from the map. Their `travelText` starts with "≈", and the day's `routeText` ends with "≈ times from the map". Each time you work on the trip, find those days and put in Google Maps times (above), in the same route format.
+When the traveller changes a day on the page, the page re-estimates the changed legs from the map. Their `travelText` starts with "≈", and the day's `routeText` ends with "≈ times from the map". When you read such a day for a change, put in Google Maps times (above) for its legs over 2 km, in the same route format.
+
+## Read only what changes
+
+A change needs only the documents it touches. Do not read the whole trip.
+
+- One item: `db_get` `items/<id>`. The request from the page names the item or day after "About:".
+- One day: `db_get` `days/<date>`, and `db_query` `items` with `where` `{"day": "<date>"}`. Also read the last item of the day before only when the first leg changes.
+- Bookings: `db_query` `items` with `where` `{"booking": "Booked"}`.
+- The whole trip: read `trip/meta`, `days` and `items` only for a question about the whole trip, or a change on 3 or more days.
+
+Never read the day maps or `index.html` for a change to the plan. Read the template only to improve the page itself.
 
 ## Change the plan
 
 The traveller can change the page at any time. The page is always correct.
 
-1. Read the documents that you change. Every write to a document that exists needs its version from your read. If the db refuses the write, the traveller changed the document. Read the document again, and make your change on the new data.
+1. Read the documents that you change (above). Every write to a document that exists needs its version from your read. If the db refuses the write, the traveller changed the document. Read the document again, and make your change on the new data.
 2. Write only the documents that change. Use `merge` and set `updatedBy` to "claude".
 3. If the order of a day changed, check the journeys again from the new previous item. Set `travelMin`, `travelMode`, `travelText` and `travelFrom` again. Write the day's `routeText` and `dayCostText` again, with `updatedBy: "claude"`. The page then removes "recheck".
 4. To move an item to another day, set `day` and an `order` after the last item of that day.
 5. If a day now has a place outside its map, make that day's map again (Day maps, above).
 
-Changes from the page's "Quick change here" have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
+Changes from the page's "Quick change here" have `updatedBy: "page"` and no new travel times. When you next read such a day, recheck it as in step 3.
