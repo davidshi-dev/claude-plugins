@@ -31,6 +31,8 @@ Use the facts that the conversation or memory gives. Do not ask for them again.
 
 Get these facts before you plan:
 
+- If the trip is a package, a tour or an activity at one resort: the package or the resort. Research it first (section 1, "Activity trips" and "Package trips"). Then ask only for the facts that it does not give.
+
 - Destinations, dates, flight times and airports. A morning arrival and an evening arrival give different first days.
 - Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
 - Travellers: the number of people, the ages of children, and mobility limits.
@@ -56,6 +58,17 @@ What the traveller asks for always replaces a default. Example: "quiet evenings"
 - Equipment hire: where, the price, and the best time to collect it. If the shop lets you collect the evening before at no extra charge, plan that.
 - Passes: what each person needs, how to collect or redeem it, and the cheapest valid combination. If the access depends on the pass type (example: full pass or local pass), ask the traveller which type they have.
 - Lessons: the days they run and the booking lead times. Compare group and private lessons by the price for each person. If the traveller states a preference, follow it. If not, recommend the cheaper option for each person. If no group fits the dates, say so and give the cheapest other option.
+
+Research the activity area one time, not each day. The activity days use the same shape: the activity, lunch at the area, and the evening. Plan each day in detail only where it is different: the arrival and last days, a lesson day, a rest day, and the bad-weather swap.
+
+**Package trips.** If a tour, cruise or package holiday fixes most days, ask for the package's itinerary (a link, a PDF or the operator and tour name). Do not plan those days again. Find the itinerary on the operator's site, and put its days in the plan as fixed items, with the meeting points and times. Then plan only these parts:
+
+- The free days, free afternoons and evenings that the package leaves open.
+- The days before and after the package, and the journeys to the first meeting point and from the last one.
+- What the package does not include: meals, optional excursions and their prices, tips, and local transport.
+- The bookings that the traveller must make: optional excursions with a lead time, and the extra nights.
+
+If the itinerary does not give a time, use the operator's typical time and mark it as an estimate. Do not add sightseeing to a package day, unless the package leaves free time on that day.
 
 If a unique item is past a mobility limit, show the item as an option with an easier alternative. Do not make the item a main item.
 
