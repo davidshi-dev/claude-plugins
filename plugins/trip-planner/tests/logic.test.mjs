@@ -537,15 +537,6 @@ test('chatScope: an item, an open day, the ideas, else the whole trip', () => {
   assert.deepEqual(plain(L.chatScope('overview', null)), { kind: 'trip' });
 });
 
-test('chatMessages starts and ends on the traveller and joins turns in a row', () => {
-  assert.deepEqual(plain(L.chatMessages([], 'P')), [{ role: 'user', content: 'P' }]);
-  const hist = [{ role: 'assistant', content: 'hi' }, { role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }, { role: 'assistant', content: '' }];
-  assert.deepEqual(plain(L.chatMessages(hist, 'P')), [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c\n\nP' }]);
-  const long = Array.from({ length: 30 }, (_, n) => ({ role: n % 2 ? 'assistant' : 'user', content: String(n) }));
-  const out = L.chatMessages(long, 'P', 4);
-  assert.deepEqual(plain(out), [{ role: 'user', content: '26' }, { role: 'assistant', content: '27' }, { role: 'user', content: '28' }, { role: 'assistant', content: '29' }, { role: 'user', content: 'P' }]);
-});
-
 test('editPatch: one field of the item sheet, refused when it does not fit, null when nothing changes', () => {
   const it = { title: 'Museum', durationMin: 60, notes: 'Free', fixedTime: '10:00' };
   assert.deepEqual(plain(L.editPatch(it, 'title', ' Castle ')), { title: 'Castle' });

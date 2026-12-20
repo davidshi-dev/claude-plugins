@@ -15,9 +15,9 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `firstDate`, `numDays` | The first trip date and the number of days |
 | `currency`, `homeCurrency` | Example: "GBP", "EUR" |
 | `travellers` | Short text. Example: "2 adults" |
-| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". The page's Ask Claude chat uses it for an item |
+| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". The page's "Quick change here" uses it for an item |
 | `preferences` | One short line of what the traveller likes and avoids. Example: "Picnics over sit-down lunches; no early starts" |
-| `pageUrl` | The page's own claude.ai link, from the publish result. The Ask Claude chat's "Continue in a full Claude chat" link puts it in the new chat's first message, so that chat can find the page |
+| `pageUrl` | The page's own claude.ai link, from the publish result. "Ask in chat" puts it in a new chat's first message, so that chat can find the page |
 
 **`days/<YYYY-MM-DD>`** (one document for each day)
 
@@ -72,7 +72,10 @@ The page has four tabs:
 - **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link and files. "+ Link or file" opens a box that takes a pasted link or a pasted screenshot, and a button to attach a photo or PDF. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
 - **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and Ask Claude adds ideas or puts them on days.
 
-On every tab, a "✨ Ask Claude" button in the corner opens one chat. The chat is about the open day, the item it was opened from, the ideas (Draft tab) or the whole trip, and the traveller can change that at the top. Claude's changes show as a list with Apply; nothing changes before Apply, and Undo takes a change back. The chat also has "Validate my bookings" and a link to continue in a full Claude chat.
+On every tab, a "✨ Ask Claude" button in the corner opens a request box about the open day, the item it was opened from, the ideas (Draft tab) or the whole trip. It has two buttons:
+
+- **Ask in chat:** sends the request to the trip's Claude chat as a comment thread, when the page has a chat that answers. Otherwise it starts a new Claude chat whose first message has the page's link and the request (on iPhone it copies that message to paste). See the skill, "The trip's chat".
+- **Quick change here:** asks Claude on the page for one small change. Claude's changes show as a list with Apply; nothing changes before Apply, and Undo takes a change back. It has no memory between requests.
 
 The item sheet opens from an item on the Days tab, the Bookings tab or the Draft tab. It shows:
 
@@ -89,7 +92,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its Ask Claude chat. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you, and lets the page answer a comment that the traveller sends to Claude, about the open day or else the whole trip: the page applies a small change itself, with Undo, and shows it in the chat. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page "Quick change here". `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button and "Ask in chat" send requests to you, and lets the page answer a comment that the traveller sends to Claude, about the open day or else the whole trip: the page applies a small change itself, with Undo, and shows it in the chat. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
 3. Write `trip/meta` with `pageUrl` set to the link from step 1, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).
@@ -132,7 +135,7 @@ The traveller can change the page at any time. The page is always correct.
 4. To move an item to another day, set `day` and an `order` after the last item of that day.
 5. If a day now has a place outside its map, make that day's map again (Day maps, above).
 
-Changes from the page's Ask Claude chat have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
+Changes from the page's "Quick change here" have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
 
 ## Convert a trip sheet
 

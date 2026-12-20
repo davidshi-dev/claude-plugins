@@ -33,13 +33,33 @@ Do these steps in order. Do not stop to show drafts.
 4. **Publish** `assets/trip-page.html` unchanged. Never edit the file, restyle it or add trip text to it. Then declare the capabilities. Then write the documents from `trip.json`.
 5. **Make the day maps** and publish them.
 6. **Read the data back** and count the days and items.
-7. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller that this chat answers "Validate with Claude". For a page made in Claude Code, see "Validate bookings". Tell the traveller that small changes work from the page itself: the "✨ Ask Claude" button in the corner of every tab, or a comment sent to Claude. The chat's "Continue in a full Claude chat" link starts a chat about the trip.
+7. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller that this chat answers "Validate with Claude". For a page made in Claude Code, see "Validate bookings". Tell the traveller that this chat is the trip's chat: "✨ Ask Claude", then "Ask in chat", on any tab sends a request here. "Quick change here" does one small change on the page itself.
 
 The page is done when the check prints OK, the counts match, and each day has a map.
 
 ## Estimated routes
 
 After the traveller changes a day, the page re-estimates the travel of that day from the map and marks the estimates "≈". Each time you read the trip, replace every "≈" leg and route with Google Maps times (reference, "Travel times"). Then tell the traveller which days you rechecked.
+
+## The trip's chat
+
+Make the page in the chat that the traveller will keep using for the trip: a chat in the Claude app, or a cloud session. That chat is the page's chat. The traveller makes most changes after the page is made there:
+
+- On the page, "✨ Ask Claude", then "Ask in chat", sends the request to this chat as a comment thread. The thread starts with the request and ends with "(About: …)": the day, item, ideas or whole trip that the traveller had open. Make the change in the page's data, then reply in the thread with what changed.
+- A comment that the traveller sends to Claude goes first to the page: the page makes a small change to the open day itself. Anything else comes to this chat.
+- "Quick change here" asks Claude on the page itself for one small change, with Apply and Undo. It has no memory and does not reach this chat.
+
+A page made in Claude Code on a computer has no chat that answers. There, "Ask in chat" starts a new Claude chat whose first message has the page's link (`pageUrl`) and the request. In such a chat, open the page from the link, read its data and make the change.
+
+## Improve the page itself
+
+A request can be about the page itself and not about the trip: the layout, a control, the wording, a bug. Such a change helps every trip, so do it in the template and offer it to the marketplace:
+
+1. Change a copy of `assets/trip-page.html`. Put no trip data in the file: no names, places, links, booking references or dates of this trip. Run the plugin's tests (`node --test tests/*.test.mjs`). Publish the file to this page, and check it on a phone-width screen.
+2. Raise a pull request on the marketplace repository `davidshi-dev/claude-plugins`, with your GitHub tool (`gh` in Claude Code, or a GitHub connector). Use a new branch. Change `plugins/trip-planner/skills/trip-page/assets/trip-page.html`, add a test for new logic, and add 1 to the patch number of the version in `plugins/trip-planner/.claude-plugin/plugin.json`. Describe what the traveller saw and what changed. Put no trip data in the pull request.
+3. Give the traveller the pull request link. If you cannot raise it (no GitHub access), say so, and give a short description of the change that the traveller can send to the plugin's author.
+
+Never merge the pull request yourself.
 
 ## One page for each trip
 
