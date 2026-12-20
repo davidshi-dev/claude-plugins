@@ -157,6 +157,7 @@ dialog .bfiles{margin:6px 0}
 .plans button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .plans .bk-btn[aria-pressed=true]{background:var(--accent);color:#fff}
 .plan-when{font-size:14px;color:var(--soft);margin:0 4px 6px}.plan-when.on{color:var(--accent);font-weight:700}
+.chat-row{margin:18px 0}.chat-row h3{margin:0 0 4px}.chat-row .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.chat-row a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.chat-row a.btn.primary{color:var(--deep-ink)}.chat-row .linkbox{width:100%}
 .ov-hero{background:var(--deep);color:var(--deep-ink);border-radius:20px;padding:20px 18px 16px;margin:4px 0 4px}
 .ov-kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
 .ov-hero h2{font-size:34px;margin:4px 0 6px}
@@ -1081,6 +1082,36 @@ function viewOverview(main) {
         d.highlights.length > 0 && h('div', { class: 'hl' }, d.highlights.map(x => h('span', {}, x.time && h('b', {}, x.time), x.title))),
         h('div', { class: 'badges' }, d.backup && h('span', { class: 'bchip ok' }, 'Backup ready'), d.open > 0 && h('span', { class: 'bchip urgent' }, d.open + ' to book'))));
   })));
+  main.append(chatRow(m));
+}
+// Chat with Claude: a new chat starts with the page's name and link; a saved chat link reopens that chat.
+function chatRow(m) {
+  const ask = 'Help me change my trip plan "' + (m.title || m.destination || 'trip') + '"' + (safe(m.pageUrl) ? ' (' + m.pageUrl + ')' : '') +
+    '. Use the trip-planner skill: read and change the plan in the page data.';
+  const web = 'https://claude.ai/new?q=' + encodeURIComponent(ask);
+  // the Claude app's own scheme: a claude.ai link tapped inside claude.ai stays in the browser
+  const app = u => u.startsWith('https://claude.ai/') ? 'claude://' + u.slice(8) : u;
+  // in the iOS app a page's links go to Safari, and claude:// links do nothing
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const copyAsk = () => navigator.clipboard.writeText(ask).then(() => toast('Copied. Start a new chat in Claude and paste.'), () => toast('Could not copy.'));
+  const box = S.canWrite && linkBox(m.chatUrl, 'Link of your chat about this trip', saveChat);
+  if (box) box.placeholder = 'Paste the link of your chat to resume it here';
+  return h('section', { class: 'chat-row' },
+    h('h3', {}, 'Chat with Claude'),
+    h('p', { class: 'note' }, 'Small change to a day? Open the day and use Ask Claude, or comment and press Send to Claude.'),
+    h('div', { class: 'grid' },
+      ios ? h('button', { class: 'btn', on: { click: copyAsk } }, 'Copy for a new chat')
+        : h('a', { class: 'btn', href: app(web), target: '_blank', rel: 'noopener' }, 'New chat ↗'),
+      !ios && safe(m.chatUrl) && h('a', { class: 'btn primary', href: app(m.chatUrl), target: '_blank', rel: 'noopener' }, 'Resume chat ↗')),
+    h('p', { class: 'note' }, ios ? 'A page cannot open a chat on iPhone. Copy, start a new chat in Claude, and paste. To resume, open the chat from your chat list. '
+      : 'These open the Claude app. No app? ', h('a', { href: safe(m.chatUrl) || web, target: '_blank', rel: 'noopener' }, 'Open in the browser'), '.'),
+    box);
+}
+// trip/meta is not in write(): its stores are days and items
+function saveChat(url) {
+  if (!S.db || !S.canWrite) return;
+  S.meta = { ...S.meta, chatUrl: url }; render();
+  S.db.doc('trip/meta').update({ chatUrl: url }).then(() => toast(url ? 'Chat link saved' : 'Chat link removed'), () => toast('Could not save the chat link.'));
 }
 function viewBook(main) {
   const live = Object.values(S.items).filter(i => i.status !== 'skipped');
@@ -1392,66 +1423,86 @@ function addItem(draft) {
 function askClaude() {
   const day = S.day;
   askSheet('Ask Claude about ' + dayLabel(day), 'For example: it is raining, swap the walk for something indoors', closeBtn(), async question => {
-    const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
-    const d = dayDoc(day), { m, rows } = layoutOf(day);
-    const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
-      plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
-      extrasAndSkipped: planOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
-    const prompt = 'You help a traveller change one day of a trip plan. Answer the request using the data below. Change the plan to do what the traveller asks: do not only explain. A new item must be a real, specific place or task.\n' +
-      'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
-      '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
-      '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
-      '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
-      '{"op":"add","after":"id of the item it follows, or start","title":"short name","minutes":5-720,"category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" (optional),"place":"Google Maps search (optional)","notes":"one short line"}\n' +
-      '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"..."} with only the fields that change (booked or fixed items: notes only)\n' +
-      'New items are not in the order op: place them with "after".\n' +
-      'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
-      'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
-    const ans = await S.sample.json(prompt, { modelTier: 'default' });
-    // an order op checks against the items that stay main after the other ops
-    // the other plan of this day is out of reach
-    const vis = Object.fromEntries(Object.entries(S.items).filter(([, v]) => v.day !== day || inPlan(v, dayDoc(day).usePlan)));
-    const after = Object.fromEntries(Object.entries(vis).map(([k, v]) => [k, { ...v }]));
-    const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
-    for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
-    const isNew = o => o && (o.op === 'add' || o.op === 'edit');
-    const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order' && !isNew(o)), vis, dayIds());
-    const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
-    const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
-    const plan = dayDoc(day).usePlan === 'backup' ? 'backup' : 'main';
-    for (const o of ops.filter(o => o && o.op === 'edit')) {
-      const it = vis[o.id];
-      if (!it || it.day !== day) { bad.push(o); continue; }
-      const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected);
-    }
-    // new items go after the item named in "after", in the order the other ops leave the day
-    const ord2 = Object.fromEntries(planOf(day).map(i => [i.id, i.order || 0]));
-    for (const c of all) if (c.patch.order !== undefined && c.path.slice(6) in ord2) ord2[c.path.slice(6)] = c.patch.order;
-    const stamp = Date.now().toString(36);
-    const chain = {}; // several adds after the same item keep Claude's order
-    ops.filter(o => o && o.op === 'add').forEach((o, n) => {
-      const patch = addOpToPatch(o, day, plan); if (!patch) return bad.push(o);
-      const key = String(o.after), at = chain[key] || o.after;
-      const vals = Object.values(ord2), lo = at === 'start' ? undefined : at in ord2 ? ord2[at] : Math.max(0, ...vals);
-      const hiList = vals.filter(v => lo === undefined || v > lo), hi = hiList.length ? Math.min(...hiList) : undefined;
-      const id = 'p' + stamp + n; patch.order = nextOrder(lo, hi); ord2[id] = patch.order; chain[key] = id;
-      all.push({ path: 'items/' + id, patch });
-    });
-    const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
-    const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
-    const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type' };
-    const SAY = { order: n => 'move ' + n, status: (n, v) => (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + n, kind: (n, v) => n + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item'),
-      durationMin: (n, v) => n + ': ' + dur(v), day: (n, v) => 'move ' + n + ' to ' + (v ? dayLabel(v) : 'Draft'), notBefore: (n, v) => n + ': not before ' + (v || 'any time') };
-    const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '')
-      : Object.entries(c.patch).filter(([k]) => k !== 'lat' && k !== 'lng').map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : SAY[k](name(c), v)).join(', ');
-    return [String((ans && ans.reply) || ''),
-      all.length > 0 && h('ul', {}, [...new Set(all.map(say))].map(t => h('li', {}, t))),
+    const { reply, all, bad, fixedMoved, lines } = await dayChanges(day, question);
+    return [reply,
+      all.length > 0 && h('ul', {}, lines.map(t => h('li', {}, t))),
       bad.length > 0 && h('p', { class: 'note' }, bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.'),
       fixedMoved && h('p', { class: 'note' }, 'This moves a booked item. Check the booking first.'),
       all.length > 0 && h('p', { class: 'note' }, 'Travel times are re-estimated from the map when you apply.'),
       all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply')];
   });
 }
+// Claude's changes to one day, checked against the plan; nothing is written here.
+async function dayChanges(day, question) {
+  const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
+  const d = dayDoc(day), { m, rows } = layoutOf(day);
+  const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
+    plan: m.map((it, i) => ({ ...strip(it), start: fmt(rows[i].start), end: fmt(rows[i].end) })),
+    extrasAndSkipped: planOf(day).filter(i => i.kind === 'extra' || i.status === 'skipped').map(strip), otherDays: dayIds() };
+  const prompt = 'You help a traveller change one day of a trip plan. Answer the request using the data below. Change the plan to do what the traveller asks: do not only explain. A new item must be a real, specific place or task.\n' +
+    'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
+    '{"op":"order","day":"' + day + '","ids":[every id in plan, minus any you skip, in the new order]}\n' +
+    '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
+    '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
+    '{"op":"add","after":"id of the item it follows, or start","title":"short name","minutes":5-720,"category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" (optional),"place":"Google Maps search (optional)","notes":"one short line"}\n' +
+    '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"..."} with only the fields that change (booked or fixed items: notes only)\n' +
+    'New items are not in the order op: place them with "after".\n' +
+    'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
+    'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
+  const ans = await S.sample.json(prompt, { modelTier: 'default' });
+  // an order op checks against the items that stay main after the other ops
+  // the other plan of this day is out of reach
+  const vis = Object.fromEntries(Object.entries(S.items).filter(([, v]) => v.day !== day || inPlan(v, dayDoc(day).usePlan)));
+  const after = Object.fromEntries(Object.entries(vis).map(([k, v]) => [k, { ...v }]));
+  const ops = Array.isArray(ans && ans.ops) ? ans.ops : [];
+  for (const o of ops) if (o && after[o.id]) { if (o.op === 'status') after[o.id].status = o.status; if (o.op === 'kind') after[o.id].kind = o.kind; if (o.op === 'day') after[o.id].day = o.day; }
+  const isNew = o => o && (o.op === 'add' || o.op === 'edit');
+  const { changes, rejected } = opsToChanges(ops.filter(o => o && o.op !== 'order' && !isNew(o)), vis, dayIds());
+  const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
+  const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
+  const plan = dayDoc(day).usePlan === 'backup' ? 'backup' : 'main';
+  for (const o of ops.filter(o => o && o.op === 'edit')) {
+    const it = vis[o.id];
+    if (!it || it.day !== day) { bad.push(o); continue; }
+    const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected);
+  }
+  // new items go after the item named in "after", in the order the other ops leave the day
+  const ord2 = Object.fromEntries(planOf(day).map(i => [i.id, i.order || 0]));
+  for (const c of all) if (c.patch.order !== undefined && c.path.slice(6) in ord2) ord2[c.path.slice(6)] = c.patch.order;
+  const stamp = Date.now().toString(36);
+  const chain = {}; // several adds after the same item keep Claude's order
+  ops.filter(o => o && o.op === 'add').forEach((o, n) => {
+    const patch = addOpToPatch(o, day, plan); if (!patch) return bad.push(o);
+    const key = String(o.after), at = chain[key] || o.after;
+    const vals = Object.values(ord2), lo = at === 'start' ? undefined : at in ord2 ? ord2[at] : Math.max(0, ...vals);
+    const hiList = vals.filter(v => lo === undefined || v > lo), hi = hiList.length ? Math.min(...hiList) : undefined;
+    const id = 'p' + stamp + n; patch.order = nextOrder(lo, hi); ord2[id] = patch.order; chain[key] = id;
+    all.push({ path: 'items/' + id, patch });
+  });
+  const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
+  const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
+  const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type' };
+  const SAY = { order: n => 'move ' + n, status: (n, v) => (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + n, kind: (n, v) => n + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item'),
+    durationMin: (n, v) => n + ': ' + dur(v), day: (n, v) => 'move ' + n + ' to ' + (v ? dayLabel(v) : 'Draft'), notBefore: (n, v) => n + ': not before ' + (v || 'any time') };
+  const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '')
+    : Object.entries(c.patch).filter(([k]) => k !== 'lat' && k !== 'lng').map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : SAY[k](name(c), v)).join(', ');
+  return { reply: String((ans && ans.reply) || ''), all, bad, fixedMoved, lines: [...new Set(all.map(say))] };
+}
+// A comment sent to Claude from the shell, while a day is open: the page tries it first as a small change
+// to that day and applies it at once (Undo in the toast). Anything else goes on to the chat of this page.
+async function onComment(req, { signal }) {
+  const day = S.tab === 'days' && S.day;
+  if (!day || !S.sample || !S.canWrite || !S.days[day]) return { handled: false };
+  const r = await dayChanges(day, req.text).catch(() => null);
+  if (!r || signal.aborted) return { handled: false };
+  const none = 'No change made. For a bigger change, open a chat from the Overview tab.';
+  if (!r.all.length) return S.canSend === 'available' ? { handled: false } : { handled: true, reply: cut(r.reply + ' ' + none) };
+  if (r.fixedMoved) return { handled: true, reply: cut('No change made: this moves a booked item. Use "Ask Claude to change this day" to check it first.') };
+  act('Claude changed the day', r.all);
+  return { handled: true, reply: cut('Done: ' + r.lines.join('; ') + '. Undo is in the message at the bottom.') };
+}
+// the shell keeps 500 bytes; 160 UTF-16 units are at most 480
+const cut = t => t.length > 160 ? t.slice(0, 159) + '…' : t;
 // Ask Claude about one item (itemOpsToChanges); nothing is written until the traveller taps Apply.
 function askItem(id) {
   const it = S.items[id]; if (!it) return;
@@ -1507,7 +1558,10 @@ route();
   const user = await window.claude.use('user');
   window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
   window.claude.use('assets').then(x => { S.assets = x; if (x) render(); }).catch(() => {});
-  window.claude.use('comments').then(async c => { S.comments = c; S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off'; render(); }).catch(() => {});
+  window.claude.use('comments').then(async c => {
+    S.comments = c; if (c && 'onSendToClaude' in c) c.onSendToClaude(onComment);
+    S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off'; render();
+  }).catch(() => {});
   if (user) { try { if (await user.can('data.write') === false) S.canWrite = false; } catch (e) { /* unknown: keep inputs, a rejected write turns them off */ } }
   db.doc('trip/meta').onSnapshot(s => { S.meta = s.exists ? s.data() : null; got('meta', s); }, onErr);
   db.collection('days').onSnapshot(q => { S.days = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); got('days', q); }, onErr);

@@ -17,6 +17,8 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `travellers` | Short text. Example: "2 adults" |
 | `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". "Ask Claude" on an item uses it |
 | `preferences` | One short line of what the traveller likes and avoids. Example: "Picnics over sit-down lunches; no early starts" |
+| `pageUrl` | The page's own claude.ai link, from the publish result. The Overview's "New chat" button puts it in the new chat's first message, so that chat can find the page |
+| `chatUrl` | The link of the chat about this trip. The Overview shows "Resume chat" for it. The traveller pastes it on the page. Write it only if you know the link of your own chat |
 
 **`days/<YYYY-MM-DD>`** (one document for each day)
 
@@ -77,8 +79,8 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you. For a page that exists, declare a new capability before you publish the page code that uses it.
-3. Write `trip/meta`, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you, and lets the page answer a comment that the traveller sends to Claude while a day is open: the page applies a small change to that day itself, with Undo. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
+3. Write `trip/meta` with `pageUrl` set to the link from step 1, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).
 6. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
