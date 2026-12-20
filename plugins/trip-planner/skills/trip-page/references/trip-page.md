@@ -55,6 +55,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `lastStart` | "HH:MM", the last entry. The page shows a warning if the item starts later |
 | `travelMin`, `travelMode`, `travelText` | The journey from the previous main item of the day, or from last night's base for the first item. Do not set these fields on a `Travel` item: its duration is the journey. The page does not check the buffer after a `Travel` item. End a `Travel` item before a fixed item with the buffer still free. Mode: `walk`, `transit`, `car` or `taxi`. Text: "Train 40 min · £2.50" |
 | `travelFrom` | The id of the item that the journey starts from, or `"base"`. Always write this field. The page compares it with the item above. If the order changed, the page shows the journey as "recheck" |
+| `mapsQuery` | The Google Maps search for the place. The page opens it when the item has no `lat`/`lng`. The traveller can change it on the item |
 | `lat`, `lng` | The position. Leave them out for an item with no place (example: dinner at the base). The page shows each placed item on the map |
 | `needsDaylight` | `true` for an item that needs daylight (a walk, a viewpoint, a castle ruin). Do not set it on items made for the dark (light trails, fireworks, ghost tours). The page shows "After dark" if the item ends more than 15 minutes after sunset |
 | `cost` | The cost for each person, "Free", or a band (£, ££, £££) |
@@ -68,9 +69,17 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 The page has four tabs:
 
 - **Overview:** the whole trip on one page. It shows the stays with their nights and the booking count. For each day, it shows the title, the night's stay, up to 4 highlights (main-plan items, with fixed times, without meals and unbooked travel), "Backup ready" and the number still to book. The Overview comes from the data, so keep the day `title` short and give each item a clear `title`.
-- **Days:** the map and the list for one day. A row of dates with ‹ › and the map stay at the top. The day's title, base and daylight scroll with the list. Above the first item, a Start button changes when the day starts. The button shows the latest start that keeps every fixed time, last entry and daylight stop, "Not flexible" when there is no slack, or "Already running late". On a read-only page, the button says "view only". If no start changes the day (example: a fixed first item), the time shows without a button. A tap on an item's card zooms the map to its pin and marks the card "Tap again for details". A second tap opens the item. A tap on a pin scrolls to its card and marks the card. The whole-day button (⤢) zooms out and clears the mark.
-- **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
+- **Days:** the map and the list for one day. A row of dates with ‹ › and the map stay at the top. The day's title, base and daylight scroll with the list. Above the first item, a Start button changes when the day starts. The button shows the latest start that keeps every fixed time, last entry and daylight stop, "Not flexible" when there is no slack, or "Already running late". On a read-only page, the button says "view only". If no start changes the day (example: a fixed first item), the time shows without a button. A tap on an item's card zooms the map to its pin and marks the card "Tap again for details". A second tap opens the item sheet (below). A tap on a pin scrolls to its card and marks the card. The whole-day button (⤢) zooms out and clears the mark.
+- **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link and files. "+ Link or file" opens a box that takes a pasted link or a pasted screenshot, and a button to attach a photo or PDF. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
 - **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and "Ask Claude" adds ideas or puts them on days.
+
+The item sheet opens from an item on the Days tab, the Bookings tab or the Draft tab. It shows:
+
+- The title, the item's time on its day, the category, and chips: 🔒 fixed time, booked or to book, done or skipped.
+- Booking: the booking value, the operator's link (`bookingUrl`), the traveller's link (`confirmUrl`) and the files. The same paste box and attach button as the Bookings tab. A link or a file sets `booking` to `Booked`.
+- Details: the name, minutes, not before (or the fixed time, if the item has one), cost, place (`mapsQuery`) and notes. Each change saves at once on this item only, with Undo.
+- Plan: done, skip or back to planned, extra or main, main or backup plan, another day or Draft, and delete.
+- "✨ Ask Claude about this": asks Claude about this item only.
 
 Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
 
