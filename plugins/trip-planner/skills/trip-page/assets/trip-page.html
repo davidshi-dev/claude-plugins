@@ -250,14 +250,22 @@ function layoutDay(dayStart, items, opts = {}) {
   });
 }
 
-// The latest start (5-min steps) that adds no clash, missed last entry or after-dark item. Problems only grow
-// as the start moves later, so walk forward until one appears. null: the day is already late; undefined: nothing limits it.
+// Problems a start time can cause: compared with a midnight start, so ones no start can fix (a fixed item, then
+// a sunset stop) do not count. Problems only grow as the start moves later.
+const lay = (s, items, opts) => layoutDay(fmt(s), items, opts);
+const probs = rows => rows.map(r => r.clashMin + '|' + r.tooLate + '|' + r.afterDark).join();
+// The latest start (5-min steps) that adds no problem. null: the start already adds one; undefined: nothing limits it.
 function latestStart(start, items, opts = {}) {
-  const bad = s => layoutDay(fmt(s), items, opts).some(r => r.clashMin > 0 || r.tooLate || r.afterDark);
+  const ok = probs(lay(0, items, opts)), bad = s => probs(lay(s, items, opts)) !== ok;
   let s = toMin(start);
   if (bad(s)) return null;
   while (s + 5 < 24 * 60 && !bad(s + 5)) s += 5;
   return s + 5 >= 24 * 60 ? undefined : fmt(s);
+}
+// Whether changing the start changes the day at all: not when the first item is fixed, or waits, past every allowed start.
+function startMatters(start, items, opts = {}) {
+  const late = latestStart(start, items, opts), times = s => lay(s, items, opts).map(r => r.start).join();
+  return late === null || times(0) !== times(late === undefined ? 24 * 60 - 5 : toMin(late));
 }
 
 // An unbooked meal shows no time; its duration and notBefore still count in the layout.
@@ -1045,6 +1053,7 @@ function startRow(d, m) {
     : late === undefined ? h('span', {}, 'No fixed times: start when you like')
     : late === cur ? h('span', { class: 'late' }, 'Not flexible: a later start makes you late' + by)
     : h('span', {}, 'Latest start ' + late + by);
+  if (!startMatters(cur, m, opts)) return h('div', { class: 'startrow' }, h('b', {}, 'Start ' + cur));
   return h('div', { class: 'startrow' },
     S.canWrite ? h('button', { class: 'startbtn', 'aria-label': 'Day starts at ' + cur + '. Change it', on: { click: editStart } }, 'Start ' + cur, h('span', { 'aria-hidden': 'true' }, '✎'))
       : h('b', {}, 'Start ' + cur + ' (view only)'), why);

@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../skills/trip-page/assets/trip-page.html', i
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L = vm.createContext({ URLSearchParams, URL, TextEncoder });
 // top-level const/let are not context properties; expose them for the tests
-vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed,latestStart})', L);
+vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed,latestStart,startMatters})', L);
 // values made inside the vm context have its own Array prototype; compare plain copies
 const plain = v => JSON.parse(JSON.stringify(v));
 const pick = (rows, k) => rows.map(r => [r.id, L.fmt(r.start), L.fmt(r.end), r[k]]);
@@ -508,4 +508,15 @@ test('latestStart: the last start that keeps fixed times, last entries and dayli
   assert.equal(L.latestStart('09:00', [{ id: 'a', durationMin: 60 }]), undefined); // nothing limits it
   assert.equal(L.latestStart('09:00', [{ id: 'm', durationMin: 60, lastStart: '10:00' }]), '10:00');
   assert.equal(L.latestStart('09:00', [{ id: 'w', durationMin: 120, needsDaylight: true }], { sunset: '16:00' }), '14:15');
+});
+
+test('latestStart ignores problems no start can fix; startMatters is false when a fixed first item sets the day', () => {
+  const items = [
+    { id: 'f', fixedTime: '09:20', durationMin: 100 },
+    { id: 's', durationMin: 400, needsDaylight: true, travelFrom: 'f' },
+  ];
+  assert.equal(L.latestStart('09:00', items, { sunset: '15:37' }), '09:20');
+  assert.equal(L.startMatters('09:00', items, { sunset: '15:37' }), false);
+  assert.equal(L.startMatters('09:00', [{ id: 'a', durationMin: 60 }]), true);
+  assert.equal(L.startMatters('11:00', [{ id: 'a', durationMin: 60 }, { id: 'p', fixedTime: '10:30', durationMin: 30, travelFrom: 'a' }]), true); // late: an earlier start helps
 });
