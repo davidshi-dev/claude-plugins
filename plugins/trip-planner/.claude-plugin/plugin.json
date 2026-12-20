@@ -1,6 +1,6 @@
 {
   "name": "trip-planner",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Plans a trip: the dates, the resort or package, where to stay, a paced day-by-day plan with routes and costs, and a book-by list, on a trip page with a map that you rearrange on your phone.",
   "author": {
     "name": "David Shi",
