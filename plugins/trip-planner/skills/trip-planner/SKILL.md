@@ -31,7 +31,7 @@ Use the facts that the conversation or memory gives. Do not ask for them again.
 
 Get these facts before you plan:
 
-- If the trip is a package, a tour or an activity at one resort: the package or the resort. Research it first (section 1, "Activity trips" and "Package trips"). Then ask only for the facts that it does not give.
+- If the trip is a package, a tour or an activity at one resort: the package or the resort. If it is chosen, research it first (section 1, "Activity trips" and "Package trips"), then ask only for the facts that it does not give. If it is not chosen, help the traveller choose (section 1, "Choosing a resort or package").
 
 - Destinations, dates, flight times and airports. A morning arrival and an evening arrival give different first days.
 - Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
@@ -69,6 +69,24 @@ Research the activity area one time, not each day. The activity days use the sam
 - The bookings that the traveller must make: optional excursions with a lead time, and the extra nights.
 
 If the itinerary does not give a time, use the operator's typical time and mark it as an estimate. Do not add sightseeing to a package day, unless the package leaves free time on that day.
+
+**Choosing a resort or package.** If the traveller has not chosen the resort or the package, find 3 to 5 that suit the dates, the travellers and the budget. With the Agent tool, send one `trip-researcher` agent for each candidate, at the same time, with the points below as its numbered facts. Compare them in one table, with the total cost for each person and what it includes. Then give one recommendation: "Choose X because Y." Give the best alternative and its tradeoff in one line. Do not plan the days until the traveller chooses.
+
+Compare resorts on these points:
+
+- Snow or season on the dates: the altitude, the snow record for that week, and the opening dates.
+- Terrain for each traveller's level, and lessons that run on the dates (for children too).
+- The total cost: the pass, hire, lessons, accommodation and the transfer.
+- The transfer time from the arrival airport or station, and the walk from the accommodation to the lifts.
+- Crowds on the dates (school holidays), and things to do for non-skiers, in the evening and in bad weather.
+
+Compare packages on these points:
+
+- Departures on the dates, and whether each one is confirmed or still needs more people.
+- How well the itinerary covers the traveller's interests, and the places that it misses.
+- The pace: hours on the coach or boat each day, the number of hotel changes, and the free time.
+- The price for each day, what it includes (meals, entries, tips, transfers), the optional extras, and the single supplement.
+- The group size and the travellers that it suits, the mobility needs, and recent reviews.
 
 If a unique item is past a mobility limit, show the item as an option with an easier alternative. Do not make the item a main item.
 
