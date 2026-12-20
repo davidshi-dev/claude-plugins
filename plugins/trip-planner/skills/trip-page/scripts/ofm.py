@@ -6,6 +6,7 @@ one at a time. Schema: OpenMapTiles (transportation, water, waterway, park, plac
 import gzip
 import json
 import math
+import struct
 import time
 import urllib.request
 
@@ -88,7 +89,6 @@ def _packed(buf):
 
 
 def _value(buf):
-    import struct
     for f, wt, v in _fields(buf):
         if f == 1:
             return v.decode('utf-8', 'replace')
@@ -198,21 +198,25 @@ def layers(bbox, z=None, max_tiles=12, minor=None):
     tol = max(n - s, e - w) / 1500
     out = {'water': [], 'parks': [], 'rivers': [], 'minor': [], 'major': [], 'rail': [], 'places': []}
     seen = set()
+
+    def keep(parts, n):  # the simplified lines of more than n points
+        return [_simplify(p, tol) for p in parts if len(p) > n]
+
     for x, y in tiles_for(bbox, z):
         layer = decode(_tile(_url.format(z=z, x=x, y=y)), z, x, y, {'transportation', 'water', 'waterway', 'park', 'place'})
-        for tags, gtype, parts in layer.get('transportation', []):
+        for tags, _, parts in layer.get('transportation', []):
             c = tags.get('class', '')
             key = 'major' if c in MAJOR and (z >= 10 or c in ('motorway', 'trunk', 'primary')) else 'minor' if c in MINOR and minor else 'rail' if c == 'rail' and tags.get('brunnel') != 'tunnel' else None
             if key:
-                out[key] += [_simplify(p, tol) for p in parts if len(p) > 1]
-        for tags, gtype, parts in layer.get('water', []):
-            out['water'] += [_simplify(p, tol) for p in parts if len(p) > 3]
-        for tags, gtype, parts in layer.get('waterway', []):
+                out[key] += keep(parts, 1)
+        for tags, _, parts in layer.get('water', []):
+            out['water'] += keep(parts, 3)
+        for tags, _, parts in layer.get('waterway', []):
             if tags.get('class') in ('river', 'canal'):
-                out['rivers'] += [_simplify(p, tol) for p in parts if len(p) > 1]
-        for tags, gtype, parts in layer.get('park', []) if z >= 10 else []:  # national parks would cover a zoomed-out map
-            out['parks'] += [_simplify(p, tol) for p in parts if len(p) > 3]
-        for tags, gtype, parts in layer.get('place', []):
+                out['rivers'] += keep(parts, 1)
+        for tags, _, parts in layer.get('park', []) if z >= 10 else []:  # national parks would cover a zoomed-out map
+            out['parks'] += keep(parts, 3)
+        for tags, _, parts in layer.get('place', []):
             name, rank = tags.get('name:en') or tags.get('name'), PLACE_RANK.get(tags.get('class'))
             if name and rank and parts and name not in seen and (rank <= 3 or z >= 13):
                 seen.add(name)

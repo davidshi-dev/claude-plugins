@@ -27,7 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))  # ofm.py sits beside thi
 import ofm  # noqa: E402
 
 OVERPASS = ('https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter')
-AGENT = 'trip-planner-skill/2.1 (Claude plugin)'
+AGENT = ofm.AGENT
 WORLD = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'
 ROUTER = 'https://routing.openstreetmap.de/routed-{}/route/v1/driving/{},{};{},{}?overview=simplified&geometries=geojson'
 PROFILE = {'walk': 'foot', 'car': 'car', 'taxi': 'car'}
@@ -76,8 +76,7 @@ def query(bbox):
 def fetch(q):
     data = urllib.parse.urlencode({'data': q}).encode()
     err = None
-    for attempt in range(len(OVERPASS)):  # each server once; when all fail the day goes on without OpenStreetMap
-        url = OVERPASS[attempt % len(OVERPASS)]
+    for attempt, url in enumerate(OVERPASS):  # each server once; when all fail the day goes on without OpenStreetMap
         req = urllib.request.Request(url, data=data, headers={'User-Agent': AGENT})
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
@@ -100,6 +99,12 @@ def _pts(geometry, tol):
             continue
         out.append(p)
     return out
+
+
+def _grow(bbox):
+    """bbox with half its size again on each side: lines are kept that far out, so panning shows no cut ends."""
+    s, w, n, e = bbox
+    return (s - (n - s) / 2, w - (e - w) / 2, n + (n - s) / 2, e + (e - w) / 2)
 
 
 def _clip(line, box):
@@ -151,7 +156,7 @@ def convert(osm, bbox):
     large = span > LARGE
     tol = span / (600 if large else 1500)
     major = MAJOR[:3] if large else MAJOR
-    near = (s - (n - s) / 2, w - (e - w) / 2, n + (n - s) / 2, e + (e - w) / 2)
+    near = _grow(bbox)
     out = {'v': 1, 'bbox': list(bbox), 'water': [], 'parks': [], 'coast': [], 'rivers': [],
            'minor': [], 'major': [], 'rail': [], 'places': []}
 
@@ -307,11 +312,10 @@ def world():
 
 def world_lines(key, bbox):
     s, w, n, e = bbox
-    near = (s - (n - s) / 2, w - (e - w) / 2, n + (n - s) / 2, e + (e - w) / 2)
     tol = max(n - s, e - w) / 800
     out = []
     for line in world()[key]:
-        for piece in _clip(line, near):
+        for piece in _clip(line, _grow(bbox)):
             out.append(_pts([{'lat': p[0], 'lon': p[1]} for p in piece], tol))
     return [l for l in out if len(l) > 1]
 
