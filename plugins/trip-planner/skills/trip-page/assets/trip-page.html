@@ -431,11 +431,12 @@ function draftOpsToChanges(ops, items, days, newId) {
   }
   return { changes, rejected };
 }
-// Item sheet, Ask Claude: Claude may change only this item. A booked or fixed item keeps what was booked:
-// only its notes change, or it is skipped. Fields that do not fit are dropped and the op counts as rejected.
+// Ask Claude about one item: Claude may change only this item. A booked item can change too (the traveller
+// corrects it to match the booking); booked says so, for a warning. A fixed time stays fixed: only fixedTime moves it.
+// A new place comes with Claude's lat/lng, else the old map point is dropped. Fields that do not fit are dropped.
 const ITEM_CATS = ['Travel', 'Activity', 'Tour / ticket', 'Food & drink', 'Accommodation'];
 function itemOpsToChanges(ops, item) {
-  const patch = {}, rejected = [], locked = !!(item.fixedTime || item.booking === 'Booked');
+  const patch = {}, rejected = [];
   for (const op of Array.isArray(ops) ? ops : []) {
     if (!op || (op.id && op.id !== item.id)) { rejected.push(op); continue; }
     if (op.op === 'status' && (op.status === 'skipped' || op.status === 'planned')) { patch.status = op.status; continue; }
@@ -443,20 +444,27 @@ function itemOpsToChanges(ops, item) {
     let dropped = false;
     const set = (k, v, ok) => { if (v === undefined) return; if (ok && v !== null) patch[k] = v; else dropped = true; };
     set('notes', op.notes === undefined ? undefined : clip(op.notes, 500), true);
-    set('title', op.title === undefined ? undefined : clip(op.title, 120), !locked);
-    if (op.minutes !== undefined) set('durationMin', Number.isFinite(op.minutes) ? mins(op.minutes, 5) : null, !locked);
-    set('cost', op.cost === undefined ? undefined : clip(op.cost, 60), !locked);
-    set('mapsQuery', op.place === undefined ? undefined : clip(op.place, 120), !locked);
-    set('category', op.category, !locked && ITEM_CATS.includes(op.category));
+    set('title', op.title === undefined ? undefined : clip(op.title, 120), true);
+    if (op.minutes !== undefined) set('durationMin', Number.isFinite(op.minutes) ? mins(op.minutes, 5) : null, true);
+    set('cost', op.cost === undefined ? undefined : clip(op.cost, 60), true);
+    set('mapsQuery', op.place === undefined ? undefined : clip(op.place, 120), true);
+    set('category', op.category, ITEM_CATS.includes(op.category));
     if (op.notBefore !== undefined) {
-      if (!locked && op.notBefore === null) patch.notBefore = null;
-      else set('notBefore', op.notBefore, !locked && HHMM.test(op.notBefore));
+      if (op.notBefore === null) patch.notBefore = null;
+      else set('notBefore', op.notBefore, !item.fixedTime && HHMM.test(op.notBefore));
+    }
+    if (op.fixedTime !== undefined) set('fixedTime', op.fixedTime, !!item.fixedTime && HHMM.test(op.fixedTime));
+    if (op.lat !== undefined || op.lng !== undefined) {
+      const ok = Number.isFinite(op.lat) && Number.isFinite(op.lng) && Math.abs(op.lat) <= 90 && Math.abs(op.lng) <= 180;
+      if (ok) { patch.lat = op.lat; patch.lng = op.lng; } else dropped = true;
     }
     if (dropped) rejected.push(op);
   }
-  // a new name is a new place: the old map point would be wrong
-  if (patch.title && patch.title !== item.title) { patch.lat = null; patch.lng = null; }
-  return { changes: Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [], rejected };
+  // a new name or place without a position: the old map point would be wrong
+  if ((patch.title && patch.title !== item.title || patch.mapsQuery && patch.mapsQuery !== item.mapsQuery) && patch.lat === undefined) { patch.lat = null; patch.lng = null; }
+  const changes = Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [];
+  const booked = !!(item.fixedTime || item.booking === 'Booked') && Object.keys(patch).some(k => k !== 'notes' && k !== 'status');
+  return { changes, rejected, booked };
 }
 // Item sheet, Details: the patch for one field the traveller typed. null: nothing changes; undefined: the value is refused.
 // Minutes go in 5-minute steps from 5 to 720. An empty text field removes the field; a name is needed.
@@ -1298,7 +1306,8 @@ async function chatSend(question) {
     m = { role: 'assistant', text: r.reply || (r.all.length ? '' : 'No change needed.'), r, via: r.moved && 'About ' + scopeLabel(r.scope) };
   } catch (e) {
     if (e && e.code === 'not_granted') { S.sample = null; render(); }
-    m = { role: 'assistant', skip: true, text: e && e.code === 'not_granted' ? 'Asking Claude is not available here.' : e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.' };
+    m = { role: 'assistant', skip: true, text: e && e.code === 'not_granted' ? 'Asking Claude is not available here.' : e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer (' + ((e && (e.code || e.message)) || 'unknown') + '). Try again.' };
+    console.error('chat', e);
   } finally { chat.busy = false; if (chat.send) chat.send.disabled = false; }
   dropMsg(wait); addMsg(m);
 }
@@ -1567,7 +1576,7 @@ async function dayChanges(day, question, hist = []) {
     '{"op":"status","id":"...","status":"planned"|"done"|"skipped"}\n{"op":"kind","id":"...","kind":"main"|"extra"}\n' +
     '{"op":"duration","id":"...","minutes":15-720}\n{"op":"day","id":"...","day":one of otherDays or null}\n{"op":"notBefore","id":"...","time":"HH:MM" or null}\n' +
     '{"op":"add","after":"id of the item it follows, or start","title":"short name","minutes":5-720,"category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" (optional),"place":"Google Maps search (optional)","notes":"one short line"}\n' +
-    '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"..."} with only the fields that change (booked or fixed items: notes only)\n' +
+    '{"op":"edit","id":"...","title":"...","notes":"...","cost":"...","place":"...","lat":number,"lng":number,"fixedTime":"HH:MM"} with only the fields that change. With a new place or name, give lat and lng (your best position). Change a booked item\'s name, time or place only to match what the traveller says about the booking; fixedTime only on items that have one\n' +
     'New items are not in the order op: place them with "after".\n' +
     'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
     'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
@@ -1583,10 +1592,11 @@ async function dayChanges(day, question, hist = []) {
   const ord = opsToChanges(ops.filter(o => o && o.op === 'order'), after, dayIds());
   const all = [...changes, ...ord.changes], bad = [...rejected, ...ord.rejected];
   const plan = dayDoc(day).usePlan === 'backup' ? 'backup' : 'main';
+  let booked = false;
   for (const o of ops.filter(o => o && o.op === 'edit')) {
     const it = vis[o.id];
     if (!it || it.day !== day) { bad.push(o); continue; }
-    const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected);
+    const r = itemOpsToChanges([o], it); all.push(...r.changes); bad.push(...r.rejected); booked ||= r.booked;
   }
   // new items go after the item named in "after", in the order the other ops leave the day
   const ord2 = Object.fromEntries(planOf(day).map(i => [i.id, i.order || 0]));
@@ -1601,15 +1611,15 @@ async function dayChanges(day, question, hist = []) {
     const id = 'p' + stamp + n; patch.order = nextOrder(lo, hi); ord2[id] = patch.order; chain[key] = id;
     all.push({ path: 'items/' + id, patch });
   });
-  const fixedMoved = all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
+  const fixedMoved = booked || all.some(c => c.patch.day !== undefined && S.items[c.path.slice(6)]?.fixedTime);
   const name = c => S.items[c.path.slice(6)]?.title || c.path.slice(6);
-  const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type' };
+  const LBL = { title: 'name', notes: 'note', cost: 'cost', mapsQuery: 'place', category: 'type', fixedTime: 'booked time' };
   const SAY = { order: n => 'move ' + n, status: (n, v) => (v === 'skipped' ? 'skip ' : 'mark ' + v + ': ') + n, kind: (n, v) => n + ' becomes ' + (v === 'extra' ? 'an extra' : 'a main item'),
     durationMin: (n, v) => n + ': ' + dur(v), day: (n, v) => 'move ' + n + ' to ' + (v ? dayLabel(v) : 'Draft'), notBefore: (n, v) => n + ': not before ' + (v || 'any time') };
   const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '')
     : Object.entries(c.patch).filter(([k]) => k !== 'lat' && k !== 'lng').map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : SAY[k](name(c), v)).join(', ');
   const notes = [bad.length > 0 && bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.',
-    fixedMoved && 'This moves a booked item. Check the booking first.', all.length > 0 && 'Travel times are re-estimated from the map when you apply.'].filter(Boolean);
+    fixedMoved && 'This changes a booked item. Check it matches your booking.', all.length > 0 && 'Travel times are re-estimated from the map when you apply.'].filter(Boolean);
   return { reply: String((ans && ans.reply) || ''), all, bad, fixedMoved, lines: [...new Set(all.map(say))], notes, label: 'Claude changed the day' };
 }
 // A comment sent to Claude from the shell: asked like the chat, about the open day or else the whole trip.
@@ -1645,17 +1655,20 @@ async function itemChanges(id, question, hist = []) {
   const prompt = 'You help a traveller change one item of a trip plan. Fit the trip\'s budget style and preferences, and the day around the item: ' +
     'where the traveller is just before and just after, and the time they have. Suggest a real, specific option (a named shop, cafe or place near the route), not a generic one.\n' +
     'Return JSON: {"reply": "1-3 short plain sentences for the traveller: what you suggest and why", "ops": [...]}. Allowed ops:\n' +
-    (locked ? 'This item is booked or at a fixed time: only {"op":"edit","notes":"..."} or {"op":"status","status":"skipped"}.\n'
-      : '{"op":"edit","title":"short name","minutes":5-720,"notes":"one short line: what to do","cost":"price per person, local currency","place":"Google Maps search for the place","category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" or null} with only the fields that change\n{"op":"status","status":"skipped"}\n') +
+    (locked ? 'This item is booked or at a fixed time. Change its name, time or place only when the traveller says the booking is different, and then make it match exactly what they say.\n' : '') +
+    '{"op":"edit","title":"short name","minutes":5-720,"notes":"one short line: what to do","cost":"price per person, local currency","place":"Google Maps search for the place","lat":number,"lng":number,"category":"' + ITEM_CATS.join('|') + '",' +
+    (it.fixedTime ? '"fixedTime":"HH:MM"' : '"notBefore":"HH:MM" or null') + '} with only the fields that change. With a new place or name, always give lat and lng: your best position for the place.\n{"op":"status","status":"skipped"}\n' +
     'If nothing should change, return "ops": [].\nRequest: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
   const ans = await S.sample.json(chatMessages(hist, prompt), { modelTier: 'default' });
-  const { changes, rejected } = itemOpsToChanges(ans && ans.ops, it);
-  const LBL = { title: 'Name', durationMin: 'Time', notes: 'Notes', cost: 'Cost', mapsQuery: 'Place', category: 'Type', notBefore: 'Not before', status: 'Status' };
+  const { changes, rejected, booked } = itemOpsToChanges(ans && ans.ops, it);
+  const LBL = { title: 'Name', durationMin: 'Time', notes: 'Notes', cost: 'Cost', mapsQuery: 'Place', category: 'Type', notBefore: 'Not before', fixedTime: 'Booked time', status: 'Status' };
   const show = (k, v) => k === 'durationMin' ? dur(v) : k === 'status' ? (v === 'skipped' ? 'skipped' : 'planned') : v === null ? 'any time' : String(v);
   const rows = changes.length ? Object.entries(changes[0].patch).filter(([k]) => LBL[k]) : [];
   return { reply: String((ans && ans.reply) || ''), all: changes, bad: rejected, fixedMoved: false, lines: rows.map(([k, v]) => LBL[k] + ': ' + show(k, v)), label: 'Claude changed ' + (it.title || 'the item'),
-    notes: [rejected.length > 0 && (locked ? 'This item is booked, so only its notes can change here.' : 'Part of the answer did not fit the plan and was left out.'),
-      changes.length > 0 && changes[0].patch.title && 'The new place has no map point yet: ask Claude in a full chat to add it.'].filter(Boolean) };
+    notes: [rejected.length > 0 && 'Part of the answer did not fit the plan and was left out.',
+      booked && 'This changes a booked item. Check it matches your booking.',
+      changes.length > 0 && changes[0].patch.lat === null && 'The new place has no map point yet: ask Claude in a full chat to add it.',
+      changes.length > 0 && changes[0].patch.lat && 'The map point is Claude\'s estimate. Travel times are re-estimated when you apply.'].filter(Boolean) };
 }
 // The chat panel's footer: carry on in a full Claude chat, which starts with the page's name and link.
 function fullChat() {

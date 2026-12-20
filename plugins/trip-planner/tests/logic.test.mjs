@@ -412,11 +412,19 @@ test('itemOpsToChanges edits one item: new name drops the old map point, place b
   assert.equal(rejected.length, 2);
 });
 
-test('itemOpsToChanges keeps a booked or fixed item as booked: only notes and skip', () => {
-  const it = { id: 'f', title: 'Castle', durationMin: 120, fixedTime: '10:00', booking: 'Booked' };
-  const { changes, rejected } = L.itemOpsToChanges([{ op: 'edit', title: 'Museum', minutes: 60, notes: 'Bring tickets', notBefore: '11:00' }, { op: 'status', status: 'skipped' }], it);
-  assert.deepEqual(plain(changes), [{ path: 'items/f', patch: { notes: 'Bring tickets', status: 'skipped' } }]);
-  assert.equal(rejected.length, 1);
+test('itemOpsToChanges corrects a booked item to match the booking, with its new map point', () => {
+  const it = { id: 'f', title: 'Gastropub', durationMin: 75, fixedTime: '20:30', booking: 'Booked', mapsQuery: 'Gastropub Calton Hill', lat: 55.956, lng: -3.188 };
+  const r = L.itemOpsToChanges([{ op: 'edit', title: 'The Scran & Scallie', fixedTime: '20:45', place: 'The Scran & Scallie, Edinburgh', lat: 55.9589, lng: -3.2113, notBefore: '19:00' }], it);
+  assert.deepEqual(plain(r.changes), [{ path: 'items/f', patch: { title: 'The Scran & Scallie', mapsQuery: 'The Scran & Scallie, Edinburgh', fixedTime: '20:45', lat: 55.9589, lng: -3.2113 } }]);
+  assert.equal(r.rejected.length, 1); // notBefore does not apply to a fixed item
+  assert.equal(r.booked, true);
+  assert.equal(L.itemOpsToChanges([{ op: 'edit', notes: 'Ref B3' }], it).booked, false);
+});
+
+test('itemOpsToChanges: a new place without a position drops the old map point', () => {
+  const it = { id: 'a', title: 'Cafe', mapsQuery: 'Cafe A', lat: 1, lng: 2 };
+  assert.deepEqual(plain(L.itemOpsToChanges([{ op: 'edit', place: 'Cafe B' }], it).changes[0].patch), { mapsQuery: 'Cafe B', lat: null, lng: null });
+  assert.equal(L.itemOpsToChanges([{ op: 'edit', place: 'Cafe B', lat: 'x', lng: 2 }], it).rejected.length, 1);
 });
 
 test('itemOpsToChanges clamps minutes and checks times and categories', () => {
