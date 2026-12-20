@@ -336,28 +336,6 @@ test('overview: a drive with no fixed time is not a highlight; a booked train is
   assert.deepEqual(plain(L.overviewOf({}, days, items)).days[0].highlights, [{ title: 'Train', time: '17:00' }]);
 });
 
-test('draft ops: add makes a new idea with no day, minutes kept in 15-720', () => {
-  const r = plain(L.draftOpsToChanges([{ op: 'add', title: ' Port tasting ', minutes: 5000, notes: 'Belém' }, { op: 'add', title: 'Tile museum' }], {}, ['2030-05-30'], i => 'n' + i));
-  assert.deepEqual(r.changes, [
-    { path: 'items/n0', patch: { title: 'Port tasting', durationMin: 720, notes: 'Belém', day: null, kind: 'main', status: 'planned', category: 'Activity' } },
-    { path: 'items/n1', patch: { title: 'Tile museum', durationMin: 60, notes: '', day: null, kind: 'main', status: 'planned', category: 'Activity' } }]);
-  assert.deepEqual(r.rejected, []);
-});
-
-test('draft ops: day moves a draft to the end of a trip day', () => {
-  const items = { w: { id: 'w', title: 'Port' }, a: { id: 'a', day: '2030-05-30', order: 40 } };
-  const r = plain(L.draftOpsToChanges([{ op: 'day', id: 'w', day: '2030-05-30' }], items, ['2030-05-30'], i => 'n' + i));
-  assert.deepEqual(r.changes, [{ path: 'items/w', patch: { day: '2030-05-30', order: 50 } }]);
-});
-
-test('draft ops: only drafts change, only to trip days, and an idea needs a title', () => {
-  const items = { a: { id: 'a', day: '2030-05-30', order: 10 }, w: { id: 'w' } };
-  const r = L.draftOpsToChanges([{ op: 'day', id: 'a', day: '2030-05-30' }, { op: 'day', id: 'w', day: '2027-05-01' }, { op: 'day', id: 'zz', day: '2030-05-30' },
-    { op: 'add', title: '  ' }, { op: 'status', id: 'w', status: 'skipped' }], items, ['2030-05-30'], i => 'n' + i);
-  assert.equal(r.changes.length, 0);
-  assert.equal(r.rejected.length, 5);
-});
-
 test('validate list: one line per booking and stay, with plan date, time, stay, link and file ids', () => {
   const days = { '2030-05-28': { base: 'Sintra', baseUrl: 'https://airbnb.com/t/1', baseFiles: [{ id: 'f9', name: 'airbnb.png' }] }, '2030-05-29': { base: 'Sintra' }, '2030-05-30': {} };
   const items = [
@@ -529,10 +507,10 @@ test('latestStart ignores problems no start can fix; startMatters is false when 
   assert.equal(L.startMatters('11:00', [{ id: 'a', durationMin: 60 }, { id: 'p', fixedTime: '10:30', durationMin: 30, travelFrom: 'a' }]), true); // late: an earlier start helps
 });
 
-test('chatScope: an item, an open day, the ideas, else the whole trip', () => {
+test('chatScope: an item, an open day, else the whole trip', () => {
   assert.deepEqual(plain(L.chatScope('days', '2026-12-29', 'x1')), { kind: 'item', id: 'x1' });
   assert.deepEqual(plain(L.chatScope('days', '2026-12-29')), { kind: 'day', day: '2026-12-29' });
-  assert.deepEqual(plain(L.chatScope('draft', '2026-12-29')), { kind: 'ideas' });
+  assert.deepEqual(plain(L.chatScope('draft', '2026-12-29')), { kind: 'trip' });
   assert.deepEqual(plain(L.chatScope('book', '2026-12-29')), { kind: 'trip' });
   assert.deepEqual(plain(L.chatScope('overview', null)), { kind: 'trip' });
 });
