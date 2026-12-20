@@ -130,7 +130,6 @@ dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,94vw);max
 .dlg-foot .btn,.danger-zone .btn{width:100%}
 .saved-note{font-size:13px;color:var(--soft);margin:0 0 4px}
 .danger-zone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.ask-item{width:100%;margin:4px 0 6px}
 .bx::after{content:"";position:absolute;inset:-10px}
 .bedit-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 dialog::backdrop{background:#0008}
@@ -139,8 +138,11 @@ dialog h2{font-size:20px;margin-bottom:6px;overflow-wrap:anywhere}
 dialog .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 dialog label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-.dur{display:flex;align-items:center;gap:8px;margin-top:10px}
-.dur span{flex:1;text-align:center;font-weight:700}
+dialog h3{font:700 12px "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin:22px 0 6px}
+dialog label>input,dialog label>select,dialog label>textarea{margin-top:4px}
+.iwhen{font:700 16px/1.3 "Inter Tight",sans-serif;margin:0 0 8px}
+.ichips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.dlg-foot .grid{margin-top:0;grid-template-columns:3fr 2fr}.dlg-foot .grid .btn{padding:0 8px;white-space:nowrap}
 .bsum{border:1px solid var(--line);background:var(--deep);color:var(--deep-ink);border-radius:16px;padding:16px;margin:4px 0 6px}
 .bnum{font-size:15px}.bnum b{font:700 34px/1 "Inter Tight",sans-serif;margin-right:4px}
 .bbar{height:8px;border-radius:4px;background:#ffffff26;margin:10px 0 8px;overflow:hidden}
@@ -157,7 +159,7 @@ div.btitle{cursor:default}
 .bgo{flex:1;display:grid;place-items:center;min-height:44px;border-radius:20px;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));font-weight:700;font-size:14px;text-decoration:none;border:0;cursor:pointer}
 .bgo.alt{background:var(--chip);color:var(--ink)}.bgo.add{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
 .bedit-area{display:grid;gap:8px;width:100%}
-.battach{position:relative;display:grid;place-items:center;min-height:40px;border-radius:20px;border:1.5px dashed var(--soft);font-size:14px;font-weight:700;cursor:pointer;text-align:center;padding:0 8px}
+.battach{position:relative;display:grid;place-items:center;min-height:44px;border-radius:20px;border:1.5px dashed var(--soft);font-size:14px;font-weight:700;cursor:pointer;text-align:center;padding:0 8px}
 .battach:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .bfiles{display:flex;flex-wrap:wrap;gap:6px}
@@ -456,6 +458,16 @@ function itemOpsToChanges(ops, item) {
   if (patch.title && patch.title !== item.title) { patch.lat = null; patch.lng = null; }
   return { changes: Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [], rejected };
 }
+// Item sheet, Details: the patch for one field the traveller typed. null: nothing changes; undefined: the value is refused.
+// Minutes go in 5-minute steps from 5 to 720. An empty text field removes the field; a name is needed.
+function editPatch(item, key, raw) {
+  const t = String(raw ?? '').trim();
+  let v = t || null;
+  if (key === 'title' && !t) return undefined;
+  if (key === 'durationMin') { if (!t || !Number.isFinite(+t)) return undefined; v = Math.min(720, Math.max(5, Math.round(+t / 5) * 5)); }
+  if ((key === 'notBefore' || key === 'fixedTime') && t && !HHMM.test(t)) return undefined;
+  return v === (item[key] ?? null) ? null : { [key]: v };
+}
 // Day Ask Claude, op "add": a new item for the day. The page places it after op.after (dayChanges).
 function addOpToPatch(op, day, plan) {
   const title = clip(op && op.title, 120);
@@ -595,8 +607,8 @@ function h(tag, attrs, ...kids) {
 }
 const safe = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
 function linkBox(value, label, save) {
-  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste a link or screenshot', 'aria-label': label, class: 'linkbox' });
-  box.addEventListener('change', () => { const u = normUrl(box.value); if (u === undefined) return toast('That is not a web link. Paste the link from your booking.'); save(u); });
+  const box = h('input', { type: 'url', value: value || '', placeholder: 'Paste a link', 'aria-label': label, class: 'linkbox' });
+  box.addEventListener('change', () => { const u = normUrl(box.value); if (u === undefined) { undo = null; return toast('That is not a web link. Paste the link from your booking.'); } save(u); });
   return box;
 }
 // One stay's booking link goes on every night there.
@@ -612,6 +624,19 @@ function upload(file, done) {
   if (file.size > 32 * 1024 * 1024) return toast('That file is over 32 MB.');
   toast('Uploading…');
   S.assets.upload(file).then(r => done({ id: r.id, name: file.name || 'Screenshot', type: r.contentType || type }), e => toast(e && e.message ? e.message : 'The upload failed. Try again.'));
+}
+// A booking's paste box, attach button and files, shared by the Bookings cards and the item sheet. A pasted link
+// saves the link; a pasted screenshot, or a photo or PDF picked with the button, uploads and joins the files.
+function bookingInputs(link, title, save, files, saveFiles) {
+  let cur = files; // several files at once: each upload adds to the list the last one left
+  const add = f => upload(f, rec => saveFiles(cur = [...cur, rec]));
+  const box = linkBox(link, 'Booking link for ' + title, save);
+  if (S.assets) box.placeholder = 'Paste a link or screenshot';
+  box.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); fs.forEach(add); } });
+  const pick = h('input', { type: 'file', accept: 'image/*,application/pdf', class: 'vh', 'aria-label': 'Attach a photo or PDF' });
+  pick.addEventListener('change', () => { for (const f of pick.files) add(f); });
+  return { box, attach: S.assets ? h('label', { class: 'battach' }, pick, 'Attach photo or PDF') : h('p', { class: 'note' }, 'Files cannot be added from this view.'),
+    row: fileRow(files, f => saveFiles(cur = cur.filter(x => x.id !== f.id))) };
 }
 function fileRow(files, remove) {
   return files.length > 0 && h('div', { class: 'bfiles' }, files.map(f => h('span', { class: 'bfile' },
@@ -683,8 +708,8 @@ function act(label, changes) {
   // the day's route line and day cost were written by Claude for the old order
   const touched = new Set();
   for (const { path, patch } of changes) {
-    // a booking link does not change the route or the cost
-    if (patch && Object.keys(patch).every(k => k === 'confirmUrl' || k === 'booking' || k === 'files')) continue;
+    // a booking link, a note or the maps search does not change the route or the cost
+    if (patch && Object.keys(patch).every(k => ['confirmUrl', 'booking', 'files', 'notes', 'mapsQuery'].includes(k))) continue;
     const it = local(path); if (path.startsWith('items/')) { if (it && it.day) touched.add(it.day); if (patch && patch.day) touched.add(patch.day); }
   }
   for (const { path, patch, raw } of changes) write(path, patch, raw);
@@ -720,6 +745,7 @@ function undoNow(u) {
   if (undo === u) { undo = null; document.querySelector('.toast')?.remove(); }
   for (const c of u) write(c.path, c.patch, true);
   render();
+  if (dlg.open) dlg.again?.(); // an open item sheet shows the undone values
 }
 function toast(msg) {
   document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
@@ -1155,20 +1181,14 @@ function card(c) {
   let foot;
   const files = c.files;
   const editing = () => {
-    const box = linkBox(c.link, 'Booking link for ' + c.title, u => c.save(u));
-    const add = f => upload(f, rec => c.saveFiles([...files, rec]));
-    const pick = h('input', { type: 'file', accept: 'image/*,application/pdf', class: 'vh', 'aria-label': 'Attach a file or screenshot' });
-    pick.addEventListener('change', () => { for (const f of pick.files) add(f); });
-    // a screenshot pasted into the box uploads like a picked file
-    box.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); fs.forEach(add); } });
+    const { box, attach, row } = bookingInputs(c.link, c.title, u => c.save(u), files, c.saveFiles);
     const idle = [...foot.childNodes], restore = () => foot.replaceChildren(...idle);
     // the box saves when it loses focus (Save does that); with nothing changed, Save just closes
     const done = () => { box.blur(); if (box.value.trim() === (c.link || '')) restore(); };
     box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(); } if (e.key === 'Escape') restore(); });
     foot.replaceChildren(h('div', { class: 'bedit-area' }, box,
       h('div', { class: 'bedit-acts' }, h('button', { class: 'bgo alt', on: { click: restore } }, 'Cancel'), h('button', { class: 'bgo', on: { click: done } }, 'Save')),
-      S.assets ? h('label', { class: 'battach' }, pick, 'Attach a file') : h('p', { class: 'note' }, 'Files cannot be added from this view.'),
-      fileRow(files, f => c.saveFiles(files.filter(x => x.id !== f.id)))));
+      attach, row));
     box.focus();
   };
   foot = h('div', { class: 'bfoot' },
@@ -1435,54 +1455,90 @@ function moveTo(id, day) {
   const last = itemsOf(day || null).filter(i => i.id !== id).pop();
   act((day ? 'Moved to ' + dayLabel(day) : 'Moved to Draft'), [{ path: 'items/' + id, patch: { day: day || null, order: nextOrder(last && last.order) } }]);
 }
+// The item sheet: a header with the time on its day, the booking, the item's own fields, then what to do with it.
+// Every change is a patch on this one item, saved as it happens, one Undo each.
+const FIELD = { title: 'Name', durationMin: 'Minutes', notBefore: 'Not before', fixedTime: 'Fixed time', cost: 'Cost', mapsQuery: 'Place', notes: 'Notes' };
+const ext = (href, text, cls) => h('a', { class: cls, href, target: '_blank', rel: 'noopener' }, text);
+const lineOf = (label, v) => v && h('p', {}, h('span', { class: 'lbl' }, label), v);
+function sheetHead(it) {
+  // the time in the item's own plan, main or backup, whichever the day shows now
+  const plan = it.plan === 'backup' ? 'backup' : 'main', d = dayDoc(it.day), off = it.day && plan !== (d.usePlan === 'backup' ? 'backup' : 'main');
+  const m = it.day ? itemsOf(it.day).filter(i => inPlan(i, plan) && i.kind !== 'extra' && i.status !== 'skipped') : [];
+  const r = layoutDay(dayStart({ ...d, usePlan: plan }), m, { sunset: d.sunset }).find(x => x.id === it.id), t = r && timeLabel(r, it);
+  const open = it.booking && !DONE.has(it.booking), chip = (text, cls) => h('span', { class: 'bchip' + (cls ? ' ' + cls : '') }, text);
+  return h('div', {},
+    h('p', { class: 'iwhen' }, [it.day ? dayLabel(it.day) : 'Draft', t && t + '–' + fmt(r.end), dur(it.durationMin || 0), it.category].filter(Boolean).join(' · ')),
+    h('div', { class: 'ichips' },
+      it.fixedTime && chip('🔒 Fixed time'),
+      it.booking === 'Booked' && chip('Booked', 'ok'),
+      open && chip(it.booking === 'Book now' ? 'Book now' : 'To book', it.booking === 'Book now' ? 'urgent' : ''),
+      it.status === 'done' && chip('Done ✓', 'ok'), it.status === 'skipped' && chip('Skipped'),
+      it.kind === 'extra' && chip('Extra'), it.plan === 'backup' && chip('Backup plan'), off && plan === 'main' && chip('Main plan: the backup is on')),
+    it.reason && h('p', {}, it.reason),
+    lineOf('Getting there', it.travelText), lineOf('If closed, wet or late', it.backup), lineOf('Last entry', it.lastStart));
+}
+function sheetBooking(it, again) {
+  const files = it.files || [], op = safe(it.bookingUrl), mine = safe(it.confirmUrl);
+  const status = it.booking && it.booking !== 'Booked' && it.booking + (it.bookBy && !DONE.has(it.booking) ? ' · by ' + (isISO(it.bookBy) ? dayLabel(it.bookBy) : it.bookBy) : '');
+  const links = (mine || op) && h('div', { class: 'bfoot' }, mine && ext(mine, 'Your booking ↗', 'bgo'), op && ext(op, mine ? 'Operator ↗' : 'Book ↗', 'bgo alt'));
+  if (!S.canWrite) return (status || links || files.length > 0) && h('section', {}, h('h3', {}, 'Booking'), status && h('p', {}, status), links, fileRow(files));
+  const saved = f => v => { f(v); again(); };
+  const { box, attach, row } = bookingInputs(it.confirmUrl, it.title, saved(u => saveItemUrl(it, u)), files, saved(f => saveItemFiles(it, f)));
+  return h('section', {}, h('h3', {}, 'Booking'), status && h('p', {}, status), links, row,
+    h('p', { class: 'note' }, (S.assets ? 'Add your confirmation: paste its link or a screenshot, or attach a photo or PDF.' : 'Add your confirmation: paste its link.') + (it.booking === 'Booked' ? '' : ' This marks it booked.')),
+    box, attach);
+}
 function sheet(id) {
   const it = S.items[id]; if (!it) return;
-  const info = [
-    it.reason && h('p', {}, it.reason),
-    h('p', { class: 'meta' }, [it.category, it.cost, it.travelText && 'Getting there: ' + it.travelText].filter(Boolean).join(' · ')),
-    it.booking && h('p', {}, h('span', { class: 'lbl' }, 'Booking'), it.booking + (it.bookBy ? ' · by ' + (isISO(it.bookBy) ? dayLabel(it.bookBy) : it.bookBy) : ''), safe(it.bookingUrl) ? ' · ' : '', safe(it.bookingUrl) && h('a', { href: it.bookingUrl, target: '_blank', rel: 'noopener' }, 'Book ↗')),
-    safe(it.confirmUrl) && h('p', {}, h('span', { class: 'lbl' }, 'Your booking'), h('a', { href: it.confirmUrl, target: '_blank', rel: 'noopener' }, 'Open ↗')),
-    fileRow(it.files || []),
-    it.backup && h('p', {}, h('span', { class: 'lbl' }, 'If closed, wet or late'), it.backup),
-    it.lastStart && h('p', {}, h('span', { class: 'lbl' }, 'Last entry'), it.lastStart),
-    it.notes && h('p', {}, h('span', { class: 'lbl' }, 'Notes'), it.notes),
-    (placedPt(it) || it.mapsQuery) && h('p', {}, h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placedPt(it) ? it.lat + ',' + it.lng : it.mapsQuery), target: '_blank', rel: 'noopener' }, 'Open in Google Maps ↗')),
-  ];
-  if (!S.canWrite) return openDlg(h('h2', {}, it.title), info);
-  const p = 'items/' + id;
-  const title = h('input', { value: it.title || '', 'aria-label': 'Name' });
-  title.addEventListener('change', () => { if (title.value.trim() && title.value !== it.title) act('Renamed', [{ path: p, patch: { title: title.value.trim() } }]); });
-  const durTxt = h('span', {}, it.durationMin ? dur(it.durationMin) : 'Not set');
-  const setDur = d => { const v = Math.max(15, (S.items[id].durationMin || 0) + d); act('Duration ' + dur(v), [{ path: p, patch: { durationMin: v } }]); durTxt.textContent = dur(v); };
-  const fixed = h('input', { type: 'time', value: it.fixedTime || '', step: 300 });
-  fixed.addEventListener('change', () => act(fixed.value ? 'Fixed at ' + fixed.value : 'Time no longer fixed', [{ path: p, patch: { fixedTime: fixed.value || null } }]));
-  const notBefore = h('input', { type: 'time', value: it.notBefore || '', step: 300 });
-  notBefore.addEventListener('change', () => act(notBefore.value ? 'Not before ' + notBefore.value : 'No earliest time', [{ path: p, patch: { notBefore: notBefore.value || null } }]));
-  const sel = h('select', { 'aria-label': 'Day' }, dayIds().map(d => h('option', { value: d, selected: d === it.day }, dayLabel(d))), h('option', { value: '', selected: !it.day }, 'Draft'));
+  const p = 'items/' + id, maps = (placedPt(it) || it.mapsQuery) && ext('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(placedPt(it) ? it.lat + ',' + it.lng : it.mapsQuery), 'Open in Google Maps ↗');
+  // the header and the booking redraw after a save; the fields keep what the traveller typed
+  let top = sheetHead(it), book;
+  const again = () => { const now = S.items[id]; if (!now) return; $('dlg-title').textContent = now.title || 'Untitled'; top.replaceWith(top = sheetHead(now)); book.replaceWith(book = sheetBooking(now, again)); };
+  book = sheetBooking(it, again) || h('span');
+  if (!S.canWrite) return openDlg(h('h2', {}, it.title || 'Untitled'), top, book, h('section', {}, h('h3', {}, 'Details'), lineOf('Cost', it.cost), lineOf('Notes', it.notes), maps && h('p', {}, maps)));
+  const field = (key, input) => {
+    input.addEventListener('change', () => {
+      const ch = editPatch(S.items[id], key, input.value);
+      if (ch === undefined) { input.value = S.items[id][key] ?? ''; undo = null; return toast(key === 'title' ? 'The name cannot be empty.' : key === 'durationMin' ? 'Type the minutes as a number, like 90.' : 'That is not a time.'); }
+      if (!ch) return;
+      act(FIELD[key] + (ch[key] === null ? ' removed' : ' saved'), [{ path: p, patch: ch }]);
+      if (key === 'durationMin') input.value = ch.durationMin;
+      again();
+    });
+    return h('label', {}, FIELD[key], input);
+  };
+  const text = (key, attrs) => h('input', { value: it[key] ?? '', ...attrs });
+  const sel = h('select', {}, dayIds().map(d => h('option', { value: d, selected: d === it.day }, dayLabel(d))), h('option', { value: '', selected: !it.day }, 'Draft'));
   sel.addEventListener('change', async () => {
     const to = sel.value || null; if (to === (it.day ?? null)) return;
     if (it.fixedTime && it.day && !(await ask(`${it.title} is fixed at ${it.fixedTime} on ${dayLabel(it.day)}. A booking may not move with it.`, 'Move it'))) return;
     dlg.close(); moveTo(id, to);
   });
   const btn = (label, f, cls) => h('button', { class: 'btn' + (cls ? ' ' + cls : ''), on: { click: () => { dlg.close(); f(); } } }, label);
-  // edits save as they happen; Save only commits the field being typed in, then closes
+  const STATUS = { done: ['Mark done ✓', 'Done'], skipped: ['Skip', 'Skipped'], planned: ['Back to planned', 'Back to planned'] };
+  // Save only commits the field being typed in, then closes
   const save = () => { document.activeElement?.blur?.(); dlg.close(); };
-  openDlg(h('h2', {}, it.title || 'Untitled'), h('p', { class: 'saved-note' }, 'Changes save as you go. Undo is in the message at the bottom.'),
-    S.sample && h('button', { class: 'btn ask-item', on: { click: () => askItem(id) } }, '✨ Ask Claude to change this'), info,
-    h('label', {}, 'Name'), title,
-    h('label', {}, 'How long'),
-    h('div', { class: 'dur' }, h('button', { class: 'btn', 'aria-label': 'Shorter by 15 minutes', on: { click: () => setDur(-15) } }, '−15'), durTxt, h('button', { class: 'btn', 'aria-label': 'Longer by 15 minutes', on: { click: () => setDur(15) } }, '+15')),
-    h('label', {}, 'Fixed time'), fixed, h('p', { class: 'note' }, 'For a booking or timed entry. Leave empty and it moves with the day.'),
-    !it.fixedTime && h('label', {}, 'Not before'), !it.fixedTime && notBefore, !it.fixedTime && h('p', { class: 'note' }, 'For meals or sunset. Leave empty to start as early as the day allows.'),
-    h('label', {}, 'Day'), sel,
-    h('label', {}, 'Your booking link'), linkBox(it.confirmUrl, 'Your booking link', u => saveItemUrl(it, u)),
-    h('div', { class: 'grid' },
-      btn(it.status === 'done' ? 'Not done' : 'Mark done ✓', () => act(it.status === 'done' ? 'Marked not done' : 'Done', [{ path: p, patch: { status: it.status === 'done' ? 'planned' : 'done' } }])),
-      btn(it.status === 'skipped' ? 'Restore' : 'Skip', () => act(it.status === 'skipped' ? 'Restored' : 'Skipped', [{ path: p, patch: { status: it.status === 'skipped' ? 'planned' : 'skipped' } }])),
-      btn(it.kind === 'extra' ? 'Add to the day' : 'Make it an extra', () => act(it.kind === 'extra' ? 'Added to the day' : 'Now an extra', [{ path: p, patch: { kind: it.kind === 'extra' ? 'main' : 'extra', order: it.kind === 'extra' ? nextOrder(mainOf(it.day).pop()?.order) : it.order } }])),
-      it.day && btn(it.plan === 'backup' ? 'Move to main plan' : 'Move to backup plan', () => act(it.plan === 'backup' ? 'Moved to the main plan' : 'Moved to the backup plan', [{ path: p, patch: { plan: it.plan === 'backup' ? null : 'backup' } }]))),
+  openDlg(h('h2', {}, it.title || 'Untitled'), top, book,
+    h('section', {}, h('h3', {}, 'Details'), h('p', { class: 'saved-note' }, 'Changes save as you go. Undo is in the message at the bottom.'),
+      field('title', text('title')),
+      h('div', { class: 'grid' }, field('durationMin', text('durationMin', { type: 'number', inputmode: 'numeric', min: 5, max: 720, step: 5 })),
+        it.fixedTime ? field('fixedTime', text('fixedTime', { type: 'time', step: 300 })) : field('notBefore', text('notBefore', { type: 'time', step: 300 }))),
+      it.fixedTime ? h('p', { class: 'note' }, it.booking === 'Booked' ? 'Booked for this time. Change it only when your booking changes.' : 'This item never moves from its fixed time.')
+        : h('p', { class: 'note' }, 'Not before: for meals or sunset. Leave it empty to start as early as the day allows.'),
+      field('cost', text('cost', { placeholder: 'For example £12 or Free' })),
+      field('mapsQuery', text('mapsQuery', { placeholder: 'A Google Maps search' })), maps && h('p', {}, maps),
+      field('notes', h('textarea', { rows: Math.min(8, 1 + Math.ceil((it.notes || '').length / 48)) }, it.notes || ''))),
+    h('section', {}, h('h3', {}, 'Plan'),
+      h('div', { class: 'grid' }, Object.keys(STATUS).filter(k => k !== (it.status || 'planned')).map(k => btn(STATUS[k][0], () => act(STATUS[k][1], [{ path: p, patch: { status: k } }])))),
+      h('div', { class: 'grid' },
+        btn(it.kind === 'extra' ? 'Add to the day' : 'Make it an extra', () => act(it.kind === 'extra' ? 'Added to the day' : 'Now an extra', [{ path: p, patch: { kind: it.kind === 'extra' ? 'main' : 'extra', order: it.kind === 'extra' ? nextOrder(mainOf(it.day).pop()?.order) : it.order } }])),
+        it.day && btn(it.plan === 'backup' ? 'Move to main plan' : 'Move to backup plan', () => act(it.plan === 'backup' ? 'Moved to the main plan' : 'Moved to the backup plan', [{ path: p, patch: { plan: it.plan === 'backup' ? null : 'backup' } }]))),
+      h('label', {}, 'Move to another day', sel)),
     h('div', { class: 'danger-zone' }, h('button', { class: 'btn danger', on: { click: async () => { if (await ask('Delete ' + (it.title || 'this item') + ' from the plan?', 'Delete')) act('Deleted ' + it.title, [{ path: p, patch: null }]); } } }, 'Delete item')),
-    h('div', { class: 'dlg-foot' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save')));
+    h('div', { class: 'dlg-foot' }, h('div', { class: S.sample ? 'grid' : '' },
+      S.sample && h('button', { class: 'btn', on: { click: () => askItem(id) } }, '✨ Ask Claude about this'),
+      h('button', { class: 'btn primary', on: { click: save } }, 'Save'))));
+  dlg.again = () => dlg.contains(top) && sheet(id);
 }
 function addItem(draft) {
   const t = h('input', { 'aria-label': 'What', placeholder: 'What' }), d = h('input', { type: 'number', min: 15, step: 15, value: 60, 'aria-label': 'Minutes' });

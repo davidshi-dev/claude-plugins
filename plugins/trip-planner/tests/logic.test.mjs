@@ -537,3 +537,18 @@ test('chatMessages starts and ends on the traveller and joins turns in a row', (
   const out = L.chatMessages(long, 'P', 4);
   assert.deepEqual(plain(out), [{ role: 'user', content: '26' }, { role: 'assistant', content: '27' }, { role: 'user', content: '28' }, { role: 'assistant', content: '29' }, { role: 'user', content: 'P' }]);
 });
+
+test('editPatch: one field of the item sheet, refused when it does not fit, null when nothing changes', () => {
+  const it = { title: 'Museum', durationMin: 60, notes: 'Free', fixedTime: '10:00' };
+  assert.deepEqual(plain(L.editPatch(it, 'title', ' Castle ')), { title: 'Castle' });
+  assert.equal(L.editPatch(it, 'title', '  '), undefined);
+  assert.deepEqual(plain(L.editPatch(it, 'durationMin', '92')), { durationMin: 90 });
+  assert.deepEqual(plain(L.editPatch(it, 'durationMin', '2000')), { durationMin: 720 });
+  assert.equal(L.editPatch(it, 'durationMin', 'abc'), undefined);
+  assert.equal(L.editPatch(it, 'durationMin', '60'), null);
+  assert.deepEqual(plain(L.editPatch(it, 'notes', '')), { notes: null });
+  assert.equal(L.editPatch(it, 'cost', ''), null);
+  assert.deepEqual(plain(L.editPatch(it, 'notBefore', '18:30')), { notBefore: '18:30' });
+  assert.equal(L.editPatch(it, 'fixedTime', '25:00'), undefined);
+  assert.deepEqual(plain(L.editPatch(it, 'fixedTime', '')), { fixedTime: null });
+});
