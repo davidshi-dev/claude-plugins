@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../skills/trip-page/assets/trip-page.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../skills/trip-planner/assets/trip-page.html', import.meta.url), 'utf8');
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L = vm.createContext({ URLSearchParams, URL, TextEncoder });
 // top-level const/let are not context properties; expose them for the tests
