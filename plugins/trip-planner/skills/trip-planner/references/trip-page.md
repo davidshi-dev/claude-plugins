@@ -15,9 +15,9 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `firstDate`, `numDays` | The first trip date and the number of days |
 | `currency`, `homeCurrency` | Example: "GBP", "EUR" |
 | `travellers` | Short text. Example: "2 adults" |
-| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". The page's Ask Claude chat uses it for an item |
+| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". The page's "Quick change here" uses it for an item |
 | `preferences` | One short line of what the traveller likes and avoids. Example: "Picnics over sit-down lunches; no early starts" |
-| `pageUrl` | The page's own claude.ai link, from the publish result. The Ask Claude chat's "Continue in a full Claude chat" link puts it in the new chat's first message, so that chat can find the page |
+| `pageUrl` | The page's own claude.ai link, from the publish result. "Ask in chat" puts it in a new chat's first message, so that chat can find the page |
 
 **`days/<YYYY-MM-DD>`** (one document for each day)
 
@@ -41,7 +41,7 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 
 | Field | Meaning |
 |---|---|
-| `day` | The date, or `null` for an idea on the Draft tab |
+| `day` | The date, or `null` for an idea that is not on a day. The Overview lists ideas at the end |
 | `order` | A number. The page sorts each day by it. Leave gaps (10, 20, 30). To put an item between two items, use the number halfway between |
 | `kind` | `main`, or `extra` for the ➕ extras of the day |
 | `plan` | `"backup"` for an item of the day's backup plan. Leave it out for the main plan. The page shows one plan at a time, with its own times, map and extras |
@@ -70,16 +70,18 @@ The page has four tabs:
 - **Overview:** the whole trip on one page. It shows the stays with their nights and the booking count. For each day, it shows the title, the night's stay, up to 4 highlights (main-plan items, with fixed times, without meals and unbooked travel), "Backup ready" and the number still to book. The Overview comes from the data, so keep the day `title` short and give each item a clear `title`.
 - **Days:** the map and the list for one day. A row of dates with ‹ › and the map stay at the top. The day's title, base and daylight scroll with the list. Above the first item, a Start button changes when the day starts. The button shows the latest start that keeps every fixed time, last entry and daylight stop, "Not flexible" when there is no slack, or "Already running late". On a read-only page, the button says "view only". If no start changes the day (example: a fixed first item), the time shows without a button. A tap on an item's card zooms the map to its pin and marks the card "Tap again for details". A second tap opens the item sheet (below). A tap on a pin scrolls to its card and marks the card. The whole-day button (⤢) zooms out and clears the mark.
 - **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link and files. "+ Link or file" opens a box that takes a pasted link or a pasted screenshot, and a button to attach a photo or PDF. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
-- **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and Ask Claude adds ideas or puts them on days.
 
-On every tab, a "✨ Ask Claude" button in the corner opens one chat. The chat is about the open day, the item it was opened from, the ideas (Draft tab) or the whole trip, and the traveller can change that at the top. Claude's changes show as a list with Apply; nothing changes before Apply, and Undo takes a change back. The chat also has "Validate my bookings" and a link to continue in a full Claude chat.
+On every tab, a "✨ Ask Claude" button in the corner opens a request box about the open day, the item it was opened from, or the whole trip. It has two buttons:
 
-The item sheet opens from an item on the Days tab, the Bookings tab or the Draft tab. It shows:
+- **Ask in chat:** sends the request to the trip's Claude chat as a comment thread, when the page has a chat that answers. Otherwise it starts a new Claude chat whose first message has the page's link and the request (on iPhone it copies that message to paste). See the skill, "The trip's chat".
+- **Quick change here:** asks Claude on the page for one small change. Claude's changes show as a list with Apply; nothing changes before Apply, and Undo takes a change back. It has no memory between requests.
+
+The item sheet opens from an item on the Days tab, the Bookings tab or the Overview's ideas. It shows:
 
 - The title, the item's time on its day, the category, and chips: 🔒 fixed time, booked or to book, done or skipped.
 - Booking: the booking value, the operator's link (`bookingUrl`), the traveller's link (`confirmUrl`) and the files. The same paste box and attach button as the Bookings tab. A link or a file sets `booking` to `Booked`.
 - Details: the name, minutes, not before (or the fixed time, if the item has one), cost, place (`mapsQuery`) and notes. Each change saves at once on this item only, with Undo.
-- Plan: done, skip or back to planned, extra or main, main or backup plan, another day or Draft, and delete.
+- Plan: done, skip or back to planned, extra or main, main or backup plan, another day, and delete.
 - "✨ Ask Claude about this": asks Claude about this item only.
 
 Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
@@ -89,11 +91,11 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its Ask Claude chat. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you, and lets the page answer a comment that the traveller sends to Claude, about the open day or else the whole trip: the page applies a small change itself, with Undo, and shows it in the chat. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page "Quick change here". `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button and "Ask in chat" send requests to you, and lets the page answer a comment that the traveller sends to Claude, about the open day or else the whole trip: the page applies a small change itself, with Undo, and shows it in the chat. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
 3. Write `trip/meta` with `pageUrl` set to the link from step 1, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).
-6. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat and in the export: the page has no budget.
+6. Give the link. Tell the traveller to save the link on the phone. The budget table stays in the chat: the page has no budget.
 
 ## Day maps
 
@@ -118,46 +120,31 @@ A leg's path matches its two pins. When the traveller moves an item, the changed
 
 ## Travel times
 
-If you can open web pages, take each leg's time from Google Maps. Open `https://www.google.com/maps/dir/<lat>,<lng>/<lat>,<lng>/data=!4m2!4m1!3e<mode>?hl=en` (mode 0 drive, 2 walk, 3 transit) with a scrape tool that runs the page's scripts. Read the first "N min" and the distance under "Leave now". Put the minutes in the item's `travelMin` and `routeText`, and the distance in `travelText`. Add " · times from Google Maps" to the route note. The time is for the traffic now. In snow or holiday traffic, keep the buffer. If you cannot open the page, estimate and add 30%.
+Look up Google Maps times only for drives, taxis, transit and walks over 2 km. Open `https://www.google.com/maps/dir/<lat>,<lng>/<lat>,<lng>/data=!4m2!4m1!3e<mode>?hl=en` (mode 0 drive, 2 walk, 3 transit) with a scrape tool that runs the page's scripts. Read the first "N min" and the distance under "Leave now". Put the minutes in the item's `travelMin` and `routeText`, and the distance in `travelText`. Add " · times from Google Maps" to the route note. The time is for the traffic now. In snow or holiday traffic, keep the buffer. If you cannot open the page, estimate and add 30%.
 
-When the traveller changes a day on the page, the page re-estimates the changed legs from the map. Their `travelText` starts with "≈", and the day's `routeText` ends with "≈ times from the map". Each time you work on the trip, find those days and put in Google Maps times (above), in the same route format.
+A walk of 2 km or less needs no lookup: estimate it at 4 km/h along the straight line plus 30%, round up to 5 minutes, and start its `travelText` with "≈" (example: "≈ Walk 10 min").
+
+When the traveller changes a day on the page, the page re-estimates the changed legs from the map. Their `travelText` starts with "≈", and the day's `routeText` ends with "≈ times from the map". When you read such a day for a change, put in Google Maps times (above) for its legs over 2 km, in the same route format.
+
+## Read only what changes
+
+A change needs only the documents it touches. Do not read the whole trip.
+
+- One item: `db_get` `items/<id>`. The request from the page names the item or day after "About:".
+- One day: `db_get` `days/<date>`, and `db_query` `items` with `where` `{"day": "<date>"}`. Also read the last item of the day before only when the first leg changes.
+- Bookings: `db_query` `items` with `where` `{"booking": "Booked"}`.
+- The whole trip: read `trip/meta`, `days` and `items` only for a question about the whole trip, or a change on 3 or more days.
+
+Never read the day maps or `index.html` for a change to the plan. Read the template only to improve the page itself.
 
 ## Change the plan
 
 The traveller can change the page at any time. The page is always correct.
 
-1. Read the documents that you change. Every write to a document that exists needs its version from your read. If the db refuses the write, the traveller changed the document. Read the document again, and make your change on the new data.
+1. Read the documents that you change (above). Every write to a document that exists needs its version from your read. If the db refuses the write, the traveller changed the document. Read the document again, and make your change on the new data.
 2. Write only the documents that change. Use `merge` and set `updatedBy` to "claude".
 3. If the order of a day changed, check the journeys again from the new previous item. Set `travelMin`, `travelMode`, `travelText` and `travelFrom` again. Write the day's `routeText` and `dayCostText` again, with `updatedBy: "claude"`. The page then removes "recheck".
 4. To move an item to another day, set `day` and an `order` after the last item of that day.
 5. If a day now has a place outside its map, make that day's map again (Day maps, above).
 
-Changes from the page's Ask Claude chat have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
-
-## Convert a trip sheet
-
-Version 1 of this skill put the plan in a Google Sheet. If the traveller gives a trip sheet link, or if a sheet exists and no page exists, convert the sheet one time:
-
-1. Read `Plan!A1:M` and `Itinerary!A1:O3`. Never write to the sheet.
-2. Make one item for each row:
-   - `day`: the date in Day. If Day is text such as "Fri 1 Jan", get the year from `M1` ("Trip starts"). If the month is before the month in `M1`, use the next year.
-   - `durationMin`: End minus Start.
-   - `title`, `category`, `cost`, `booking` and `backup`: copy them.
-   - `travelText`: Getting there. Get `travelMin` and `travelMode` from it if you can (example: "Drive 15 min" gives 15 and `car`). For a `Travel` row, put Getting there in `notes`, and do not set `travelMin`.
-   - `notes`: Notes. A booking link in Notes goes to `bookingUrl`. An exact deadline ("Book by 12 Dec") goes to `bookBy`.
-   - `fixedTime`: Start, if Booking is `Booked` or the item has a set start (a slot, a tour, a show, a departure). Restaurants are fixed only when booked.
-   - `notBefore`: Start, for meals, sunset items, evening items, and items that start 30 minutes or more after the previous item ends (the sheet planned free time).
-   - `lastStart`: from "Last entry" in Notes.
-   - `order`: 10, 20, 30… for each day, in Start order. `travelFrom`: the id of the previous item of the day, or "base".
-3. Find `lat` and `lng` for each place. Make one `days` document for each day: the base from `Itinerary` row 3, the daylight, and `start` from the first Start of the day.
-4. Make the page (above). Then compare the times. For each day, the page's times must be within 30 minutes of the sheet's times. Tell the traveller each difference, and why (example: "the sheet had no time for the drive"). Also tell the traveller each clash, "Tight" and "After dark" that the page shows. These are problems in the old plan.
-5. Tell the traveller that the sheet is not updated from now on.
-
-## Export
-
-When the traveller asks to export or save the plan as a document:
-
-1. Read `trip/meta`, `days` and `items`.
-2. Make a Google Doc with the Google Drive connector, named "<Destination> <Mon YYYY> trip". If the traveller or memory gives a folder for trips, put the document there.
-3. Write in the document: the summary, one day block for each day in the trip-planner section 5 format with the times as the page shows them, the book-by list, and the budget. Mark items done or skipped. Use no table except the budget table.
-4. If there is no Google Drive connector, give the text in the chat.
+Changes from the page's "Quick change here" have `updatedBy: "page"` and no new travel times. When you next read such a day, recheck it as in step 3.

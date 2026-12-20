@@ -19,11 +19,10 @@ test('the plan-critic agent carries the same checklist as the skill', () => {
   assert.equal(agent, ref);
 });
 
-test('trip-page skill holds the page and the gate', () => {
-  assert.ok(existsSync(new URL('skills/trip-page/assets/trip-page.html', root)));
-  assert.ok(!existsSync(new URL('skills/trip-planner/assets', root)));
-  const page = read('skills/trip-page/SKILL.md');
-  assert.match(page, /## Before you build/);
-  assert.match(page, /unchanged/);
-  assert.match(section(read('skills/trip-planner/SKILL.md'), '## 8. Trip page'), /trip-page/);
+test('trip-planner skill holds the page and the gate', () => {
+  assert.ok(existsSync(new URL('skills/trip-planner/assets/trip-page.html', root)));
+  assert.ok(!existsSync(new URL('skills/trip-page', root)));
+  const plan = section(read('skills/trip-planner/SKILL.md'), '## 8. Trip page');
+  assert.match(plan, /### Before you build/);
+  assert.match(plan, /unchanged/);
 });

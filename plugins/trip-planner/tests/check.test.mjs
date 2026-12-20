@@ -5,7 +5,7 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const script = new URL('../skills/trip-page/scripts/check.mjs', import.meta.url).pathname;
+const script = new URL('../skills/trip-planner/scripts/check.mjs', import.meta.url).pathname;
 const run = data => {
   const f = join(mkdtempSync(join(tmpdir(), 'tp-')), 'trip.json');
   writeFileSync(f, JSON.stringify(data));
