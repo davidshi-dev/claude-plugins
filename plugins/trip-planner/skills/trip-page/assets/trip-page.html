@@ -17,7 +17,7 @@
  --bg:light-dark(#f7f6f2,#121615);--card:light-dark(#fff,#1b2120);--ink:light-dark(#16201e,#e8ecea);--soft:light-dark(#5d6b67,#9fb0ab);
  --line:light-dark(#e3e4df,#2a3331);--deep:light-dark(#0e3b36,#0b2a27);--deep-ink:#eaf4f1;--map:light-dark(#124a43,#0f3531);
  --accent:#ff6f59;--ok:light-dark(#1f7a5a,#6fd3a8);--chip:light-dark(#eef1ee,#232b29);
- --t-travel:#5b8fd6;--t-food:#e39b43;--t-act:#3f9a63;--t-tour:#8a63c6;--t-stay:#8f9594}
+ --t-travel:#5b8fd6;--t-food:#e39b43;--t-act:#3f9a63;--t-tour:#8a63c6;--t-stay:#8f9594;--maph:clamp(240px,32vh,300px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -45,8 +45,7 @@ body.mapfull .stick{z-index:20}
 .chips{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:5px 0;scrollbar-width:none}
 .chips button{position:relative;scroll-snap-align:start;flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid #ffffff33;background:transparent;color:inherit;font-size:14px;cursor:pointer}
 .chips button[aria-current=true]{background:var(--deep-ink);color:var(--deep);font-weight:700}
-.mapwrap{background:var(--map);position:relative;height:var(--maph)}
-:root{--maph:clamp(240px,32vh,300px)}
+.mapwrap{background:var(--map);position:relative;height:var(--maph);overflow:hidden;user-select:none;-webkit-user-select:none}
 .chips button::after{content:"";position:absolute;inset:-5px 0}
 .it.sel{outline:2px solid var(--accent);outline-offset:-1px}
 .it .again{display:none;font-weight:700;color:var(--ink)}.it.sel .again{display:inline}
@@ -63,7 +62,6 @@ body.mapfull .stick{z-index:20}
 .ask-out ul{margin:6px 0;padding-left:20px}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink)}
 .empty-map{position:absolute;inset:0;display:grid;place-items:center;color:var(--deep-ink);opacity:.7;font-size:14px}
-.mapwrap{overflow:hidden;user-select:none;-webkit-user-select:none}
 .mapwrap.full{position:fixed;inset:0;z-index:20;height:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.mapfull{overflow:hidden}
 .mapwrap .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
@@ -110,13 +108,11 @@ dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,94vw);max
 .dlg-head h2{flex:1;margin:6px 0 0}
 .dlg-x{flex:none;width:44px;height:44px;margin:-2px -6px 0 0;border:0;border-radius:22px;background:var(--chip);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
 .dlg-foot{position:sticky;bottom:-18px;z-index:2;background:var(--card);padding:12px 0 0;margin-top:14px;border-top:1px solid var(--line)}
-.dlg-foot .btn{width:100%}
+.dlg-foot .btn,.danger-zone .btn{width:100%}
 .saved-note{font-size:13px;color:var(--soft);margin:0 0 4px}
 .danger-zone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.danger-zone .btn{width:100%}
 .ask-item{width:100%;margin:4px 0 6px}
 .bx::after{content:"";position:absolute;inset:-10px}
-.blink{display:flex;gap:6px;width:100%}.blink .linkbox{flex:1}
 .bedit-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 dialog::backdrop{background:#0008}
 dialog:focus{outline:none}
@@ -126,8 +122,6 @@ dialog label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 dialog input,dialog select{width:100%;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .dur{display:flex;align-items:center;gap:8px;margin-top:10px}
 .dur span{flex:1;text-align:center;font-weight:700}
-.bk{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.bk .when{font-weight:700;white-space:nowrap}
 .bsum{border:1px solid var(--line);background:var(--deep);color:var(--deep-ink);border-radius:16px;padding:16px;margin:4px 0 6px}
 .bnum{font-size:15px}.bnum b{font:700 34px/1 "Inter Tight",sans-serif;margin-right:4px}
 .bbar{height:8px;border-radius:4px;background:#ffffff26;margin:10px 0 8px;overflow:hidden}
