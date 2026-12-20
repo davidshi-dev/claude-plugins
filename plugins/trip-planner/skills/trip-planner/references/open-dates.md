@@ -1,12 +1,12 @@
 # Open dates
 
-Use this file when the traveller has not chosen the dates. Give 2 or 3 date windows, a recommended trip length, flight prices, a high-level outline of what is possible, and where to stay.
+Use this file when the traveller has not chosen the dates. Give 2 or 3 date windows, a recommended trip length, flight prices, an outline of what is possible, and where to stay.
 
-Do not make a day-by-day plan in this mode. Do not give times, a book-by checklist for activities, or a detailed budget. Make the day-by-day plan with SKILL.md sections 1 to 5 only after the traveller books the flights and the accommodation.
+In this mode, do not make a day-by-day plan, and do not give times, a book-by checklist for activities, or a detailed budget. Make the day-by-day plan with SKILL.md sections 1 to 5 only after the traveller books the flights and the accommodation.
 
 ## Intake
 
-Get these facts. Use the facts that the conversation or memory gives.
+Get these facts. Do not ask for the facts that the conversation or memory gives.
 
 - Origin city and region. Public holidays can change by region (example: England and Scotland have different bank holidays).
 - Destination, or a list of destinations to compare.
@@ -24,8 +24,8 @@ For the destination and the interests, find the good and bad months:
 - Weather for the interests (example: snow depth for skiing, rain season, daylight hours).
 - Events and festivals that add value, and events that make prices high.
 - Seasonal closures (example: mountain passes, island ferries, attractions closed in winter).
-- Crowds and prices: peak, shoulder and low season. The shoulder season usually gives the most for the money.
-- If the travellers have no school-age children, avoid the origin's school holidays. Prices are higher then.
+- Crowds and prices: peak, shoulder and low season. The shoulder season usually gives the best value.
+- If the travellers have no school-age children, avoid the origin's school holidays, when prices are higher.
 
 Keep only the months that are good for the main interests.
 
@@ -33,12 +33,12 @@ Keep only the months that are good for the main interests.
 
 Use the route optimisation in SKILL.md section 4. List the zones that match the interests. Then:
 
-- Give each zone the number of days it needs at the traveller's pace.
+- Give each zone the number of days that the zone needs at the traveller's pace.
 - Add the travel days: arrival, departure and each change of base.
 - If the flight is 8 hours or more, or crosses 5 or more time zones, add 1 day for recovery.
 - Give 3 lengths: minimum (only the top zones), recommended, and ideal (all the zones without rush).
 
-Do not recommend a length that is shorter than the recommended length only to use less annual leave. Say what each extra day adds (example: "+1 day: a second island").
+Do not recommend a shorter length only to use less annual leave. Say what each extra day adds (example: "+1 day: a second island").
 
 ## 3. Use public holidays to save annual leave
 
@@ -59,7 +59,7 @@ Search Google Flights, Skyscanner and Momondo for each candidate window:
 - Check all the airports near the origin and the destination. Check open-jaw routes (into one city, out of another) if the trip moves in one direction.
 - Compare direct flights and flights with 1 stop. Count the total time door to door, the connection risk and the bag fees.
 - On the value tier, show the business price for flights of 6 hours or more. Recommend business if the energy it saves is worth the price difference. Example: a lie-flat seat on a night flight saves a recovery day.
-- Write the date and time when you checked the prices. Prices change.
+- Write the date and time when you checked the prices.
 - Check the accommodation price for each window. A cheap flight in an expensive event week is not good value.
 
 If a site does not give a live price, give your best estimate with "~". Then give a search link for each window:
@@ -83,8 +83,8 @@ Then give:
 
 - The recommended trip length with the 3 lengths and what each extra day adds.
 - One recommendation: "Go in Option A because …".
-- **What is possible:** a high-level outline for the recommended length. Give one line for each base or zone, with the number of nights and the main reasons to go. Example: "Kyoto, 4 nights: temples at opening time, Arashiyama, a kaiseki dinner." Do not put items on days. If a window changes what is possible (example: cherry blossom, a festival, a closed pass), say so in one line for each window.
+- **What is possible:** an outline for the recommended length. Give one line for each base or zone, with the number of nights and the main reasons to go. Example: "Kyoto, 4 nights: temples at opening time, Arashiyama, a kaiseki dinner." Do not put items on days. If a window changes what is possible (example: cherry blossom, a festival, a closed pass), say so in one line for each window.
 - **Where to stay:** for each base, give the recommended area and 1 alternative, using SKILL.md section 3. Give the price level for the recommended window.
 - **Car or no car:** one line, using SKILL.md section 4 "Car or no car".
 - **Book now:** only the items that the dates depend on: flights, accommodation, and events that sell out before the trip can be planned (example: festival tickets).
-- **Next step:** "Book the flights and the accommodation. Then send me the booked dates, flight times and hotel areas, and I make the day-by-day plan." Do not start SKILL.md sections 1 to 5 before the bookings are confirmed.
+- **Next step:** "Book the flights and the accommodation. Then send me the booked dates, flight times and hotel areas, and I make the day-by-day plan."

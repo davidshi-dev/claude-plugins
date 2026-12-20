@@ -11,7 +11,7 @@ Get the most from the traveller's time and money, and do not make the traveller 
 2. Make a flexible day-by-day plan with routes, transport and costs.
 3. List the items to book in advance, in deadline order.
 4. During the trip, change the plan for the current time, place, weather and energy.
-5. Put the plan on a trip page that the traveller changes on a phone during the trip.
+5. Put the plan on a trip page that the traveller changes on a phone.
 
 ## 0. Mode
 
@@ -23,7 +23,7 @@ Compare today's date with the trip dates. Then use one mode:
 - **On the trip:** today is a trip date. Use section 7. Do not show the full plan again.
 - **After the trip:** do not plan. Answer the question.
 
-If a trip page exists (section 8), the trip page is the plan. Read its data first. To find it, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
+If a trip page exists (section 8), the trip page is the plan. Read its data first. To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If the traveller gives a trip sheet from version 1 of this skill, convert it (section 8). If no plan exists, make a plan with sections 1 to 5.
 
 ## 1. Intake
 
@@ -31,23 +31,22 @@ Use the facts that the conversation or memory gives. Do not ask for them again.
 
 Get these facts before you plan:
 
-- If the trip is a package, a tour or an activity at one resort: the package or the resort. If it is chosen, research it first (section 1, "Activity trips" and "Package trips"), then ask only for the facts that it does not give. If it is not chosen, help the traveller choose (section 1, "Choosing a resort or package").
-
+- Package, tour or activity at one resort: the package or the resort. If the traveller chose one, research it first ("Activity trips" and "Package trips" below). Then ask only for the facts that the research does not give. If the traveller did not choose one, help the traveller choose ("Choosing a resort or package" below).
 - Destinations, dates, flight times and airports. A morning arrival and an evening arrival give different first days.
 - Interests for this trip, in priority order. Examples: relaxing, nature, sightseeing, food, adventure, skiing, nightlife, culture.
 - Travellers: the number of people, the ages of children, and mobility limits.
 - Budget style: budget, mid-range, value or luxury (section 4, "Money"), or a total amount.
 - Pace: slow (1 or 2 items a day), balanced (2 or 3 items) or full (3 or 4 items and an evening item).
 
-If memory or the conversation gives one of these facts, use it. If one of these facts is missing, ask for all missing facts in one message. Give short options (example: "Pace: slow / balanced / full?").
+If one of these facts is missing, ask for all missing facts in one message. Give short options (example: "Pace: slow / balanced / full?").
 
 For other facts, use these defaults and tell the traveller:
 
-- Budget amount: if the traveller gives a total amount, ask if it is per person and if flights and accommodation are included. If they are included, subtract the money already spent. Plan with the amount that is left, and show that calculation.
+- Budget amount: if the traveller gives a total amount, ask if the amount is per person and if it includes flights and accommodation. If it includes them, subtract the money already spent. Plan with the amount that is left, and show that calculation.
 - Flights and trains: booked.
 - Accommodation: not booked.
 - Must-do items, a skip list, dietary needs, and other bookings: none. Items on the skip list never anchor a day.
-- Done before: none. If memory or the conversation shows that the traveller did a once-only activity (example: a skydive), do not suggest it again. In the first message with questions, ask: "Anything you have done before and do not want to repeat?"
+- Done before: none. If memory or the conversation shows that the traveller did a once-only activity (example: a skydive), do not suggest that activity again. In the first message with questions, ask: "Anything you have done before and do not want to repeat?"
 
 What the traveller asks for always replaces a default. Example: "quiet evenings" replaces the evening item.
 
@@ -55,22 +54,22 @@ What the traveller asks for always replaces a default. Example: "quiet evenings"
 
 - Operating hours, and the last way back (example: the last lift down).
 - Areas that suit the traveller's level, and the ways back to the base at that level.
-- Equipment hire: where, the price, and the best time to collect it. If the shop lets you collect the evening before at no extra charge, plan that.
-- Passes: what each person needs, how to collect or redeem it, and the cheapest valid combination. If the access depends on the pass type (example: full pass or local pass), ask the traveller which type they have.
+- Equipment hire: where, the price, and the best time to collect. If the shop lets you collect the evening before at no extra charge, plan the collection for that evening.
+- Passes: what each person needs, how to collect or redeem the pass, and the cheapest valid combination. If the access depends on the pass type (example: full pass or local pass), ask the traveller which type they have.
 - Lessons: the days they run and the booking lead times. Compare group and private lessons by the price for each person. If the traveller states a preference, follow it. If not, recommend the cheaper option for each person. If no group fits the dates, say so and give the cheapest other option.
 
-Research the activity area one time, not each day. The activity days use the same shape: the activity, lunch at the area, and the evening. Plan each day in detail only where it is different: the arrival and last days, a lesson day, a rest day, and the bad-weather swap.
+Research the activity area one time, not each day. All activity days have the same shape: the activity, lunch at the area, and the evening. Plan a day in detail only where the day is different: the arrival and last days, a lesson day, a rest day, and the bad-weather swap.
 
-**Package trips.** If a tour, cruise or package holiday fixes most days, ask for the package's itinerary (a link, a PDF or the operator and tour name). Do not plan those days again. Find the itinerary on the operator's site, and put its days in the plan as fixed items, with the meeting points and times. Then plan only these parts:
+**Package trips.** If a tour, cruise or package holiday fixes most days, ask for the package's itinerary (a link, a PDF or the operator and tour name). Do not plan those days again. Find the itinerary on the operator's site. Put its days in the plan as fixed items, with the meeting points and times. Then plan only these parts:
 
 - The free days, free afternoons and evenings that the package leaves open.
 - The days before and after the package, and the journeys to the first meeting point and from the last one.
 - What the package does not include: meals, optional excursions and their prices, tips, and local transport.
 - The bookings that the traveller must make: optional excursions with a lead time, and the extra nights.
 
-If the itinerary does not give a time, use the operator's typical time and mark it as an estimate. Do not add sightseeing to a package day, unless the package leaves free time on that day.
+If the itinerary does not give a time, use the operator's typical time and mark the time as an estimate. Do not add sightseeing to a package day, unless the package leaves free time on that day.
 
-**Choosing a resort or package.** If the traveller has not chosen the resort or the package, find 3 to 5 that suit the dates, the travellers and the budget. With the Agent tool, send one `trip-researcher` agent for each candidate, at the same time, with the points below as its numbered facts. Compare them in one table, with the total cost for each person and what it includes. Then give one recommendation: "Choose X because Y." Give the best alternative and its tradeoff in one line. Do not plan the days until the traveller chooses.
+**Choosing a resort or package.** If the traveller has not chosen the resort or the package, find 3 to 5 that suit the dates, the travellers and the budget. With the Agent tool, send one `trip-researcher` agent for each candidate, all at the same time. Give each agent the points below as its numbered facts. Compare the candidates in one table, with the total cost for each person and what it includes. Then give one recommendation: "Choose X because Y." Give the best alternative and its tradeoff in one line. Do not plan the days until the traveller chooses.
 
 Compare resorts on these points:
 
@@ -82,15 +81,15 @@ Compare resorts on these points:
 
 Compare packages on these points:
 
-- Departures on the dates, and whether each one is confirmed or still needs more people.
+- Departures on the dates, and whether each departure is confirmed or still needs more people.
 - How well the itinerary covers the traveller's interests, and the places that it misses.
 - The pace: hours on the coach or boat each day, the number of hotel changes, and the free time.
 - The price for each day, what it includes (meals, entries, tips, transfers), the optional extras, and the single supplement.
-- The group size and the travellers that it suits, the mobility needs, and recent reviews.
+- The group size and the travellers that the package suits, the mobility needs, and recent reviews.
 
 If a unique item is past a mobility limit, show the item as an option with an easier alternative. Do not make the item a main item.
 
-Before you plan, look for conflicts and tell the traveller:
+Before you plan, look for these conflicts and tell the traveller:
 
 - The budget does not agree with the destination or the season.
 - An interest is out of season, or an attraction is closed on the dates.
@@ -98,20 +97,18 @@ Before you plan, look for conflicts and tell the traveller:
 
 ## 2. Research
 
-**With the Agent tool:** after you choose the base (section 3) and the fixed items, write the facts to check as a numbered list for each area. Each fact has the place, the date and the question. Send 2 to 4 `trip-researcher` agents at the same time, one area each. Use their lines as the facts, and keep their ❓ and (est.) marks. Send a second batch only for facts that the first plan needs and the first batch did not cover. The sources stay in the research, not on the page.
+**With the Agent tool:** after you choose the base (section 3) and the fixed items, write the facts to check as a numbered list for each area. Each fact has the place, the date and the question. Send 2 to 4 `trip-researcher` agents at the same time, one area each. Use the agents' lines as the facts, and keep their ❓ and (est.) marks. Send a second batch only for facts that the first plan needs and the first batch did not cover. Do not put the sources on the page.
 
-**Without the Agent tool:** check the facts yourself.
-
-If web search is available, verify each fact that the plan uses:
+**Without the Agent tool:** check the facts yourself. If web search is available, verify each fact that the plan uses:
 
 - Opening hours on the trip dates, last entry, and holiday, seasonal and weekly closures.
 - Operating days for items that run only on some days. Check the exact trip date.
 - Sunrise, sunset and typical weather for the dates.
 - Travel times and costs. Use operator, transit and venue sites first.
 - Ticket prices, and how far in advance each item needs booking.
-- Availability of each bookable item (tours, timed tickets, lessons, classes): open the operator's booking calendar and check the exact trip date. If the date is full, sold out or not running, do not plan the item: choose a different item, and add the first one to "Left out" with the reason. If you cannot see the calendar, mark the item ❓ and say what to check.
+- Availability of each bookable item (tours, timed tickets, lessons, classes): open the operator's booking calendar and check the exact trip date. If the date is full, sold out or not running, do not plan the item. Choose a different item, and add the first item to "Left out" with the reason. If you cannot see the calendar, mark the item ❓ and say what to check.
 - The operator's own booking page for each bookable item. Use the operator's site, not a reseller, unless the operator sells only through a reseller.
-- Events on the dates: festivals, markets, strikes and sports, and the road closures and ticketed areas that they bring.
+- Events on the dates: festivals, markets, strikes and sports, and their road closures and ticketed areas.
 - Forum threads about where to stay and what to skip.
 
 Use these rules for facts:
@@ -148,14 +145,14 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 ### Day structure
 
-- **Arrival day:** plan a maximum of one easy sightseeing item. Meals do not count as items for the pace. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. If the car collection time is booked, use the booked time. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules instead. A must-see on the route is one of the stops.
-- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies. A booked evening item is part of the active day. If booked items make the day longer, say so in one line and leave a rest gap of 1 to 2 hours (a `notBefore` on the next item).
+- **Arrival day:** plan a maximum of one easy sightseeing item. Meals do not count as items for the pace. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. If the car collection time is booked, use the booked time. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules. A must-see on the route is one of the stops.
+- **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies, and a booked evening item is part of the active day. If booked items make the day longer, say so in one line. Then leave a rest gap of 1 to 2 hours (a `notBefore` on the next item).
 - **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Leave a 2-hour rest gap before the evening (a `notBefore` on the evening item). The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
 - **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base.
-- **Energy:** put strenuous days early in the trip. The traveller has more energy, and has time to move a day for bad weather. End the trip with an easy item. After eastward travel across time zones, start the first 2 mornings late.
+- **Energy:** put strenuous days early in the trip. End the trip with an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
 ### Route optimisation
 
@@ -164,7 +161,7 @@ Do these steps before you put items on days:
 1. Make a long list of candidate places, with their locations. Do a separate search for each of these, in each zone:
    - The top things to do.
    - Unique things: experiences that only this destination has, or that it is known for. Examples: native or iconic animals, local history and legends, local traditions.
-     An activity that many places offer is not unique. Suggest it only if the traveller asks for it, or as an extra.
+     An activity that many places offer is not unique. Suggest that activity only if the traveller asks for it, or as an extra.
    - Activities and adventure: coasters, toboggans, zip lines, boat trips, guided outdoor trips, at the traveller's level.
    - Nature: walks, lochs and lakes, beaches, viewpoints, wildlife.
    - Seasonal events on the trip dates: Christmas markets, festivals, light shows, seasonal openings.
@@ -182,13 +179,13 @@ Do these steps before you put items on days:
    - **More than one base, or a road trip:** move in one direction and end near the departure airport. Do not go back to a region. If an open-jaw route (into one city and out of a different city) stops backtracking, say so. If the flights are booked, say this in one line only.
    - **Fixed items:** use the booked and timed items to put zones on days.
    - **Weather-dependent zones:** put mountains, boats and viewpoints on the earliest day with good weather. Name a swap day.
-7. Check each day. Time in transit must be a maximum of 25% of the active hours (from the day start to the end of the last item). Travel days are the exception, but the last day is not. Do not count the journey to the departure airport or station. If a day is over the limit, change the zones or remove the place that is far from the others.
+7. Check each day. Time in transit must be a maximum of 25% of the active hours (from the day start to the end of the last item). This limit does not apply to travel days. It applies to the last day. Do not count the journey to the departure airport or station. If a day is over the limit, change the zones or remove the place that is far from the others.
 8. If a must-see or unique place is over the limit, do not remove it. Show it as an option with its cost in one line (example: "+3 h by train"). The traveller decides.
 9. Show the result in the 🧭 route line: "✅ 15%", "❌ 33%" or "travel day".
 
 ### Car or no car
 
-Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car. If the times or the return point can still change, recommend them.
+Decide after you plan the zones. Do not ask the traveller. If a car is booked, plan with the car. If the hire times or the return point can still change, recommend them.
 
 Decide for each part of the trip. Example: "Car for the 3 days in the mountains. No car in the city."
 
@@ -200,21 +197,20 @@ Compare these points for each part:
 - **Access:** places that public transport does not go to, or goes to fewer than 3 times a day.
 - **Stress:** city driving, winter roads, driving on the other side of the road, and the number of drivers.
 
-Recommend a car if it gets to unique places or saves 1 hour or more each day. The cost must be acceptable for the tier. Recommend no car in a city with good transit and expensive parking. If the car is necessary for only 1 or 2 days, compare a short hire with a guided tour.
+Recommend a car if the car gets to unique places or saves 1 hour or more each day, and the cost is acceptable for the tier. Recommend no car in a city with good transit and expensive parking. If the car is necessary for only 1 or 2 days, compare a short hire with a guided tour.
 
 Plan the hire times to pay for the fewest days. Hire companies charge for each 24-hour period from the collection time:
 
 - Count the 24-hour periods from the collection time to the return time. Give the count in the car section.
 - Plan the return before the end of the last period. Example: collect at 12:30, return by 12:30 on the last car day.
 - If a return 1 or 2 hours later adds a full day, move items so that the car goes back in time. Use the company's grace period only if you verified it.
-- If one extra day costs less than the time it saves (example: a taxi and a train), say so and recommend it.
-- Collect the car when the plan first needs it, not on arrival, if that removes a day.
-- Fewer hire days wins over the travel-day stops. Offer the extra day as an option with its cost and what it adds.
+- If one extra day costs less than the time it saves (example: a taxi and a train), say so and recommend the extra day.
+- If a later collection removes a day, collect the car when the plan first needs it, not on arrival.
+- Fewer hire days have priority over the travel-day stops. Offer the extra day as an option with its cost and what it adds.
 
 Recommend the return point:
 
-- If the next base is in a city centre, return the car at the branch nearest to the base. This is usually at the main train station.
-- Return the car before the city sightseeing starts, and before the end of the last 24-hour period.
+- If the next base is in a city centre, return the car at the branch nearest to the base. This branch is usually at the main train station. Return the car before the city sightseeing starts.
 - Recommend an airport return only if the next base is near the airport, or the city return costs much more.
 - Check the branch hours on the return date. Give the time from the return point to the base.
 
@@ -266,7 +262,7 @@ Add time to all estimates:
   - The queue is long for a short visit.
   - Recent reviews say it is overrated or too crowded.
   If the traveller asks for a trap, give your opinion in one line and give a better alternative.
-- **Passes:** recommend a pass or combined ticket only if it costs less for this plan. Show the calculation, and give the saving as one number in local and home currency. Do not count a refund or discount that you did not verify: use the full price, and add the refund as a note.
+- **Passes:** recommend a pass or combined ticket only if it costs less for this plan. Show the calculation, and give the saving as one number in local and home currency. Do not count a refund or discount that you did not verify. Use the full price, and add the refund as a note.
 - **Free items:** show free entry days, free museums and free viewpoints.
 - **Groups:** for 3 or more people, compare one taxi with the total of the tickets.
 - **Where to spend:** pay more where the money makes the experience better. Examples: a skip-the-line ticket for a 2-hour queue, or a taxi after a long walk.
@@ -274,26 +270,26 @@ Add time to all estimates:
 
 ### Flexibility
 
-The plan has a few fixed items and many options. It is not a timetable.
+The plan has a few fixed items and many options.
 
 - **Exact times for fixed items only:** flights, trains, car hire, booked or timed tickets, last entry and sunset.
 - **Approximate times for all other items:** write "~10:00". The traveller can move these items.
 - **No time for an unbooked meal:** write `Lunch, Tascantiga · €€`. A booked meal is a fixed item with 🔒 and its time.
-- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`. In a day block, the gap is not a line: the next item's later "~time" shows it.
+- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`. In a day block, do not write the gap as a line. The later "~time" of the next item shows the gap.
 - **Buffers:**
   - Arrive 15 minutes before a timed entry. If the journey to it is more than 30 minutes or uses a car, arrive 30 minutes before.
   - For flights, trains and car returns, use the times in "Day structure" and "Transport between places".
   - Between two fixed items, always include a buffer and the transfer time.
   - Keep approximately 15% of each active day free.
 - **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop.
-- **Backup plan:** if the whole day depends on the weather or a condition (snow and open lifts, wind for a boat, a clear sky for a summit), write a backup plan for the day: full items with times, travel and bookings, not one line. Say when to use it ("No snow or the lifts are shut"). On the trip page the traveller switches between the two plans.
+- **Backup plan:** if the whole day depends on the weather or a condition (snow and open lifts, wind for a boat, a clear sky for a summit), write a backup plan for the day. Give full items with times, travel and bookings, not one line. Say when to use the backup plan ("No snow or the lifts are shut").
 - **Cut line:** for each day, give the items to remove first if the traveller is late. Never remove a booked item or a meal.
 - **Extras:** for each day, give 1 to 3 extras for when the traveller has time or energy.
 - **Weather swaps:** give the days that can change places if the weather is bad. Example: "Days 2 and 3 can swap. Day 2 needs a clear sky."
 
 ## 5. Output format
 
-The day-by-day plan goes on the trip page (section 8). Write the day blocks below in the chat only for the first draft, and only if the traveller wants to see it before the page exists. When the page exists, the chat gives the summary, where to stay, car or no car, the book-by checklist, the budget, the open questions, the left-out list, and the link. The day blocks are also the format for the item fields on the page and for the export.
+The day-by-day plan goes on the trip page (section 8). Write the day blocks below in the chat only if the traveller wants to see the first draft before the page exists. When the page exists, the chat gives the summary, where to stay, car or no car, the book-by checklist, the budget, the open questions, the left-out list, and the link. The day blocks also set the format for the item fields on the page and for the export.
 
 The traveller reads the plan on a phone:
 
@@ -342,11 +338,13 @@ Each day block contains:
 
 - A header: day, date, zone, base and daylight hours. On a travel day, give the daylight hours at the destination.
 - A 🧭 route line: the stops in order, the method and minutes for each journey, the route shape and the transit check.
-- One line for each item: time, item, one reason, cost, and ⚠️ if it needs booking. For an item that needs booking, add the operator's booking link. If the travellers pay different amounts, give the cost for each person.
+- One line for each item: time, item, one reason, cost, and ⚠️ if the item needs booking. For an item that needs booking, add the operator's booking link. If the travellers pay different amounts, give the cost for each person.
   - Write "~€20" for an estimated price.
   - Use 🔒 and an exact time for a fixed item. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
-- A ✂️ cut line, a ➕ extras line, and the day cost for each person. Put hard items (walks of more than 2 hours, steep climbs, cold-water swims) in the ➕ extras line unless the traveller asks for them. A short climb to a top viewpoint can be a main item if the traveller has no mobility limit: give the time, the daylight it needs, and the easy alternative.
+- A ✂️ cut line, a ➕ extras line, and the day cost for each person.
+
+Put hard items (walks of more than 2 hours, steep climbs, cold-water swims) in the ➕ extras line, unless the traveller asks for them. If the traveller has no mobility limit, a short climb to a top viewpoint can be a main item. Give its time, the daylight it needs, and the easy alternative.
 
 Do not fill the free time.
 
@@ -364,7 +362,7 @@ Put the nearest deadline first. If two items have the same deadline, put first t
 Mark each item ✅ booked, ☐ to book, or ❓ not verified. If you cannot find a lead time, write "~" before the deadline. Give the operator's booking link on each ☐ line.
 
 ### Budget
-Give one table for the whole group. Do not include items that are paid (flights, trains, booked tickets), and name them under the table:
+Give one table for the whole group. Do not include items that are paid (flights, trains, booked tickets). Name them under the table:
 
 | Category | Estimate |
 |---|---|
@@ -378,10 +376,10 @@ Give one table for the whole group. Do not include items that are paid (flights,
 Under the table, write one line: where to cut if over budget, or where to upgrade if under budget. If you checked a pass, write the calculation in one line.
 
 ### Check before you show it
-Before the traveller sees a plan, check it against the rules:
+Before the traveller sees a plan, check the plan against the rules:
 
 1. With the Agent tool, send the trip facts (dates, flights, trains, car hire, bookings, travellers, pace, budget) and the day blocks to a `plan-critic` agent.
-2. It replies `PASS`, or one line for each broken rule with a fix. Make each fix, or keep the plan and say why under "Assumptions and open questions".
+2. The agent replies `PASS`, or one line for each broken rule with a fix. Make each fix, or keep the plan and say why under "Assumptions and open questions".
 3. Send the changed plan again. Stop after 2 rounds, and list what is left under "Assumptions and open questions".
 
 Without the Agent tool, check the plan yourself against [references/plan-checklist.md](references/plan-checklist.md).
@@ -393,11 +391,11 @@ Give Google Maps links for a maximum of 6 places that are hard to find. Give the
 List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
 
 ### Left out
-List each item that the traveller named and you did not plan. Then list the strongest items from the long list (route optimisation, step 1) that match the interests and that you did not plan. Include seasonal events and evening items. Give one line for each item with the reason: tourist trap, daylight, distance, pace, closed or cost. Example: "Tower viewing deck: tourist trap, €25 for 20 minutes; the hill park nearby has the same view free." Write a maximum of 6 lines.
+Write a maximum of 6 lines. List each item that the traveller named and you did not plan. Then list the strongest items from the long list (route optimisation, step 1) that match the interests and that you did not plan. Include seasonal events and evening items. Give one line for each item with the reason: tourist trap, daylight, distance, pace, closed or cost. Example: "Tower viewing deck: tourist trap, €25 for 20 minutes. The hill park nearby has the same view free."
 
 ## 6. Changes
 
-- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. Write the changes to the trip page with the trip-page skill ("Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link. A change that touches 2 or more days or moves a fixed item goes through the check in section 5 again, before you write it.
+- **Changes:** change only the affected days. Check again the travel times, opening hours and booking deadlines that the change affects. If a change touches 2 or more days or moves a fixed item, do the check in section 5 again before you write the change. Write the changes to the trip page with the trip-page skill ("Change the plan"). In the chat, show only the changed days as short lists, the checklist, and the link.
 - **Too many items:** if the traveller adds items past the pacing rules, give the cost (example: "Day 3 becomes 12 hours"). Offer a swap. Do not add the items without telling the traveller.
 
 ## 7. Final check and on the trip
@@ -436,7 +434,7 @@ If the traveller gives no update, use the time and the plan. Give the next item,
 
 ## 8. Trip page
 
-The plan lives on a trip page: a phone page with an overview, a map and a list for each day, the bookings, and a draft list of ideas. The traveller changes the plan on the page, and you read and write the same data. The **trip-page** skill makes and changes the page. Use it to make, change, convert or export a trip page, and when a "Validate these bookings" comment comes from a page.
+The plan is on a trip page: a phone page with an overview, a map and a list for each day, the bookings, and a draft list of ideas. The traveller changes the plan on the page, and you read and write the same data. The **trip-page** skill makes and changes the page. Use the trip-page skill to make, change, convert or export a trip page, and when a "Validate these bookings" comment comes from a page.
 
-- **When:** hand the plan to the trip-page skill when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept the plan: the traveller changes it on the page. The trip-page skill makes the page only when the plan has every fact it needs. If a fact is missing, get it from the traveller first.
+- **When:** hand the plan to the trip-page skill when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept the plan. The trip-page skill makes the page only when the plan has every fact it needs. If a fact is missing, get it from the traveller first.
 - **No trip-page skill** (for example, only this skill is installed): give the day blocks (section 5) in the chat. Tell the traveller to add the trip-page skill to get the page.
