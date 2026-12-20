@@ -412,11 +412,19 @@ test('itemOpsToChanges edits one item: new name drops the old map point, place b
   assert.equal(rejected.length, 2);
 });
 
-test('itemOpsToChanges keeps a booked or fixed item as booked: only notes and skip', () => {
-  const it = { id: 'f', title: 'Castle', durationMin: 120, fixedTime: '10:00', booking: 'Booked' };
-  const { changes, rejected } = L.itemOpsToChanges([{ op: 'edit', title: 'Museum', minutes: 60, notes: 'Bring tickets', notBefore: '11:00' }, { op: 'status', status: 'skipped' }], it);
-  assert.deepEqual(plain(changes), [{ path: 'items/f', patch: { notes: 'Bring tickets', status: 'skipped' } }]);
-  assert.equal(rejected.length, 1);
+test('itemOpsToChanges corrects a booked item to match the booking, with its new map point', () => {
+  const it = { id: 'f', title: 'Gastropub', durationMin: 75, fixedTime: '20:30', booking: 'Booked', mapsQuery: 'Gastropub Calton Hill', lat: 55.956, lng: -3.188 };
+  const r = L.itemOpsToChanges([{ op: 'edit', title: 'The Scran & Scallie', fixedTime: '20:45', place: 'The Scran & Scallie, Edinburgh', lat: 55.9589, lng: -3.2113, notBefore: '19:00' }], it);
+  assert.deepEqual(plain(r.changes), [{ path: 'items/f', patch: { title: 'The Scran & Scallie', mapsQuery: 'The Scran & Scallie, Edinburgh', fixedTime: '20:45', lat: 55.9589, lng: -3.2113 } }]);
+  assert.equal(r.rejected.length, 1); // notBefore does not apply to a fixed item
+  assert.equal(r.booked, true);
+  assert.equal(L.itemOpsToChanges([{ op: 'edit', notes: 'Ref B3' }], it).booked, false);
+});
+
+test('itemOpsToChanges: a new place without a position drops the old map point', () => {
+  const it = { id: 'a', title: 'Cafe', mapsQuery: 'Cafe A', lat: 1, lng: 2 };
+  assert.deepEqual(plain(L.itemOpsToChanges([{ op: 'edit', place: 'Cafe B' }], it).changes[0].patch), { mapsQuery: 'Cafe B', lat: null, lng: null });
+  assert.equal(L.itemOpsToChanges([{ op: 'edit', place: 'Cafe B', lat: 'x', lng: 2 }], it).rejected.length, 1);
 });
 
 test('itemOpsToChanges clamps minutes and checks times and categories', () => {
@@ -519,4 +527,36 @@ test('latestStart ignores problems no start can fix; startMatters is false when 
   assert.equal(L.startMatters('09:00', items, { sunset: '15:37' }), false);
   assert.equal(L.startMatters('09:00', [{ id: 'a', durationMin: 60 }]), true);
   assert.equal(L.startMatters('11:00', [{ id: 'a', durationMin: 60 }, { id: 'p', fixedTime: '10:30', durationMin: 30, travelFrom: 'a' }]), true); // late: an earlier start helps
+});
+
+test('chatScope: an item, an open day, the ideas, else the whole trip', () => {
+  assert.deepEqual(plain(L.chatScope('days', '2026-12-29', 'x1')), { kind: 'item', id: 'x1' });
+  assert.deepEqual(plain(L.chatScope('days', '2026-12-29')), { kind: 'day', day: '2026-12-29' });
+  assert.deepEqual(plain(L.chatScope('draft', '2026-12-29')), { kind: 'ideas' });
+  assert.deepEqual(plain(L.chatScope('book', '2026-12-29')), { kind: 'trip' });
+  assert.deepEqual(plain(L.chatScope('overview', null)), { kind: 'trip' });
+});
+
+test('chatMessages starts and ends on the traveller and joins turns in a row', () => {
+  assert.deepEqual(plain(L.chatMessages([], 'P')), [{ role: 'user', content: 'P' }]);
+  const hist = [{ role: 'assistant', content: 'hi' }, { role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }, { role: 'assistant', content: '' }];
+  assert.deepEqual(plain(L.chatMessages(hist, 'P')), [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c\n\nP' }]);
+  const long = Array.from({ length: 30 }, (_, n) => ({ role: n % 2 ? 'assistant' : 'user', content: String(n) }));
+  const out = L.chatMessages(long, 'P', 4);
+  assert.deepEqual(plain(out), [{ role: 'user', content: '26' }, { role: 'assistant', content: '27' }, { role: 'user', content: '28' }, { role: 'assistant', content: '29' }, { role: 'user', content: 'P' }]);
+});
+
+test('editPatch: one field of the item sheet, refused when it does not fit, null when nothing changes', () => {
+  const it = { title: 'Museum', durationMin: 60, notes: 'Free', fixedTime: '10:00' };
+  assert.deepEqual(plain(L.editPatch(it, 'title', ' Castle ')), { title: 'Castle' });
+  assert.equal(L.editPatch(it, 'title', '  '), undefined);
+  assert.deepEqual(plain(L.editPatch(it, 'durationMin', '92')), { durationMin: 90 });
+  assert.deepEqual(plain(L.editPatch(it, 'durationMin', '2000')), { durationMin: 720 });
+  assert.equal(L.editPatch(it, 'durationMin', 'abc'), undefined);
+  assert.equal(L.editPatch(it, 'durationMin', '60'), null);
+  assert.deepEqual(plain(L.editPatch(it, 'notes', '')), { notes: null });
+  assert.equal(L.editPatch(it, 'cost', ''), null);
+  assert.deepEqual(plain(L.editPatch(it, 'notBefore', '18:30')), { notBefore: '18:30' });
+  assert.equal(L.editPatch(it, 'fixedTime', '25:00'), undefined);
+  assert.deepEqual(plain(L.editPatch(it, 'fixedTime', '')), { fixedTime: null });
 });
