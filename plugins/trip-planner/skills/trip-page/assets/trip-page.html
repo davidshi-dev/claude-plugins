@@ -332,11 +332,11 @@ function opsToChanges(ops, items, days) {
 const DONE = new Set(['Booked', 'No booking needed']);
 const LEAD = { 'Book 3 months before': 90, 'Book 1 month before': 30, 'Book 2 weeks before': 14, 'Book 1 week before': 7, 'Book 1 day before': 1 };
 const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const byDay = (a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0);
 function deadline(i) {
   if (isISO(i.bookBy)) return i.bookBy;
-  if (!isISO(i.day) || !LEAD[i.booking]) return null;
-  const [y, m, d] = i.day.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d - LEAD[i.booking])).toISOString().slice(0, 10);
+  return isISO(i.day) && LEAD[i.booking] ? addDays(i.day, -LEAD[i.booking]) : null;
 }
 // Open bookings, Book now first, then by deadline (a date, or the trip day minus the lead time).
 function bookBy(items) {
@@ -373,8 +373,7 @@ function staysOf(days) {
 // Booking files: screenshots and photos show as pictures, PDFs as a link; nothing else is taken.
 function fileKind(type) { return /^image\//.test(type || '') ? 'image' : type === 'application/pdf' ? 'pdf' : null; }
 function bookedOf(items) {
-  return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped')
-    .sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+  return items.filter(i => i.booking === 'Booked' && i.status !== 'skipped').sort(byDay);
 }
 // The Overview tab: each stay with its nights, the booking count, and for each day up to 4 highlights of the main plan.
 function overviewOf(meta, days, items) {
@@ -392,15 +391,17 @@ function overviewOf(meta, days, items) {
     })),
   };
 }
+// Model output: a trimmed string cut to n characters, or null; minutes rounded and kept between lo and 720.
+const clip = (v, n) => typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null;
+const mins = (v, lo) => Math.min(720, Math.max(lo, Math.round(v)));
 // Draft tab, Ask Claude: Claude may add ideas or put a draft (an item with no day) on a trip day. Nothing else changes.
 function draftOpsToChanges(ops, items, days, newId) {
   const changes = [], rejected = [];
   let n = 0;
   for (const op of Array.isArray(ops) ? ops : []) {
-    const title = op && typeof op.title === 'string' ? op.title.trim().slice(0, 120) : '';
+    const title = clip(op && op.title, 120);
     if (op && op.op === 'add' && title) {
-      const m = Number.isFinite(op.minutes) ? Math.round(op.minutes) : 60;
-      changes.push({ path: 'items/' + newId(n++), patch: { title, durationMin: Math.min(720, Math.max(15, m)), notes: typeof op.notes === 'string' ? op.notes.slice(0, 500) : '', day: null, kind: 'main', status: 'planned', category: 'Activity' } });
+      changes.push({ path: 'items/' + newId(n++), patch: { title, durationMin: Number.isFinite(op.minutes) ? mins(op.minutes, 15) : 60, notes: typeof op.notes === 'string' ? op.notes.slice(0, 500) : '', day: null, kind: 'main', status: 'planned', category: 'Activity' } });
     } else if (op && op.op === 'day' && items[op.id] && !items[op.id].day && days.includes(op.day)) {
       const last = Math.max(0, ...Object.values(items).filter(i => i.day === op.day).map(i => i.order || 0));
       changes.push({ path: 'items/' + op.id, patch: { day: op.day, order: last + 10 } });
@@ -413,22 +414,21 @@ function draftOpsToChanges(ops, items, days, newId) {
 const ITEM_CATS = ['Travel', 'Activity', 'Tour / ticket', 'Food & drink', 'Accommodation'];
 function itemOpsToChanges(ops, item) {
   const patch = {}, rejected = [], locked = !!(item.fixedTime || item.booking === 'Booked');
-  const text = (v, n) => typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null;
   for (const op of Array.isArray(ops) ? ops : []) {
     if (!op || (op.id && op.id !== item.id)) { rejected.push(op); continue; }
     if (op.op === 'status' && (op.status === 'skipped' || op.status === 'planned')) { patch.status = op.status; continue; }
     if (op.op !== 'edit') { rejected.push(op); continue; }
     let dropped = false;
     const set = (k, v, ok) => { if (v === undefined) return; if (ok && v !== null) patch[k] = v; else dropped = true; };
-    set('notes', op.notes === undefined ? undefined : text(op.notes, 500), true);
-    set('title', op.title === undefined ? undefined : text(op.title, 120), !locked);
-    if (op.minutes !== undefined) set('durationMin', Number.isFinite(op.minutes) ? Math.min(720, Math.max(5, Math.round(op.minutes))) : null, !locked);
-    set('cost', op.cost === undefined ? undefined : text(op.cost, 60), !locked);
-    set('mapsQuery', op.place === undefined ? undefined : text(op.place, 120), !locked);
+    set('notes', op.notes === undefined ? undefined : clip(op.notes, 500), true);
+    set('title', op.title === undefined ? undefined : clip(op.title, 120), !locked);
+    if (op.minutes !== undefined) set('durationMin', Number.isFinite(op.minutes) ? mins(op.minutes, 5) : null, !locked);
+    set('cost', op.cost === undefined ? undefined : clip(op.cost, 60), !locked);
+    set('mapsQuery', op.place === undefined ? undefined : clip(op.place, 120), !locked);
     set('category', op.category, !locked && ITEM_CATS.includes(op.category));
     if (op.notBefore !== undefined) {
       if (!locked && op.notBefore === null) patch.notBefore = null;
-      else set('notBefore', op.notBefore, !locked && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.notBefore));
+      else set('notBefore', op.notBefore, !locked && HHMM.test(op.notBefore));
     }
     if (dropped) rejected.push(op);
   }
@@ -438,13 +438,14 @@ function itemOpsToChanges(ops, item) {
 }
 // Day Ask Claude, op "add": a new item for the day. The page places it after op.after (askClaude).
 function addOpToPatch(op, day, plan) {
-  const title = op && typeof op.title === 'string' ? op.title.trim().slice(0, 120) : '';
+  const title = clip(op && op.title, 120);
   if (!title) return null;
-  const p = { title, durationMin: Number.isFinite(op.minutes) ? Math.min(720, Math.max(5, Math.round(op.minutes))) : 60,
+  const place = clip(op.place, 120), notes = clip(op.notes, 500);
+  const p = { title, durationMin: Number.isFinite(op.minutes) ? mins(op.minutes, 5) : 60,
     category: ITEM_CATS.includes(op.category) ? op.category : 'Activity' };
-  if (typeof op.notBefore === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.notBefore)) p.notBefore = op.notBefore;
-  if (typeof op.place === 'string' && op.place.trim()) p.mapsQuery = op.place.trim().slice(0, 120);
-  if (typeof op.notes === 'string' && op.notes.trim()) p.notes = op.notes.trim().slice(0, 500);
+  if (typeof op.notBefore === 'string' && HHMM.test(op.notBefore)) p.notBefore = op.notBefore;
+  if (place) p.mapsQuery = place;
+  if (notes) p.notes = notes;
   Object.assign(p, { day, kind: 'main', status: 'planned' });
   if (plan === 'backup') p.plan = 'backup';
   return p;
@@ -453,11 +454,10 @@ function addOpToPatch(op, day, plan) {
 function validateList(days, items) {
   const live = items.filter(i => i.status !== 'skipped');
   const ids = fs => (fs || []).map(f => f.id).join(', ') || 'none';
-  const next = d => { const [y, m, n] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, n + 1)); return t.toISOString().slice(0, 10); };
-  const its = [...bookedOf(live), ...live.filter(i => i.booking && !DONE.has(i.booking))].sort((a, b) => (a.day || '9999').localeCompare(b.day || '9999') || (a.order || 0) - (b.order || 0));
+  const its = [...bookedOf(live), ...live.filter(i => i.booking && !DONE.has(i.booking))].sort(byDay);
   return ['Validate these bookings against the trip plan. Open each link and file; list every date, time or place that does not match, and offer the fix.',
     ...its.map(i => `- [${i.id}] ${i.title}${i.plan === 'backup' ? ' (backup plan)' : ''} | ${i.booking === 'Booked' ? 'booked' : 'not booked yet'} | plan: ${i.day || 'no day'} ${i.fixedTime || 'any time'} | stay that night: ${(days[i.day] || {}).base || 'none'} | link: ${i.confirmUrl || 'none'} | files: ${ids(i.files)}`),
-    ...staysOf(days).map(st => `- Stay: ${st.base} | nights ${st.days[0]} to ${st.days[st.days.length - 1]}, check out ${next(st.days[st.days.length - 1])} | link: ${st.url || 'none'} | files: ${ids(st.files)}`)].join('\n');
+    ...staysOf(days).map(st => `- Stay: ${st.base} | nights ${st.days[0]} to ${st.days[st.days.length - 1]}, check out ${addDays(st.days[st.days.length - 1], 1)} | link: ${st.url || 'none'} | files: ${ids(st.files)}`)].join('\n');
 }
 // A comment holds 4 KiB: cut at line ends, and inside a long line only between characters.
 function splitParts(text, max = 3500) {
@@ -511,7 +511,7 @@ function retravel(start, items) {
 }
 function routeLine(start, items, end) {
   const name = t => String(t || '').split(/[:(]/)[0].trim().slice(0, 40);
-  const stops = placedPt(start) ? [start.name] : [], icon = m => Object.keys(LEG).find(k => LEG[k] === m) || '🚗';
+  const stops = placedPt(start) ? [start.name] : [], icon = m => ICON[m] || '🚗';
   let last = placedPt(start) ? start : null;
   for (const it of items) {
     if (!placedPt(it)) continue;
@@ -523,6 +523,7 @@ function routeLine(start, items, end) {
 }
 // The day's route line, "A → B 🚗35 → C 🚶10 · note", as stops with the leg that reaches each one.
 const LEG = { '🚗': 'car', '🚶': 'walk', '🚕': 'taxi', '🚆': 'train', '🚌': 'bus', '🚇': 'metro', '⛴': 'ferry', '🚲': 'bike', '✈': 'plane' };
+const ICON = Object.fromEntries(Object.entries(LEG).map(([k, v]) => [v, k]));
 function parseRoute(text) {
   if (!text || !text.trim()) return null;
   const k = text.indexOf(' · '), path = k < 0 ? text : text.slice(0, k), totals = {};
@@ -1052,7 +1053,6 @@ function startRow(d, m) {
     S.canWrite ? h('button', { class: 'startbtn', 'aria-label': 'Day starts at ' + cur + '. Change it', on: { click: editStart } }, 'Start ' + cur, h('span', { 'aria-hidden': 'true' }, '✎'))
       : h('b', {}, 'Start ' + cur + ' (view only)'), why);
 }
-const ICON = Object.fromEntries(Object.entries(LEG).map(([k, v]) => [v, k]));
 // The route as stops on a line, with the travel between them; the text is shown as it is if it does not parse.
 function routeCard(text, changed) {
   const r = parseRoute(text);
