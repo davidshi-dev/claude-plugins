@@ -48,3 +48,14 @@ test('the check flags a backup plan that clashes', () => {
   assert.equal(r.code, 1);
   assert.match(r.out, /backup.*Museum.*clash/i);
 });
+
+test('the check flags an item that is not where the one before it ends', () => {
+  const d = good();
+  Object.assign(d.items.t, { title: 'Train to Porto', lat: 41.15, lng: -8.61 });
+  d.items.u = { title: 'Car pick up at the station', day: '2030-05-29', order: 20, kind: 'main', status: 'planned', category: 'Travel', durationMin: 30, lat: 41.16, lng: -8.60 };
+  const r = run(d);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /Car pick up.*not at the end of Train to Porto/);
+  d.items.u.lat = 41.15; d.items.u.lng = -8.61;
+  assert.equal(run(d).code, 0, run(d).out);
+});

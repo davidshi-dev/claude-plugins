@@ -93,6 +93,7 @@ Walks and drives follow their real path. The map draws a train, bus, ferry, flig
 - A `Travel` item is a journey only when its title says where to ("… to …"). Pin the journey where it ends.
 - A task such as "Car drop off" or "Check-in" names no leg.
 - A journey that leaves the map (the flight home) has no `lat`/`lng`.
+- A journey's `lat`/`lng` is where it ends. If the next item has no travel to it, the next item is at that place: give both the same `lat`/`lng` (example: "Drive to the city" and "Car drop off at the station" both use the drop-off point).
 - Build one trip at a time. OpenFreeMap allows a maximum of 3000 tiles and 50 MB a download. The script stops below that limit and uses Overpass.
 
 The page loads the maps from `maps/YYYY-MM-DD.json`, files beside the page. A day without a file still gets a map with no streets: the page draws country borders and coastlines from Natural Earth.

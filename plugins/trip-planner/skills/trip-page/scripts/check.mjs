@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../assets/trip-page.html', import.meta.url), 'utf8');
 const L = vm.createContext({ URLSearchParams, URL, TextEncoder });
-vm.runInContext(html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1], L);
+vm.runInContext(html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1] + ';Object.assign(globalThis, { JOURNEY, placedPt })', L);
 
 const trip = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const days = trip.days || {}, items = Object.entries(trip.items || {}).map(([id, v]) => ({ ...v, id }));
@@ -40,6 +40,16 @@ for (const [n, id] of ids.entries()) {
       if (r.tooLate) say(id, `${tag}${it.title}: starts ${at}, after last entry ${it.lastStart}`);
       if (r.afterDark) say(id, `${tag}${it.title}: after dark (sunset ${d.sunset})`);
     });
+    // continuity: with no travel in between, an item is where the one before it ends. A journey ends at its own
+    // point, so the next item uses that point (50 m for rounding); other neighbours may be one site apart (500 m).
+    const journey = it => it.category === 'Travel' && L.JOURNEY.test(it.title || '');
+    let prev = null;
+    for (const it of m) {
+      if (it.travelMin) prev = null;
+      if (!L.placedPt(it)) continue;
+      if (prev && !journey(it) && L.kmBetween(prev, it) > (journey(prev) ? 0.05 : 0.5)) say(id, `${tag}${it.title}: not at the end of ${prev.title}, with no travel between. Use the same lat/lng for the same place, or add the travel`);
+      prev = it;
+    }
   }
 }
 for (const it of items) {
