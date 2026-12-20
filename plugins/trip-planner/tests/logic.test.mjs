@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../skills/trip-page/assets/trip-page.html', i
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L = vm.createContext({ URLSearchParams, URL, TextEncoder });
 // top-level const/let are not context properties; expose them for the tests
-vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed})', L);
+vm.runInContext(src + ';Object.assign(globalThis,{toMin,fmt,timeLabel,untimed,latestStart})', L);
 // values made inside the vm context have its own Array prototype; compare plain copies
 const plain = v => JSON.parse(JSON.stringify(v));
 const pick = (rows, k) => rows.map(r => [r.id, L.fmt(r.start), L.fmt(r.end), r[k]]);
@@ -495,4 +495,17 @@ test('a Travel item is a journey only when its title says where to; retravel kee
   assert.equal(L.wayOf({ category: 'Activity', travelMode: 'transit', travelText: 'Bus 20 min, then walk 5 min' }).way.name, 'Bus');
   const t = { id: 't', category: 'Travel', title: 'Train to Porto', lat: 41.15, lng: -8.61, durationMin: 45 };
   assert.deepEqual(plain(L.retravel({ lat: 38.71, lng: -9.14 }, [t])), []);
+});
+
+test('latestStart: the last start that keeps fixed times, last entries and daylight', () => {
+  const items = [
+    { id: 'a', durationMin: 60 },
+    { id: 'p', fixedTime: '12:00', durationMin: 60, travelMin: 30, travelFrom: 'a' },
+  ];
+  assert.equal(L.latestStart('09:00', items), '10:30');
+  assert.equal(L.latestStart('10:30', items), '10:30'); // no slack left
+  assert.equal(L.latestStart('11:00', items), null); // already late
+  assert.equal(L.latestStart('09:00', [{ id: 'a', durationMin: 60 }]), undefined); // nothing limits it
+  assert.equal(L.latestStart('09:00', [{ id: 'm', durationMin: 60, lastStart: '10:00' }]), '10:00');
+  assert.equal(L.latestStart('09:00', [{ id: 'w', durationMin: 120, needsDaylight: true }], { sunset: '16:00' }), '14:15');
 });

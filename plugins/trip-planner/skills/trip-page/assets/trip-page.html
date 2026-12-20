@@ -12,7 +12,7 @@
    IDEA: the folded day card a guide hands you each morning: route sketch on top, the day below.
    PICTURE: the day's route sketch, numbered stops joined by legs drawn by how you travel.
    COLOUR and TYPE: deep green ground for the header and map, paper white list, one coral for trouble; Inter Tight titles, Atkinson Hyperlegible text.
-   LAYOUT: day title that scrolls away; frozen under it a thin row of ‹ date chips › and the map; then a list with large hanging times (tap a card: the map zooms to its pin); tabs at the thumb. */
+   LAYOUT: frozen at the top a thin row of ‹ date chips › and the map; then the day's title, its start time and a list with large hanging times (tap a card: the map zooms to its pin); tabs at the thumb. */
 :root{color-scheme:light dark;
  --bg:light-dark(#f7f6f2,#121615);--card:light-dark(#fff,#1b2120);--ink:light-dark(#16201e,#e8ecea);--soft:light-dark(#5d6b67,#9fb0ab);
  --line:light-dark(#e3e4df,#2a3331);--deep:light-dark(#0e3b36,#0b2a27);--deep-ink:#eaf4f1;--map:light-dark(#124a43,#0f3531);
@@ -30,11 +30,15 @@ a{color:inherit}
 .nav{width:44px;height:44px;border:0;border-radius:22px;background:#ffffff1a;color:inherit;font-size:22px;cursor:pointer}
 .nav:disabled{opacity:.3}
 .sub{font-size:14px;opacity:.85;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
-/* Days: the title scrolls away; the date row and the map stay. The row's safe-area padding sits under the header's, so there is no gap at the top of the page */
-.days .top{position:static;padding-bottom:calc(4px + env(safe-area-inset-top))}
+/* Days: the date row and the map stay at the top; the day's title and start time scroll with the list */
+.days .top{display:none}
 .stick{position:sticky;top:0;z-index:5}
 body.mapfull .stick{z-index:20}
-.days .stick{margin-top:calc(-1 * env(safe-area-inset-top))}
+.dayhead h1{font-size:22px;margin:4px 4px 2px}
+.dayhead .sub{color:var(--soft);opacity:1;padding:0 4px}
+.startrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:10px 0 2px;padding:0 4px;font-size:14px;color:var(--soft)}
+.startbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.startrow .late{color:var(--accent);font-weight:700}
 .daterow{display:none;align-items:center;gap:2px;background:var(--deep);color:var(--deep-ink);padding:env(safe-area-inset-top) 2px 0}
 .days .daterow{display:flex}
 :root:has(body.days){scroll-padding:calc(44px + var(--maph)) 0 calc(56px + env(safe-area-inset-bottom))}
@@ -112,7 +116,6 @@ dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,94vw);max
 .danger-zone .btn{width:100%}
 .ask-item{width:100%;margin:4px 0 6px}
 .bx::after{content:"";position:absolute;inset:-10px}
-.start-chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:16px;background:#ffffff1f;text-decoration:none;font-weight:700}
 .blink{display:flex;gap:6px;width:100%}.blink .linkbox{flex:1}
 .bedit-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 dialog::backdrop{background:#0008}
@@ -245,6 +248,16 @@ function layoutDay(dayStart, items, opts = {}) {
     cursor = end; prev = it.id;
     return row;
   });
+}
+
+// The latest start (5-min steps) that adds no clash, missed last entry or after-dark item. Problems only grow
+// as the start moves later, so walk forward until one appears. null: the day is already late; undefined: nothing limits it.
+function latestStart(start, items, opts = {}) {
+  const bad = s => layoutDay(fmt(s), items, opts).some(r => r.clashMin > 0 || r.tooLate || r.afterDark);
+  let s = toMin(start);
+  if (bad(s)) return null;
+  while (s + 5 < 24 * 60 && !bad(s + 5)) s += 5;
+  return s + 5 >= 24 * 60 ? undefined : fmt(s);
 }
 
 // An unbooked meal shows no time; its duration and notBefore still count in the layout.
@@ -945,12 +958,6 @@ function header() {
   const ids = dayIds(), i = ids.indexOf(S.day);
   document.body.classList.toggle('days', S.tab === 'days' && !!S.day);
   if (S.tab === 'days' && S.day) {
-    const d = dayDoc(S.day);
-    top.append(h('div', { class: 'row' }, h('h1', {}, dayLabel(S.day) + (d.title ? ' · ' + d.title : ''))));
-    top.append(h('div', { class: 'sub' },
-      d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
-      d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset),
-      S.canWrite ? h('a', { href: '#', class: 'start-chip', 'aria-label': 'Change when the day starts', on: { click: e => { e.preventDefault(); editStart(); } } }, '✎ Start ' + dayStart(d)) : h('span', {}, 'Start ' + dayStart(d))));
     const chips = h('div', { class: 'chips' }, ids.map(id => h('button', { 'aria-current': id === S.day ? 'true' : 'false', on: { click: () => go(id) } }, dayLabel(id))));
     row.append(h('button', { class: 'nav', 'aria-label': 'Previous day', disabled: i <= 0, on: { click: () => go(ids[i - 1]) } }, '‹'), chips,
       h('button', { class: 'nav', 'aria-label': 'Next day', disabled: i >= ids.length - 1, on: { click: () => go(ids[i + 1]) } }, '›'));
@@ -999,6 +1006,10 @@ function legRow(it, r) {
 function viewDay(main) {
   const day = S.day, d = dayDoc(day), { m, rows } = layoutOf(day);
   const changed = d.updatedBy === 'page', backup = d.usePlan === 'backup';
+  main.append(h('div', { class: 'dayhead' }, h('h1', {}, dayLabel(day) + (d.title ? ' · ' + d.title : '')),
+    h('div', { class: 'sub' },
+      d.base && h('span', {}, 'Base: ' + d.base, safe(d.baseUrl) ? ' · ' : '', safe(d.baseUrl) && h('a', { href: d.baseUrl, target: '_blank', rel: 'noopener' }, 'Booking ↗')),
+      d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset))));
   // the switch between the main plan and the backup; it does not change the plan, so no recheck
   if (hasBackup(day) || backup) {
     const pick = b => () => { if (b !== backup) { write('days/' + day, { usePlan: b ? 'backup' : null }, true); toast(b ? 'Backup plan on' : 'Main plan on'); render(); } };
@@ -1007,6 +1018,7 @@ function viewDay(main) {
       h('button', { 'aria-pressed': String(backup), class: 'bk-btn', on: { click: pick(true) } }, 'Backup plan')),
       d.backupWhen && h('p', { class: 'plan-when' + (backup ? ' on' : '') }, (backup ? 'Backup on: ' : 'Backup if: ') + d.backupWhen)].filter(Boolean)); // native append prints a missing value
   }
+  if (m.length) main.append(startRow(d, m));
   const list = h('ul', { class: 'list', id: 'daylist' });
   m.forEach((it, i) => { list.append(legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
   if (!m.length) main.append(h('p', { class: 'note' }, 'Nothing planned for this day yet.'));
@@ -1022,6 +1034,20 @@ function viewDay(main) {
   if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: () => addItem() } }, 'Add an item'));
   if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
+}
+// When the day starts, how late it could start, and whether it can be changed here.
+function startRow(d, m) {
+  const cur = dayStart(d), opts = { sunset: d.sunset }, late = latestStart(cur, m, opts);
+  // the item that would go wrong first if the day started 5 minutes after the latest start
+  const rows = late ? layoutDay(fmt(toMin(late) + 5), m, opts) : [], k = rows.findIndex(r => r.clashMin > 0 || r.tooLate || r.afterDark);
+  const by = k >= 0 ? ' for ' + (k + 1) + '. ' + (m[k].title || 'item') : '';
+  const why = late === null ? h('span', { class: 'late' }, 'Already running late: start earlier')
+    : late === undefined ? h('span', {}, 'No fixed times: start when you like')
+    : late === cur ? h('span', { class: 'late' }, 'Not flexible: a later start makes you late' + by)
+    : h('span', {}, 'Latest start ' + late + by);
+  return h('div', { class: 'startrow' },
+    S.canWrite ? h('button', { class: 'startbtn', 'aria-label': 'Day starts at ' + cur + '. Change it', on: { click: editStart } }, 'Start ' + cur, h('span', { 'aria-hidden': 'true' }, '✎'))
+      : h('b', {}, 'Start ' + cur + ' (view only)'), why);
 }
 const ICON = Object.fromEntries(Object.entries(LEG).map(([k, v]) => [v, k]));
 // The route as stops on a line, with the travel between them; the text is shown as it is if it does not parse.
@@ -1479,7 +1505,9 @@ function askItem(id) {
 }
 function editStart() {
   const d = dayDoc(S.day), key = d.usePlan === 'backup' ? 'backupStart' : 'start', cur = dayStart(d), inp = h('input', { type: 'time', value: cur, step: 300 });
-  openDlg(h('h2', {}, key === 'start' ? 'Day starts at' : 'Backup plan starts at'), inp, h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
+  const late = latestStart(cur, layoutOf(S.day).m, { sunset: d.sunset });
+  openDlg(h('h2', {}, key === 'start' ? 'Day starts at' : 'Backup plan starts at'), inp,
+    late && h('p', { class: 'note' }, 'Start by ' + late + ' to keep every fixed time, last entry and daylight stop.'), h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'),
     h('button', { class: 'btn primary', on: { click: () => { dlg.close(); if (inp.value && inp.value !== cur) act('Starts ' + inp.value, [{ path: 'days/' + S.day, patch: { [key]: inp.value } }]); } } }, 'Save')));
   inp.focus();
 }
