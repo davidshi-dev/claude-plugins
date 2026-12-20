@@ -15,10 +15,9 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 | `firstDate`, `numDays` | The first trip date and the number of days |
 | `currency`, `homeCurrency` | Example: "GBP", "EUR" |
 | `travellers` | Short text. Example: "2 adults" |
-| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". "Ask Claude" on an item uses it |
+| `budgetStyle` | The budget style from the plan: "budget", "mid-range", "value" or "luxury". The page's Ask Claude chat uses it for an item |
 | `preferences` | One short line of what the traveller likes and avoids. Example: "Picnics over sit-down lunches; no early starts" |
-| `pageUrl` | The page's own claude.ai link, from the publish result. The Overview's "New chat" button puts it in the new chat's first message, so that chat can find the page |
-| `chatUrl` | The link of the chat about this trip. The Overview shows "Resume chat" for it. The traveller pastes it on the page. Write it only if you know the link of your own chat |
+| `pageUrl` | The page's own claude.ai link, from the publish result. The Ask Claude chat's "Continue in a full Claude chat" link puts it in the new chat's first message, so that chat can find the page |
 
 **`days/<YYYY-MM-DD>`** (one document for each day)
 
@@ -70,7 +69,9 @@ The page has four tabs:
 - **Overview:** the whole trip on one page. It shows the stays with their nights and the booking count. For each day, it shows the title, the night's stay, up to 4 highlights (main-plan items, with fixed times, without meals and unbooked travel), "Backup ready" and the number still to book. The Overview comes from the data, so keep the day `title` short and give each item a clear `title`.
 - **Days:** the map and the list for one day. A row of dates with ‹ › and the map stay at the top. The day's title, base and daylight scroll with the list. Above the first item, a Start button changes when the day starts. The button shows the latest start that keeps every fixed time, last entry and daylight stop, "Not flexible" when there is no slack, or "Already running late". On a read-only page, the button says "view only". If no start changes the day (example: a fixed first item), the time shows without a button. A tap on an item's card zooms the map to its pin and marks the card "Tap again for details". A second tap opens the item. A tap on a pin scrolls to its card and marks the card. The whole-day button (⤢) zooms out and clears the mark.
 - **Bookings:** the open bookings by deadline, then each stay and each booked item with the traveller's booking link, or a box to paste it. "Validate with Claude" sends the list to you as a comment thread (see the skill, "Validate bookings").
-- **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and "Ask Claude" adds ideas or puts them on days.
+- **Draft:** items with `day: null`, the ideas that are not on a day yet. The traveller adds ideas, and Ask Claude adds ideas or puts them on days.
+
+On every tab, a "✨ Ask Claude" button in the corner opens one chat. The chat is about the open day, the item it was opened from, the ideas (Draft tab) or the whole trip, and the traveller can change that at the top. Claude's changes show as a list with Apply; nothing changes before Apply, and Undo takes a change back. The chat also has "Validate my bookings" and a link to continue in a full Claude chat.
 
 Booking values: `Booked`, `No booking needed`, `Book now`, `Book 3 months before`, `Book 1 month before`, `Book 2 weeks before`, `Book 1 week before`, `Book 1 day before`. The page makes the book-by list from these values.
 
@@ -79,7 +80,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 ## Make the page
 
 1. Read `assets/trip-page.html`. Publish it as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, publish the file with `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its "Ask Claude to change this day" button. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you, and lets the page answer a comment that the traveller sends to Claude while a day is open: the page applies a small change to that day itself, with Undo. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
+2. Declare the capabilities `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}` on the new artifact. The publish in step 1 warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `sample` gives the page its Ask Claude chat. `assets` lets the traveller attach booking files and screenshots. `comments` lets the Validate button send the bookings to you, and lets the page answer a comment that the traveller sends to Claude, about the open day or else the whole trip: the page applies a small change itself, with Undo, and shows it in the chat. A comment it cannot do as a small change goes on to you. For a page that exists, declare a new capability before you publish the page code that uses it.
 3. Write `trip/meta` with `pageUrl` set to the link from step 1, then each `days/…` document, then the items, from the `trip.json` that passed `scripts/check.mjs`. Put many documents in one write call (50 at most), and wait 2 seconds between calls.
 4. Read `items` and `days` back. Check that the number of items and days is correct.
 5. Make the day maps (below).
@@ -122,7 +123,7 @@ The traveller can change the page at any time. The page is always correct.
 4. To move an item to another day, set `day` and an `order` after the last item of that day.
 5. If a day now has a place outside its map, make that day's map again (Day maps, above).
 
-Changes from the page's "Ask Claude" button have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
+Changes from the page's Ask Claude chat have `updatedBy: "page"` and no new travel times. When you next read the plan, recheck those days as in step 3.
 
 ## Convert a trip sheet
 

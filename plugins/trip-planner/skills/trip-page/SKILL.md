@@ -33,7 +33,7 @@ Do these steps in order. Do not stop to show drafts.
 4. **Publish** `assets/trip-page.html` unchanged. Never edit the file, restyle it or add trip text to it. Then declare the capabilities. Then write the documents from `trip.json`.
 5. **Make the day maps** and publish them.
 6. **Read the data back** and count the days and items.
-7. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller that this chat answers "Validate with Claude". For a page made in Claude Code, see "Validate bookings". Tell the traveller that small changes to a day work from the page itself ("Ask Claude", or a comment sent to Claude while the day is open), and that the Overview's "New chat" button starts a chat about the trip from the page.
+7. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller that this chat answers "Validate with Claude". For a page made in Claude Code, see "Validate bookings". Tell the traveller that small changes work from the page itself: the "✨ Ask Claude" button in the corner of every tab, or a comment sent to Claude. The chat's "Continue in a full Claude chat" link starts a chat about the trip.
 
 The page is done when the check prints OK, the counts match, and each day has a map.
 

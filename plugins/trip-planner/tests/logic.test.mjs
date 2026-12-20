@@ -520,3 +520,20 @@ test('latestStart ignores problems no start can fix; startMatters is false when 
   assert.equal(L.startMatters('09:00', [{ id: 'a', durationMin: 60 }]), true);
   assert.equal(L.startMatters('11:00', [{ id: 'a', durationMin: 60 }, { id: 'p', fixedTime: '10:30', durationMin: 30, travelFrom: 'a' }]), true); // late: an earlier start helps
 });
+
+test('chatScope: an item, an open day, the ideas, else the whole trip', () => {
+  assert.deepEqual(plain(L.chatScope('days', '2026-12-29', 'x1')), { kind: 'item', id: 'x1' });
+  assert.deepEqual(plain(L.chatScope('days', '2026-12-29')), { kind: 'day', day: '2026-12-29' });
+  assert.deepEqual(plain(L.chatScope('draft', '2026-12-29')), { kind: 'ideas' });
+  assert.deepEqual(plain(L.chatScope('book', '2026-12-29')), { kind: 'trip' });
+  assert.deepEqual(plain(L.chatScope('overview', null)), { kind: 'trip' });
+});
+
+test('chatMessages starts and ends on the traveller and joins turns in a row', () => {
+  assert.deepEqual(plain(L.chatMessages([], 'P')), [{ role: 'user', content: 'P' }]);
+  const hist = [{ role: 'assistant', content: 'hi' }, { role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }, { role: 'assistant', content: '' }];
+  assert.deepEqual(plain(L.chatMessages(hist, 'P')), [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c\n\nP' }]);
+  const long = Array.from({ length: 30 }, (_, n) => ({ role: n % 2 ? 'assistant' : 'user', content: String(n) }));
+  const out = L.chatMessages(long, 'P', 4);
+  assert.deepEqual(plain(out), [{ role: 'user', content: '26' }, { role: 'assistant', content: '27' }, { role: 'user', content: '28' }, { role: 'assistant', content: '29' }, { role: 'user', content: 'P' }]);
+});

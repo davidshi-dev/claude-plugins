@@ -57,9 +57,6 @@ body.mapfull .stick{z-index:20}
 .mapwrap .attr{position:absolute;left:6px;top:6px;max-width:calc(100% - 70px);font-size:11px;color:var(--deep-ink);background:#0007;padding:1px 6px;border-radius:6px;pointer-events:none;transition:opacity .3s}
 .mapwrap .attr.off{opacity:0}
 .mapwrap .stale-map{position:absolute;left:8px;top:26px;font-size:13px;background:var(--deep);color:var(--deep-ink);border-radius:8px;padding:4px 8px}
-.ask{margin-top:8px;width:100%}
-.ask-out{white-space:pre-wrap;font-size:15px}
-.ask-out ul{margin:6px 0;padding-left:20px}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink)}
 .empty-map{position:absolute;inset:0;display:grid;place-items:center;color:var(--deep-ink);opacity:.7;font-size:14px}
 .mapwrap.full{position:fixed;inset:0;z-index:20;height:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -98,9 +95,31 @@ main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{min-height:56px;border:0;background:none;font-size:14px;cursor:pointer;color:var(--soft)}
 .tabs button[aria-current=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--accent)}
-.status{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--soft)}
+.status{position:fixed;left:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 10px;color:var(--soft)}
 .status.bad{color:var(--accent);border-color:var(--accent);cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:15px;max-width:92vw}
+body.has-fab{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+body.has-fab>.toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+.fab{position:fixed;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:7;min-height:48px;padding:0 18px;border-radius:24px;border:0;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 4px 14px #0004}
+/* Ask Claude: one chat, a bottom sheet on phones */
+dialog select.about{width:auto;max-width:100%;min-height:44px;margin:0 0 4px;border:0;border-radius:22px;background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d6b67' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;-webkit-appearance:none;appearance:none;padding:0 36px 0 14px;font-weight:700;font-size:15px}
+.msgs{display:flex;flex-direction:column;gap:8px;min-height:22dvh;padding:8px 0}
+.msg{max-width:88%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:light-dark(var(--deep),var(--deep-ink));color:light-dark(var(--deep-ink),var(--deep));border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:var(--chip);border-bottom-left-radius:4px}
+.msg small{display:block;font-size:12px;opacity:.75}
+.ccard{white-space:normal;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+.ccard ul{margin:0 0 6px;padding-left:18px}
+.ccard .note{margin:0;padding:0 0 6px}
+.ccard .btn{width:100%}
+.cdone{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ok)}.cdone span{flex:1}.ccard .cdone .btn{width:auto;flex:none}
+.quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.quick:empty{display:none}
+.quick .pill{flex:none;min-height:40px}
+.chat-in{display:flex;gap:8px;align-items:flex-end}
+.chat-in textarea{min-height:44px;height:44px;max-height:30dvh;resize:none;padding:10px}
+.chat-in textarea{flex:1}.dlg-foot .chat-in .btn{flex:none;width:auto}
+.chat-full{margin:8px 0 0;padding:0;font-size:13px}
+.chat-full button{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-size:13px;color:var(--ink);min-height:32px}
 .toast button{background:none;border:0;color:var(--accent);font-weight:700;min-height:44px;padding:0 10px;cursor:pointer}
 dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink)}
 @media (max-width:600px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
@@ -157,7 +176,6 @@ dialog .bfiles{margin:6px 0}
 .plans button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .plans .bk-btn[aria-pressed=true]{background:var(--accent);color:#fff}
 .plan-when{font-size:14px;color:var(--soft);margin:0 4px 6px}.plan-when.on{color:var(--accent);font-weight:700}
-.chat-row{margin:18px 0}.chat-row h3{margin:0 0 4px}.chat-row .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.chat-row a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.chat-row a.btn.primary{color:var(--deep-ink)}.chat-row .linkbox{width:100%}
 .ov-hero{background:var(--deep);color:var(--deep-ink);border-radius:20px;padding:20px 18px 16px;margin:4px 0 4px}
 .ov-kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
 .ov-hero h2{font-size:34px;margin:4px 0 6px}
@@ -213,6 +231,7 @@ dialog .bfiles{margin:6px 0}
  <button data-tab="overview">Overview</button><button data-tab="days">Days</button><button data-tab="book">Bookings</button><button data-tab="draft">Draft</button>
 </nav>
 <div class="status" id="status" hidden></div>
+<button class="fab" id="fab" hidden>✨ Ask Claude</button>
 <dialog id="dlg"></dialog>
 <script id="logic">
 const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
@@ -437,7 +456,7 @@ function itemOpsToChanges(ops, item) {
   if (patch.title && patch.title !== item.title) { patch.lat = null; patch.lng = null; }
   return { changes: Object.keys(patch).length ? [{ path: 'items/' + item.id, patch }] : [], rejected };
 }
-// Day Ask Claude, op "add": a new item for the day. The page places it after op.after (askClaude).
+// Day Ask Claude, op "add": a new item for the day. The page places it after op.after (dayChanges).
 function addOpToPatch(op, day, plan) {
   const title = clip(op && op.title, 120);
   if (!title) return null;
@@ -538,6 +557,25 @@ function parseRoute(text) {
   return { stops, note: k < 0 ? '' : text.slice(k + 3).trim(), totals };
 }
 function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
+// Ask Claude chat: what it is about by default, from where the traveller is.
+function chatScope(tab, day, itemId) {
+  if (itemId) return { kind: 'item', id: itemId };
+  if (tab === 'days' && day) return { kind: 'day', day };
+  return tab === 'draft' ? { kind: 'ideas' } : { kind: 'trip' };
+}
+// The chat so far plus this turn's full prompt, as sample's message array: it starts and ends on the
+// traveller, and two turns in a row from one side join into one.
+function chatMessages(history, prompt, max = 12) {
+  const out = [];
+  for (const m of [...history.slice(-max), { role: 'user', content: prompt }]) {
+    if (!m || !m.content) continue;
+    const last = out[out.length - 1];
+    if (last && last.role === m.role) last.content += '\n\n' + m.content;
+    else out.push({ role: m.role, content: m.content });
+  }
+  while (out[0].role !== 'user') out.shift();
+  return out;
+}
 </script>
 <script id="app">
 {
@@ -677,9 +715,15 @@ function autoRoute(day) {
   out.push({ path: 'days/' + day, patch: dayPatch });
   return out;
 }
+// Undo one act: from the toast, or from a change card in the chat
+function undoNow(u) {
+  if (undo === u) { undo = null; document.querySelector('.toast')?.remove(); }
+  for (const c of u) write(c.path, c.patch, true);
+  render();
+}
 function toast(msg) {
   document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
-  const t = h('div', { class: 'toast', role: 'status' }, msg, undo && h('button', { on: { click: () => { const u = undo; undo = null; t.remove(); for (const c of u) write(c.path, c.patch, true); render(); } } }, 'Undo'));
+  const t = h('div', { class: 'toast', role: 'status' }, msg, undo && h('button', { on: { click: () => undoNow(undo) } }, 'Undo'));
   (dlg.open ? dlg : document.body).append(t); toastTimer = setTimeout(() => t.remove(), 6000);
 }
 
@@ -1025,7 +1069,6 @@ function viewDay(main) {
     extras.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Extras'), h('div', { class: 'extras' }, extras.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, '+ ' + x.title)))),
     skipped.length > 0 && h('div', {}, h('span', { class: 'lbl' }, 'Skipped'), h('div', { class: 'extras' }, skipped.map(x => h('button', { class: 'pill', on: { click: () => sheet(x.id) } }, x.title))))));
   if (S.canWrite) main.append(h('button', { class: 'btn add', on: { click: () => addItem() } }, 'Add an item'));
-  if (S.canWrite && S.sample) main.append(h('button', { class: 'btn ask', on: { click: askClaude } }, 'Ask Claude to change this day'));
   dayMap(day);
 }
 // When the day starts, how late it could start, and whether it can be changed here.
@@ -1082,36 +1125,6 @@ function viewOverview(main) {
         d.highlights.length > 0 && h('div', { class: 'hl' }, d.highlights.map(x => h('span', {}, x.time && h('b', {}, x.time), x.title))),
         h('div', { class: 'badges' }, d.backup && h('span', { class: 'bchip ok' }, 'Backup ready'), d.open > 0 && h('span', { class: 'bchip urgent' }, d.open + ' to book'))));
   })));
-  main.append(chatRow(m));
-}
-// Chat with Claude: a new chat starts with the page's name and link; a saved chat link reopens that chat.
-function chatRow(m) {
-  const ask = 'Help me change my trip plan "' + (m.title || m.destination || 'trip') + '"' + (safe(m.pageUrl) ? ' (' + m.pageUrl + ')' : '') +
-    '. Use the trip-planner skill: read and change the plan in the page data.';
-  const web = 'https://claude.ai/new?q=' + encodeURIComponent(ask);
-  // the Claude app's own scheme: a claude.ai link tapped inside claude.ai stays in the browser
-  const app = u => u.startsWith('https://claude.ai/') ? 'claude://' + u.slice(8) : u;
-  // in the iOS app a page's links go to Safari, and claude:// links do nothing
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const copyAsk = () => navigator.clipboard.writeText(ask).then(() => toast('Copied. Start a new chat in Claude and paste.'), () => toast('Could not copy.'));
-  const box = S.canWrite && linkBox(m.chatUrl, 'Link of your chat about this trip', saveChat);
-  if (box) box.placeholder = 'Paste the link of your chat to resume it here';
-  return h('section', { class: 'chat-row' },
-    h('h3', {}, 'Chat with Claude'),
-    h('p', { class: 'note' }, 'Small change to a day? Open the day and use Ask Claude, or comment and press Send to Claude.'),
-    h('div', { class: 'grid' },
-      ios ? h('button', { class: 'btn', on: { click: copyAsk } }, 'Copy for a new chat')
-        : h('a', { class: 'btn', href: app(web), target: '_blank', rel: 'noopener' }, 'New chat ↗'),
-      !ios && safe(m.chatUrl) && h('a', { class: 'btn primary', href: app(m.chatUrl), target: '_blank', rel: 'noopener' }, 'Resume chat ↗')),
-    h('p', { class: 'note' }, ios ? 'A page cannot open a chat on iPhone. Copy, start a new chat in Claude, and paste. To resume, open the chat from your chat list. '
-      : 'These open the Claude app. No app? ', h('a', { href: safe(m.chatUrl) || web, target: '_blank', rel: 'noopener' }, 'Open in the browser'), '.'),
-    box);
-}
-// trip/meta is not in write(): its stores are days and items
-function saveChat(url) {
-  if (!S.db || !S.canWrite) return;
-  S.meta = { ...S.meta, chatUrl: url }; render();
-  S.db.doc('trip/meta').update({ chatUrl: url }).then(() => toast(url ? 'Chat link saved' : 'Chat link removed'), () => toast('Could not save the chat link.'));
 }
 function viewBook(main) {
   const live = Object.values(S.items).filter(i => i.status !== 'skipped');
@@ -1199,58 +1212,122 @@ async function validate(btn) {
 function viewDraft(main) {
   const list = itemsOf(null);
   main.append(h('p', { class: 'note' }, 'Ideas with no day yet. Play with them here: tap one to change it or put it on a day, or ask Claude for ideas.'));
-  if (S.canWrite) main.append(h('div', { class: 'grid draft-acts' },
-    h('button', { class: 'btn', on: { click: () => addItem(true) } }, '+ Add idea'),
-    S.sample && h('button', { class: 'btn primary', on: { click: askDrafts } }, 'Ask Claude')));
+  if (S.canWrite) main.append(h('div', { class: 'grid draft-acts' }, h('button', { class: 'btn', on: { click: () => addItem(true) } }, '+ Add idea')));
   if (!list.length) main.append(h('p', { class: 'center' }, 'No ideas yet. Items you take off a day wait here too.'));
   else main.append(h('div', { class: 'cards' }, list.map(it => h('article', { class: 'bc', style: catVar(it.category) },
     h('div', { class: 'bkick' }, dur(it.durationMin || 0) + (it.cost ? ' · ' + it.cost : '')),
     h('button', { class: 'btitle', on: { click: () => sheet(it.id) } }, it.title || 'Untitled'),
     it.notes && h('div', { class: 'bkick' }, it.notes)))));
 }
-// Ask Claude about the drafts: Claude may add ideas or put drafts on days (draftOpsToChanges);
-// nothing is written until the traveller taps Apply.
-// The Ask Claude sheets: a question box and Ask; run(question) asks Claude and returns what to show.
-function askSheet(title, placeholder, back, run) {
-  const q = h('textarea', { placeholder });
-  const out = h('div', { class: 'ask-out', 'aria-live': 'polite' }), send = h('button', { class: 'btn primary' }, 'Ask');
-  send.addEventListener('click', async () => {
-    if (!q.value.trim()) return;
-    send.disabled = true; out.replaceChildren('Thinking…');
-    try {
-      out.replaceChildren(...(await run(q.value.trim())).filter(Boolean)); // a false would print as text
-    } catch (e) {
-      if (e && e.code === 'not_granted') { S.sample = null; out.replaceChildren('Asking Claude is not available here.'); }
-      else out.replaceChildren(e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.');
-    } finally { send.disabled = false; }
-  });
-  openDlg(h('h2', {}, title), q, h('div', { class: 'grid' }, back, send), out);
-  q.focus();
+// ---------- Ask Claude: one chat for the page ----------
+// One conversation for the visit. Each answer is checked for its scope (a day, an item, the ideas, or the
+// whole trip) by the checked-ops functions; nothing is written until the traveller taps Apply on its card.
+const chat = { msgs: [], scope: { kind: 'trip' }, list: null, send: null, sync: null, busy: false };
+const scopeKey = s => s.kind + ':' + (s.day || s.id || '');
+const scopeLabel = s => s.kind === 'day' ? dayLabel(s.day) : s.kind === 'item' ? (S.items[s.id]?.title || 'this item') : s.kind === 'ideas' ? 'Ideas' : 'the whole trip';
+const chatOpen = () => dlg.open && !!chat.list && dlg.contains(chat.list);
+// the chat so far for sample: each answer with the changes it proposed and whether they were applied
+const histOf = () => chat.msgs.filter(m => !m.skip).map(m => ({ role: m.role, content: m.text + (m.r && m.r.lines.length ? '\n(Proposed: ' + m.r.lines.join('; ') + (m.applied && !m.undone ? '. Applied.' : '. Not applied.') + ')' : '') }));
+const QUICK = [['It’s raining', 'It is raining. Swap outdoor stops for indoor ones, or for the backup.'], ['Running late', 'We are running late. Cut or shorten what matters least.'], ['Make it shorter', 'Make this day shorter and easier.']];
+function addMsg(m) {
+  chat.msgs.push(m);
+  if (!chatOpen()) return;
+  chat.list.querySelector(':scope > .note')?.remove();
+  chat.list.append(msgEl(m)); dlg.scrollTop = dlg.scrollHeight;
 }
-const closeBtn = () => h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Close');
-function askDrafts() {
-  askSheet('Ask Claude about ideas', 'For example: 3 rainy-day ideas for Lisbon', closeBtn(), async question => {
-    const data = { drafts: itemsOf(null).map(i => ({ id: i.id, title: i.title, durationMin: i.durationMin, notes: i.notes })),
-      days: dayIds().map(id => ({ id, title: dayDoc(id).title, base: dayDoc(id).base, items: mainOf(id).map(i => i.title) })), destination: S.meta && S.meta.destination };
-    const prompt = 'You help a traveller with the ideas list of a trip plan: ideas that have no day yet. Answer the request using the data below.\n' +
-      'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
-      '{"op":"add","title":"short name of a real place or activity","minutes":15-720,"notes":"one short line: why, and when it fits"}\n' +
-      '{"op":"day","id":"a draft id","day":"one of the day ids"} puts a draft at the end of that day.\n' +
-      'Do not change anything else. If nothing should change, return "ops": [].\n' +
-      'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
-    const ans = await S.sample.json(prompt, { modelTier: 'default' });
-    const stamp = Date.now().toString(36);
-    const { changes, rejected } = draftOpsToChanges(ans && ans.ops, S.items, dayIds(), n => 'p' + stamp + n);
-    const say = c => c.patch.title ? 'add idea: ' + c.patch.title : 'put ' + (S.items[c.path.slice(6)]?.title || '') + ' on ' + dayLabel(c.patch.day);
-    return [String((ans && ans.reply) || ''),
-      changes.length > 0 && h('ul', {}, changes.map(c => h('li', {}, say(c)))),
-      rejected.length > 0 && h('p', { class: 'note' }, rejected.length + ' suggested change' + (rejected.length > 1 ? 's were' : ' was') + ' left out: only ideas can change here.'),
-      changes.some(c => c.patch.day) && h('p', { class: 'note' }, 'Travel times on those days are re-estimated from the map.'),
-      changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the ideas', changes); } } }, 'Apply')];
-  });
+const dropMsg = m => { chat.msgs.splice(chat.msgs.indexOf(m), 1); m.el?.remove(); };
+const redraw = m => { if (m.el?.isConnected) m.el.replaceWith(msgEl(m)); };
+function msgEl(m) {
+  const r = m.r, card = r && (r.lines.length > 0 || r.notes.length > 0) && h('div', { class: 'ccard' },
+    r.lines.length > 0 && h('ul', {}, r.lines.map(t => h('li', {}, t))),
+    r.notes.map(n => h('p', { class: 'note' }, n)),
+    r.all.length > 0 && (!m.applied ? h('button', { class: 'btn primary', on: { click: () => { act(r.label, r.all); m.applied = undo; redraw(m); } } }, 'Apply')
+      : h('div', { class: 'cdone' }, h('span', {}, m.undone ? 'Undone' : 'Applied ✓'), !m.undone && h('button', { class: 'btn', on: { click: () => { undoNow(m.applied); m.undone = true; redraw(m); } } }, 'Undo'))));
+  return m.el = h('div', { class: 'msg ' + m.role }, m.via && h('small', {}, m.via), m.text, card);
+}
+function openChat(scope) {
+  chat.scope = scope || chatScope(S.tab, S.day);
+  const about = h('select', { class: 'about', 'aria-label': 'What the chat is about' }), quick = h('div', { class: 'quick' });
+  let opts = [];
+  chat.sync = () => {
+    opts = [{ kind: 'trip' }, { kind: 'ideas' }, ...dayIds().map(day => ({ kind: 'day', day })), ...(chat.scope.kind === 'item' ? [chat.scope] : [])];
+    about.replaceChildren(...opts.map((s, n) => h('option', { value: n, selected: scopeKey(s) === scopeKey(chat.scope) }, 'About: ' + scopeLabel(s))));
+    const k = chat.scope.kind;
+    quick.replaceChildren(...(k === 'day' ? QUICK.map(([l, q]) => h('button', { class: 'pill', on: { click: () => chatSend(q) } }, l))
+      : k === 'trip' ? [h('button', { class: 'pill', on: { click: e => validate(e.currentTarget) } }, 'Validate my bookings')] : []));
+  };
+  about.addEventListener('change', () => { chat.scope = opts[about.value]; chat.sync(); });
+  chat.sync();
+  const box = h('textarea', { rows: 1, placeholder: 'Ask for a change, or a question', 'aria-label': 'Message to Claude' });
+  box.addEventListener('input', () => { box.style.height = ''; box.style.height = box.scrollHeight + 2 + 'px'; });
+  chat.send = h('button', { class: 'btn primary', disabled: chat.busy, on: { click: () => { const q = box.value.trim(); if (!q || chat.busy) return; box.value = ''; box.style.height = ''; chatSend(q); } } }, 'Send');
+  chat.list = h('div', { class: 'msgs', 'aria-live': 'polite' }, chat.msgs.length ? chat.msgs.map(msgEl)
+    : h('p', { class: 'note' }, 'Ask for a change, or ask a question. Claude shows each change first: nothing changes until you tap Apply.'));
+  openDlg(h('h2', {}, '✨ Ask Claude'), about, chat.list, h('div', { class: 'dlg-foot' }, quick, h('div', { class: 'chat-in' }, box, chat.send), fullChat()));
+  dlg.scrollTop = dlg.scrollHeight;
+}
+async function chatSend(question) {
+  if (chat.busy || !S.sample) return;
+  const hist = histOf(), wait = { role: 'assistant', text: 'Thinking…', skip: true };
+  addMsg({ role: 'user', text: question }); addMsg(wait);
+  chat.busy = true; if (chat.send) chat.send.disabled = true;
+  let m;
+  try {
+    const r = await runScope(chat.scope, question, hist);
+    if (scopeKey(r.scope) !== scopeKey(chat.scope)) { chat.scope = r.scope; if (chatOpen()) chat.sync(); }
+    m = { role: 'assistant', text: r.reply || (r.all.length ? '' : 'No change needed.'), r, via: r.moved && 'About ' + scopeLabel(r.scope) };
+  } catch (e) {
+    if (e && e.code === 'not_granted') { S.sample = null; render(); }
+    m = { role: 'assistant', skip: true, text: e && e.code === 'not_granted' ? 'Asking Claude is not available here.' : e && e.code === 'rate_limited' ? 'Too many questions just now. Try again in a minute.' : 'Claude could not answer. Try again.' };
+  } finally { chat.busy = false; if (chat.send) chat.send.disabled = false; }
+  dropMsg(wait); addMsg(m);
+}
+// One question in a scope: {reply, all, bad, fixedMoved, lines, notes, label, scope}. The whole trip only
+// answers; when Claude names the day a change is about, the page asks again about that day (moved).
+async function runScope(scope, question, hist) {
+  if (scope.kind === 'trip') {
+    const t = await tripAnswer(question, hist);
+    if (!dayIds().includes(t.day)) return { reply: t.reply, all: [], bad: [], fixedMoved: false, lines: [], notes: [], scope };
+    return { ...(await dayChanges(t.day, question, hist)), scope: { kind: 'day', day: t.day }, moved: true };
+  }
+  const r = scope.kind === 'day' ? await dayChanges(scope.day, question, hist) : scope.kind === 'item' ? await itemChanges(scope.id, question, hist) : await draftChanges(question, hist);
+  return { ...r, scope };
+}
+async function tripAnswer(question, hist) {
+  const m = S.meta || {};
+  const data = { trip: { title: m.title, destination: m.destination, travellers: m.travellers, budgetStyle: m.budgetStyle, currency: m.currency },
+    days: dayIds().map(id => { const d = dayDoc(id), { m: list, rows } = layoutOf(id); return { id, title: d.title, base: d.base, start: dayStart(d),
+      items: list.map((i, n) => ({ title: i.title, start: fmt(rows[n].start), durationMin: i.durationMin, fixedTime: i.fixedTime, booking: i.booking, cost: i.cost })) }; }),
+    ideas: itemsOf(null).map(i => i.title) };
+  const prompt = 'You answer a traveller\'s questions about their trip plan, using the data below. You cannot change the plan from here.\n' +
+    'If the request is a change to one day, or to an item on one day, set "day" to that day\'s id: the page then asks again about that day and shows the change. ' +
+    'If it changes several days, set "day" to null and say to pick one day at a time. Otherwise "day" is null.\n' +
+    'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "day": "a day id" or null}.\nRequest: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
+  const ans = await S.sample.json(chatMessages(hist, prompt), { modelTier: 'default' });
+  return { reply: String((ans && ans.reply) || ''), day: ans && ans.day };
+}
+// Ideas: Claude may add ideas or put drafts on days (draftOpsToChanges); nothing is written here.
+async function draftChanges(question, hist) {
+  const data = { drafts: itemsOf(null).map(i => ({ id: i.id, title: i.title, durationMin: i.durationMin, notes: i.notes })),
+    days: dayIds().map(id => ({ id, title: dayDoc(id).title, base: dayDoc(id).base, items: mainOf(id).map(i => i.title) })), destination: S.meta && S.meta.destination };
+  const prompt = 'You help a traveller with the ideas list of a trip plan: ideas that have no day yet. Answer the request using the data below.\n' +
+    'Return JSON: {"reply": "1-3 short plain sentences for the traveller", "ops": [...]}. Allowed ops:\n' +
+    '{"op":"add","title":"short name of a real place or activity","minutes":15-720,"notes":"one short line: why, and when it fits"}\n' +
+    '{"op":"day","id":"a draft id","day":"one of the day ids"} puts a draft at the end of that day.\n' +
+    'Do not change anything else. If nothing should change, return "ops": [].\n' +
+    'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
+  const ans = await S.sample.json(chatMessages(hist, prompt), { modelTier: 'default' });
+  const stamp = Date.now().toString(36);
+  const { changes, rejected } = draftOpsToChanges(ans && ans.ops, S.items, dayIds(), n => 'p' + stamp + n);
+  const say = c => c.patch.title ? 'add idea: ' + c.patch.title : 'put ' + (S.items[c.path.slice(6)]?.title || '') + ' on ' + dayLabel(c.patch.day);
+  return { reply: String((ans && ans.reply) || ''), all: changes, bad: rejected, fixedMoved: false, lines: changes.map(say), label: 'Claude changed the ideas',
+    notes: [rejected.length > 0 && rejected.length + ' suggested change' + (rejected.length > 1 ? 's were' : ' was') + ' left out: only ideas can change here.',
+      changes.some(c => c.patch.day) && 'Travel times on those days are re-estimated from the map.'].filter(Boolean) };
 }
 function render() {
   if (dragging) { needRender = true; return; }
+  const fab = !!(S.sample && S.canWrite && S.meta);
+  $('fab').hidden = !fab; document.body.classList.toggle('has-fab', fab);
   const main = $('main'), wrap = $('mapwrap'); main.replaceChildren(); mapDraw = mapFocus = null;
   const msg = t => { main.append(h('p', { class: 'center' }, t)); wrap.hidden = true; $('tabs').hidden = true; };
   if (S.noDb) { header(); return msg('Open this page in Claude, signed in, to see the plan.'); }
@@ -1283,6 +1360,7 @@ function route() {
 addEventListener('hashchange', route);
 function closeFull() { $('mapwrap').classList.remove('full'); document.body.classList.remove('mapfull'); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('mapwrap').classList.contains('full')) { closeFull(); render(); } });
+$('fab').addEventListener('click', () => openChat());
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; location.hash = t.dataset.tab === 'days' ? 'd-' + (S.day || '') : t.dataset.tab; });
 
 // ---------- reorder ----------
@@ -1418,22 +1496,10 @@ function addItem(draft) {
   openDlg(h('h2', {}, draft ? 'Add an idea' : 'Add an item'), h('label', {}, 'What'), t, h('label', {}, 'Minutes'), d, h('p', { class: 'note' }, 'Ask Claude to fill in travel, cost and the map.'), h('div', { class: 'grid' }, h('button', { class: 'btn', on: { click: () => dlg.close() } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: ok } }, 'Add')));
   t.focus();
 }
-// Ask Claude from the page: Claude proposes changes as ops, the page checks them (opsToChanges) and shows
-// them; nothing is written until the traveller taps Apply. Changed legs are re-estimated from the map (autoRoute).
-function askClaude() {
-  const day = S.day;
-  askSheet('Ask Claude about ' + dayLabel(day), 'For example: it is raining, swap the walk for something indoors', closeBtn(), async question => {
-    const { reply, all, bad, fixedMoved, lines } = await dayChanges(day, question);
-    return [reply,
-      all.length > 0 && h('ul', {}, lines.map(t => h('li', {}, t))),
-      bad.length > 0 && h('p', { class: 'note' }, bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.'),
-      fixedMoved && h('p', { class: 'note' }, 'This moves a booked item. Check the booking first.'),
-      all.length > 0 && h('p', { class: 'note' }, 'Travel times are re-estimated from the map when you apply.'),
-      all.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed the day', all); } } }, 'Apply')];
-  });
-}
+// Claude proposes changes as ops, the page checks them (opsToChanges) and shows them in the chat; nothing is
+// written until the traveller taps Apply. Changed legs are re-estimated from the map (autoRoute).
 // Claude's changes to one day, checked against the plan; nothing is written here.
-async function dayChanges(day, question) {
+async function dayChanges(day, question, hist = []) {
   const strip = i => ({ id: i.id, title: i.title, kind: i.kind, status: i.status, durationMin: i.durationMin, fixedTime: i.fixedTime, notBefore: i.notBefore, lastStart: i.lastStart, travelMin: i.travelMin, travelMode: i.travelMode, category: i.category, needsDaylight: i.needsDaylight, backup: i.backup, notes: i.notes });
   const d = dayDoc(day), { m, rows } = layoutOf(day);
   const data = { day, dayInfo: { base: d.base, start: dayStart(d), plan: d.usePlan === 'backup' ? 'backup' : 'main', sunrise: d.sunrise, sunset: d.sunset, swapText: d.swapText, cutText: d.cutText },
@@ -1449,7 +1515,7 @@ async function dayChanges(day, question) {
     'New items are not in the order op: place them with "after".\n' +
     'Never move an item that has fixedTime to another day. If an order op and a status/kind op both apply, the order op lists the plan after the change. If nothing should change, return "ops": [].\n' +
     'Request: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
-  const ans = await S.sample.json(prompt, { modelTier: 'default' });
+  const ans = await S.sample.json(chatMessages(hist, prompt), { modelTier: 'default' });
   // an order op checks against the items that stay main after the other ops
   // the other plan of this day is out of reach
   const vis = Object.fromEntries(Object.entries(S.items).filter(([, v]) => v.day !== day || inPlan(v, dayDoc(day).usePlan)));
@@ -1486,51 +1552,67 @@ async function dayChanges(day, question) {
     durationMin: (n, v) => n + ': ' + dur(v), day: (n, v) => 'move ' + n + ' to ' + (v ? dayLabel(v) : 'Draft'), notBefore: (n, v) => n + ': not before ' + (v || 'any time') };
   const say = c => !S.items[c.path.slice(6)] ? 'add ' + c.patch.title + (c.patch.notBefore ? ' (not before ' + c.patch.notBefore + ')' : '')
     : Object.entries(c.patch).filter(([k]) => k !== 'lat' && k !== 'lng').map(([k, v]) => LBL[k] ? name(c) + ': new ' + LBL[k] + ' "' + v + '"' : SAY[k](name(c), v)).join(', ');
-  return { reply: String((ans && ans.reply) || ''), all, bad, fixedMoved, lines: [...new Set(all.map(say))] };
+  const notes = [bad.length > 0 && bad.length + ' suggested change' + (bad.length > 1 ? 's were' : ' was') + ' left out because ' + (bad.length > 1 ? 'they do' : 'it does') + ' not fit the plan.',
+    fixedMoved && 'This moves a booked item. Check the booking first.', all.length > 0 && 'Travel times are re-estimated from the map when you apply.'].filter(Boolean);
+  return { reply: String((ans && ans.reply) || ''), all, bad, fixedMoved, lines: [...new Set(all.map(say))], notes, label: 'Claude changed the day' };
 }
-// A comment sent to Claude from the shell, while a day is open: the page tries it first as a small change
-// to that day and applies it at once (Undo in the toast). Anything else goes on to the chat of this page.
+// A comment sent to Claude from the shell: asked like the chat, about the open day or else the whole trip.
+// A small change is applied at once (Undo in the toast and in the chat); the exchange goes into the chat.
+// Anything else goes on to the chat of this page when there is one.
 async function onComment(req, { signal }) {
-  const day = S.tab === 'days' && S.day;
-  if (!day || !S.sample || !S.canWrite || !S.days[day]) return { handled: false };
-  const r = await dayChanges(day, req.text).catch(() => null);
+  if (!S.sample || !S.canWrite) return { handled: false };
+  const day = S.tab === 'days' && S.days[S.day] ? S.day : null;
+  const r = await runScope(day ? { kind: 'day', day } : { kind: 'trip' }, req.text, histOf()).catch(() => null);
   if (!r || signal.aborted) return { handled: false };
-  const none = 'No change made. For a bigger change, open a chat from the Overview tab.';
-  if (!r.all.length) return S.canSend === 'available' ? { handled: false } : { handled: true, reply: cut(r.reply + ' ' + none) };
-  if (r.fixedMoved) return { handled: true, reply: cut('No change made: this moves a booked item. Use "Ask Claude to change this day" to check it first.') };
-  act('Claude changed the day', r.all);
+  if (!r.all.length && S.canSend === 'available') return { handled: false };
+  const log = applied => { addMsg({ role: 'user', text: req.text, via: 'Comment' }); addMsg({ role: 'assistant', text: r.reply, r, applied, via: r.moved && 'About ' + scopeLabel(r.scope) }); };
+  if (!r.all.length) { log(); return { handled: true, reply: cut(r.reply + ' No change made. For a bigger change, use ✨ Ask Claude.') }; }
+  if (r.fixedMoved) { log(); return { handled: true, reply: cut('No change made: this moves a booked item. Open ✨ Ask Claude to check it and apply it.') }; }
+  act(r.label, r.all); log(undo);
   return { handled: true, reply: cut('Done: ' + r.lines.join('; ') + '. Undo is in the message at the bottom.') };
 }
 // the shell keeps 500 bytes; 160 UTF-16 units are at most 480
 const cut = t => t.length > 160 ? t.slice(0, 159) + '…' : t;
-// Ask Claude about one item (itemOpsToChanges); nothing is written until the traveller taps Apply.
-function askItem(id) {
-  const it = S.items[id]; if (!it) return;
-  askSheet('Ask Claude about ' + (it.title || 'this item'), 'For example: cheaper, or something quicker', h('button', { class: 'btn', on: { click: () => sheet(id) } }, 'Back'), async question => {
-    const m = S.meta || {}, d = it.day ? dayDoc(it.day) : {};
-    let around = [];
-    if (it.day) { const { m: list, rows } = layoutOf(it.day); around = list.map((x, i) => ({ title: x.title, start: fmt(rows[i].start), end: fmt(rows[i].end), travelText: x.travelText, thisOne: x.id === id || undefined })); }
-    const data = { trip: { destination: m.destination, travellers: m.travellers, budgetStyle: m.budgetStyle, preferences: m.preferences, currency: m.currency },
-      item: { title: it.title, category: it.category, durationMin: it.durationMin, fixedTime: it.fixedTime, notBefore: it.notBefore, booking: it.booking, cost: it.cost, reason: it.reason, notes: it.notes, place: it.mapsQuery, travelText: it.travelText },
-      day: it.day ? { date: it.day, title: d.title, base: d.base, route: d.routeText, sunset: d.sunset, plan: around } : null };
-    const locked = it.fixedTime || it.booking === 'Booked';
-    const prompt = 'You help a traveller change one item of a trip plan. Fit the trip\'s budget style and preferences, and the day around the item: ' +
-      'where the traveller is just before and just after, and the time they have. Suggest a real, specific option (a named shop, cafe or place near the route), not a generic one.\n' +
-      'Return JSON: {"reply": "1-3 short plain sentences for the traveller: what you suggest and why", "ops": [...]}. Allowed ops:\n' +
-      (locked ? 'This item is booked or at a fixed time: only {"op":"edit","notes":"..."} or {"op":"status","status":"skipped"}.\n'
-        : '{"op":"edit","title":"short name","minutes":5-720,"notes":"one short line: what to do","cost":"price per person, local currency","place":"Google Maps search for the place","category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" or null} with only the fields that change\n{"op":"status","status":"skipped"}\n') +
-      'If nothing should change, return "ops": [].\nRequest: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
-    const ans = await S.sample.json(prompt, { modelTier: 'default' });
-    const { changes, rejected } = itemOpsToChanges(ans && ans.ops, it);
-    const LBL = { title: 'Name', durationMin: 'Time', notes: 'Notes', cost: 'Cost', mapsQuery: 'Place', category: 'Type', notBefore: 'Not before', status: 'Status' };
-    const show = (k, v) => k === 'durationMin' ? dur(v) : k === 'status' ? (v === 'skipped' ? 'skipped' : 'planned') : v === null ? 'any time' : String(v);
-    const rows = changes.length ? Object.entries(changes[0].patch).filter(([k]) => LBL[k]) : [];
-    return [String((ans && ans.reply) || ''),
-      rows.length > 0 && h('ul', {}, rows.map(([k, v]) => h('li', {}, h('b', {}, LBL[k] + ': '), show(k, v)))),
-      rejected.length > 0 && h('p', { class: 'note' }, locked ? 'This item is booked, so only its notes can change here.' : 'Part of the answer did not fit the plan and was left out.'),
-      changes.length > 0 && changes[0].patch.title && h('p', { class: 'note' }, 'The new place has no map point yet: ask Claude in chat to add it.'),
-      changes.length > 0 && h('button', { class: 'btn primary', on: { click: () => { dlg.close(); act('Claude changed ' + (it.title || 'the item'), changes); } } }, 'Apply')];
-  });
+// The item sheet's Ask Claude: the chat, about this item.
+function askItem(id) { if (S.items[id]) openChat({ kind: 'item', id }); }
+// Claude's changes to one item (itemOpsToChanges); nothing is written here.
+async function itemChanges(id, question, hist = []) {
+  const it = S.items[id];
+  if (!it) return { reply: 'That item is no longer in the plan.', all: [], bad: [], fixedMoved: false, lines: [], notes: [] };
+  const m = S.meta || {}, d = it.day ? dayDoc(it.day) : {};
+  let around = [];
+  if (it.day) { const { m: list, rows } = layoutOf(it.day); around = list.map((x, i) => ({ title: x.title, start: fmt(rows[i].start), end: fmt(rows[i].end), travelText: x.travelText, thisOne: x.id === id || undefined })); }
+  const data = { trip: { destination: m.destination, travellers: m.travellers, budgetStyle: m.budgetStyle, preferences: m.preferences, currency: m.currency },
+    item: { title: it.title, category: it.category, durationMin: it.durationMin, fixedTime: it.fixedTime, notBefore: it.notBefore, booking: it.booking, cost: it.cost, reason: it.reason, notes: it.notes, place: it.mapsQuery, travelText: it.travelText },
+    day: it.day ? { date: it.day, title: d.title, base: d.base, route: d.routeText, sunset: d.sunset, plan: around } : null };
+  const locked = it.fixedTime || it.booking === 'Booked';
+  const prompt = 'You help a traveller change one item of a trip plan. Fit the trip\'s budget style and preferences, and the day around the item: ' +
+    'where the traveller is just before and just after, and the time they have. Suggest a real, specific option (a named shop, cafe or place near the route), not a generic one.\n' +
+    'Return JSON: {"reply": "1-3 short plain sentences for the traveller: what you suggest and why", "ops": [...]}. Allowed ops:\n' +
+    (locked ? 'This item is booked or at a fixed time: only {"op":"edit","notes":"..."} or {"op":"status","status":"skipped"}.\n'
+      : '{"op":"edit","title":"short name","minutes":5-720,"notes":"one short line: what to do","cost":"price per person, local currency","place":"Google Maps search for the place","category":"' + ITEM_CATS.join('|') + '","notBefore":"HH:MM" or null} with only the fields that change\n{"op":"status","status":"skipped"}\n') +
+    'If nothing should change, return "ops": [].\nRequest: ' + JSON.stringify(question) + '\nData: ' + JSON.stringify(data);
+  const ans = await S.sample.json(chatMessages(hist, prompt), { modelTier: 'default' });
+  const { changes, rejected } = itemOpsToChanges(ans && ans.ops, it);
+  const LBL = { title: 'Name', durationMin: 'Time', notes: 'Notes', cost: 'Cost', mapsQuery: 'Place', category: 'Type', notBefore: 'Not before', status: 'Status' };
+  const show = (k, v) => k === 'durationMin' ? dur(v) : k === 'status' ? (v === 'skipped' ? 'skipped' : 'planned') : v === null ? 'any time' : String(v);
+  const rows = changes.length ? Object.entries(changes[0].patch).filter(([k]) => LBL[k]) : [];
+  return { reply: String((ans && ans.reply) || ''), all: changes, bad: rejected, fixedMoved: false, lines: rows.map(([k, v]) => LBL[k] + ': ' + show(k, v)), label: 'Claude changed ' + (it.title || 'the item'),
+    notes: [rejected.length > 0 && (locked ? 'This item is booked, so only its notes can change here.' : 'Part of the answer did not fit the plan and was left out.'),
+      changes.length > 0 && changes[0].patch.title && 'The new place has no map point yet: ask Claude in a full chat to add it.'].filter(Boolean) };
+}
+// The chat panel's footer: carry on in a full Claude chat, which starts with the page's name and link.
+function fullChat() {
+  const m = S.meta || {};
+  const starter = 'Help me change my trip plan "' + (m.title || m.destination || 'trip') + '"' + (safe(m.pageUrl) ? ' (' + m.pageUrl + ')' : '') +
+    '. Use the trip-planner skill: read and change the plan in the page data.';
+  const web = 'https://claude.ai/new?q=' + encodeURIComponent(starter);
+  // in the iOS app a page's links go to Safari, and claude:// links do nothing: copy the message instead
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) return h('p', { class: 'note chat-full' }, h('button', { on: { click: () => navigator.clipboard.writeText(starter).then(() => toast('Copied. Start a new chat in Claude and paste.'), () => toast('Could not copy.')) } }, 'Copy a message for a full Claude chat'));
+  // the Claude app's own scheme: a claude.ai link tapped inside claude.ai stays in the browser
+  return h('p', { class: 'note chat-full' }, h('a', { href: 'claude://' + web.slice(8), target: '_blank', rel: 'noopener' }, 'Continue in a full Claude chat ↗'),
+    ' · no app? ', h('a', { href: web, target: '_blank', rel: 'noopener' }, 'browser'));
 }
 function editStart() {
   const d = dayDoc(S.day), key = d.usePlan === 'backup' ? 'backupStart' : 'start', cur = dayStart(d), inp = h('input', { type: 'time', value: cur, step: 300 });
