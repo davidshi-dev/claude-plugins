@@ -1466,7 +1466,7 @@ function sheet(id) {
         it.fixedTime ? field('fixedTime', text('fixedTime', { type: 'time', step: 300 })) : field('notBefore', text('notBefore', { type: 'time', step: 300 }))),
       it.fixedTime ? h('p', { class: 'note' }, it.booking === 'Booked' ? 'Booked for this time. Change it only when your booking changes.' : 'This item never moves from its fixed time.')
         : h('p', { class: 'note' }, 'Not before: for meals or sunset. Leave it empty to start as early as the day allows.'),
-      field('cost', text('cost', { placeholder: 'For example £12 or Free' })),
+      field('cost', text('cost', { placeholder: 'For example 12 or Free' })),
       field('mapsQuery', text('mapsQuery', { placeholder: 'A Google Maps search' })), maps && h('p', {}, maps),
       field('notes', h('textarea', { rows: Math.min(8, 1 + Math.ceil((it.notes || '').length / 48)) }, it.notes || ''))),
     h('section', {}, h('h3', {}, 'Plan'),
