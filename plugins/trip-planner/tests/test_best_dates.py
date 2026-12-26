@@ -270,8 +270,11 @@ class ScoutTest(unittest.TestCase):
         self.assertEqual((b.rank(d)['best']['place'], b.rank(d)['best']['total']), ('Crans', 821))
 
     def test_only_dates_when_the_place_is_open(self):
-        s = b.settings({**SEARCH, 'destinations': [{**SEARCH['destinations'][0], 'open': ['2026-12-01', '2027-03-28']}]})
-        self.assertEqual([t['depart'] for t in b.list_trips(s)], ['2027-03-19'])
+        trips = lambda first, last, **kw: [t['depart'] for t in b.list_trips(b.settings(
+            {**SEARCH, 'destinations': [{**SEARCH['destinations'][0], 'open': [first, last]}], **kw}))]
+        self.assertEqual(trips('2026-12-01', '2027-03-31'), ['2027-03-19'])  # 30 March is too near the close
+        self.assertEqual(trips('2027-03-15', '2027-04-30'), ['2027-03-26'])  # 19 March is too near the start
+        self.assertEqual(trips('2027-03-19', '2027-03-30', season_margin=0), ['2027-03-19', '2027-03-26'])
 
     def test_refuses_the_wrong_currency(self):
         with self.assertRaisesRegex(RuntimeError, 'prices are in GBP, not JPY'):
@@ -299,6 +302,59 @@ class ScoutTest(unittest.TestCase):
     def test_refuses_a_misspelt_field(self):
         with self.assertRaisesRegex(ValueError, 'min_ratng'):
             b.settings({**SEARCH, 'min_ratng': 9})
+
+
+class SeasonTest(unittest.TestCase):
+    """A destination can stay open after the season has ended near one stay."""
+    def data(self, **checks):
+        d = data()
+        d['search']['destinations'][0]['open'] = ['2026-12-01', '2027-04-18']
+        d['finalists'] = [trip('Crans', 26, 1, [flight(100, day=26)], [stay(300, name='Low'), stay(400, name='High')])]
+        d['checks'] = {f'Booking.com: {k}': v for k, v in checks.items()}
+        return d
+
+    def test_asks_when_the_season_ends_at_each_stay(self):
+        with self.assertRaisesRegex(ValueError, '"Booking.com: Low".*open_until'):
+            b.rank(self.data())
+
+    def test_a_stay_whose_season_has_ended_is_not_used(self):
+        got = b.rank(self.data(Low={'open_until': '2027-04-05'}, High={'open_until': '2027-04-06'}))
+        self.assertEqual((got['best']['stay']['name'], got['cheapest']['stay']['name']), ('High', 'High'))
+
+    def test_says_when_the_season_has_ended_at_every_stay(self):
+        with self.assertRaisesRegex(ValueError, 'season at every stay'):
+            b.rank(self.data(Low={'open_until': '2027-03-30'}, High={'open_until': '2027-03-30'}))
+
+    def test_the_traveller_can_accept_the_end_of_the_season(self):
+        d = self.data(Low={'open_until': '2027-03-30'}, High={'open_until': '2027-04-18'})
+        d['search']['season_margin'] = 0
+        self.assertEqual(b.rank(d)['best']['stay']['name'], 'Low')
+
+    def test_reports_a_closing_date_that_was_not_found(self):
+        d = self.data(Low={'open_until': None}, High={'open_until': '2027-04-18'})
+        self.assertIn('OPENING NOT CONFIRMED: Booking.com: Low', b.report(d, b.rank(d)))
+
+
+class PaceTest(unittest.TestCase):
+    def test_leaves_a_gap_between_calls_to_one_server(self):
+        clock, waits = [100.0], []
+
+        def sleep(n):
+            waits.append(n)
+            clock[0] += n
+        for url in ('a', 'a', 'a', 'b'):
+            b.pace(url, lambda: clock[0], sleep)
+        self.assertEqual(waits, [0, b.GAP, b.GAP, 0])
+
+
+class NearestPlaceTest(unittest.TestCase):
+    def test_a_stay_counts_only_for_the_nearest_place(self):
+        places = [{**place(1, 300), 'longitude': 7.5}, {**place(2, 200), 'longitude': 7.52}]
+        search = {**SEARCH, 'destinations': [{'name': 'Low', 'airport': 'GVA', 'lat': 46.3, 'lon': 7.5},
+                                             {'name': 'High', 'airport': 'GVA', 'lat': 46.3, 'lon': 7.52, 'open': ['2026-12-01', '2027-03-01']}]}
+        got = b.scout(search, sources(places))
+        # High is closed on these dates. Its stay must not move to Low.
+        self.assertEqual({x['name'] for t in got['finalists'] for x in t['stays']}, {'P1'})
 
 
 if __name__ == '__main__':

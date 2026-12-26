@@ -13,6 +13,7 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -24,13 +25,14 @@ import windows
 
 KIWI, TRIVAGO = 'https://mcp.kiwi.com', 'https://mcp.trivago.com/mcp'
 TRIVAGO_PAGE = 25  # trivago never returns more places than this, and not the cheapest first
-MAX_TRIPS = 120
+MAX_TRIPS = 60
+GAP = 1  # seconds between calls to one server, so that it does not rate limit us
 REQUIRED = ('origin', 'destinations', 'currency', 'country', 'adults', 'leave_value')
 DEFAULTS = {
     'windows': [], 'from': None, 'to': None, 'days': [], 'holidays': [], 'avoid': [], 'match': [], 'work_days': [0, 1, 2, 3, 4], 'max_leave': None,
     'workers': None, 'children_ages': [], 'rooms': 1, 'min_rating': 8, 'min_reviews': 10, 'max_km': 2.5,
     'sites': ['booking.com', 'expedia', 'hotels.com', 'airbnb', 'vrbo', 'agoda', 'trip.com', 'hotel site', 'hotel website'],
-    'comfort_value': 0, 'out_before': '12:00', 'after_work': None, 'home_after': '15:00', 'max_stops': 0,
+    'comfort_value': 0, 'season_margin': 7, 'out_before': '12:00', 'after_work': None, 'home_after': '15:00', 'max_stops': 0,
 }
 
 
@@ -78,6 +80,17 @@ def session(url):
     return found
 
 
+_slots, _slots_lock = {}, threading.Lock()
+
+
+def pace(url, now=time.monotonic, sleep=time.sleep):
+    """Wait for this server's next free slot."""
+    with _slots_lock:
+        at = max(now(), _slots.get(url, 0))
+        _slots[url] = at + GAP
+    sleep(at - now() if at > now() else 0)
+
+
 def call(url, tool, arguments):
     """Call one tool of a public MCP server and return its data. Kiwi refuses for a time after too many calls, so wait and try again."""
     for wait in (5, 15, None):
@@ -90,6 +103,7 @@ def call(url, tool, arguments):
 
 
 def call_once(url, tool, arguments):
+    pace(url)
     _, text = post(url, {'id': 2, 'method': 'tools/call', 'params': {'name': tool, 'arguments': arguments}}, session(url))
     lines = [x.removeprefix('data:').strip() for x in text.splitlines()]
     reply = next(m for m in (json.loads(x) for x in lines if x.startswith('{')) if m.get('id') == 2)
@@ -153,12 +167,16 @@ def find_stays(s, trip, call=call, cap=None):
             query['price_range'] = {'budgetType': 'PRICE_PER_STAY', 'maxPrice': cap}
         places = [p for p in call(TRIVAGO, 'trivago-accommodation-radius-search', query).get('accommodations') or [] if p.get('deals')]
         for p in places:
+            away = km(trip['lat'], trip['lon'], p['latitude'], p['longitude'])
+            # A stay counts only for its nearest destination, or it takes the area score of another place.
+            if any(km(x['lat'], x['lon'], p['latitude'], p['longitude']) < away for x in s['destinations']):
+                continue
             for d in p['deals']:
                 right_currency(s, d['currency'])
                 seen[p['accommodation_id'], d['advertiser']] = {
                     'site': d['advertiser'], 'name': p['accommodation_name'], 'price': number(d['price_per_stay']),
                     'rating': number(p['review_rating']) if p.get('review_rating') else None,
-                    'reviews': int(number(p.get('review_count') or '0')), 'km': km(trip['lat'], trip['lon'], p['latitude'], p['longitude'])}
+                    'reviews': int(number(p.get('review_count') or '0')), 'km': away}
         fit = sorted((x for x in seen.values() if allowed(s, x, unrated=True)), key=lambda x: (x['price'], x['name'], x['site']))
         if len(places) < TRIVAGO_PAGE:
             if cap is None or sum(x['price'] <= cap for x in fit) >= 2:
@@ -204,6 +222,16 @@ def check_key(stay):
     return f'{stay["site"]}: {stay["name"]}'
 
 
+def shift(day, days):
+    return (date.fromisoformat(day) + timedelta(days)).isoformat()
+
+
+def closed(s, trip, stay, checks):
+    """What the traveller goes for closes too soon near this stay, even if the destination as a whole is open."""
+    until = (checks.get(check_key(stay)) or {}).get('open_until')
+    return until is not None and until < shift(trip['fly_home'], s['season_margin'])
+
+
 def comfort(s, trip, stay, checks={}):
     """The price of what this trip lacks: 1 point for each step below 5 for the area and the stay, and for each 5 minutes of walk after the first 5.
 
@@ -233,7 +261,10 @@ def list_trips(s):
     for d in s['destinations']:
         if not d.get('airport') and d.get('travel_cost') is None:
             raise ValueError(f'{d["name"]}: give airport, or travel_cost for a trip without a flight')
+        # The start and the end of a season are not reliable (weather, partial opening), so stay away from both.
         opens, closes = d.get('open', ['', '9999'])
+        if d.get('open'):
+            opens, closes = shift(opens, s['season_margin']), shift(closes, -s['season_margin'])
         for leave, first, last, _ in found:
             checkin, fly_home = first + timedelta(d.get('out_days', 0)), last - timedelta(d.get('home_days', 0))
             if checkin < fly_home and opens <= checkin.isoformat() and fly_home.isoformat() <= closes and (s['max_leave'] is None or leave <= s['max_leave']):
@@ -261,9 +292,9 @@ def scout(search, call=call):
     s = settings(search)
     trips = list_trips(s)
     if not trips:
-        raise ValueError('no window fits: widen the range, shorten the trip or relax the holidays')
+        raise ValueError('no window fits: widen the range, shorten the trip, relax the holidays or move away from the ends of the season')
     if len(trips) > MAX_TRIPS:
-        raise ValueError(f'{len(trips)} trips to price, the limit is {MAX_TRIPS}: use fewer lengths, places or months, or set max_leave')
+        raise ValueError(f'{len(trips)} trips to price, the limit is {MAX_TRIPS}: ask the traveller to choose fewer places, months, weekdays or lengths, or a max_leave')
 
     caps, answers = {}, {}
 
@@ -336,11 +367,11 @@ def problems(s, t):
 
 
 def options(s, t, checks):
-    """The cheapest usable flight, and the stays that fit, best value first."""
+    """The cheapest usable flight, and the open stays that fit, best value first."""
     flights = sorted((f for f in t['flights'] if fits(s, t, f)), key=lambda f: (f['price'], f['out']))
     # Booking.com's own page replaces what trivago says about Booking.com: the ratings differ.
     stays = [x for x in t.get('stays', []) if 'booking.com' not in x['site'].lower()] + [{'site': 'Booking.com', 'from_centre': True, **x} for x in t['booking']]
-    stays = sorted((x for x in stays if allowed(s, x)), key=lambda x: (x['price'] + comfort(s, t, x, checks), x['price'], x['name']))
+    stays = sorted((x for x in stays if allowed(s, x) and not closed(s, t, x, checks)), key=lambda x: (x['price'] + comfort(s, t, x, checks), x['price'], x['name']))
     return (flights[0] if flights else None), stays
 
 
@@ -382,13 +413,22 @@ def rank(data):
     if missing:
         raise ValueError('not ready to compare:\n  ' + '\n  '.join(missing))
     checks = data.get('checks', {})
+    seasonal = {d['name'] for d in s['destinations'] if d.get('open')}
     rows, plain, dropped = [], [], []
     for t in data['finalists']:
         flight, stays = options(s, t, checks)
         if not flight or not stays:
-            dropped.append(f'{t["place"]} {t["depart"]}: ' + ('no stay fits' if flight else 'no flight fits the times'))
+            why = 'no flight fits the times' if not flight else 'no stay fits'
+            if flight and options(s, t, {})[1]:
+                why = f'the season at every stay that fits ends less than {s["season_margin"]} days after these dates'
+            dropped.append(f'{t["place"]} {t["depart"]}: {why}')
             continue
         missing += [f'checks: "{check_key(x)}" ({t["place"]}) is not filled in' for x in unchecked(s, t, stays, checks)]
+        if t['place'] in seasonal:
+            # The stays that the answer can name: the best, the backup and the cheapest.
+            named = stays[:2] + [min(stays, key=lambda x: (x['price'], x['name']))]
+            missing += [f'checks: "{check_key(x)}" ({t["place"]}): open_until is not filled in' for x in named
+                        if 'open_until' not in (checks.get(check_key(x)) or {})]
         row = {**{k: t[k] for k in ('place', 'depart', 'checkin', 'fly_home', 'return', 'leave')}, 'flight': flight, 'area': t.get('area'),
                'unrated': [x for x in t.get('stays', []) if x['rating'] is None and x['price'] < stays[0]['price']
                            and 'booking.com' not in x['site'].lower()],
@@ -472,6 +512,10 @@ def report(data, r):
                   '  Without the first stay, ' + ('the recommendation is the same' if same else f'the recommendation changes to {name(r["without"])}')]
     else:
         lines.append('  No backup stay fits')
+    seasonal = {d['name'] for d in s['destinations'] if d.get('open')}
+    unconfirmed = [f'OPENING NOT CONFIRMED: {check_key(t["stay"])}, check that the season there runs past {t["fly_home"]}'
+             for t in (b, r['cheapest']) if t['place'] in seasonal and data['checks'][check_key(t['stay'])]['open_until'] is None]
+    lines += list(dict.fromkeys(unconfirmed))
     notes = [f'CHEAPER BUT NO RATING, so not used: {name(t)}, {x["name"]}, {x["site"]}, {money(x["price"])}' for t in r['rows'] for x in t['unrated']]
     unpriced = [f'NOT PRICED, so not compared: {name(t)}' for t in data.get('left_out', []) if t['why'].startswith('source failed')]
     return '\n'.join(lines + [f'LEFT OUT: {x}' for x in r['dropped']] + notes + unpriced)
