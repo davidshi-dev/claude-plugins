@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "trip-planner",
-      "description": "Plans a trip once flights and dates are set: where to stay, a loose paced day-by-day plan, routes, costs and a book-by list, on a trip page with a map that you rearrange on your phone.",
+      "description": "Finds the best dates from live flight and hotel prices, then plans the trip: where to stay, a loose paced day-by-day plan, routes, costs and a book-by list, on a trip page with a map that you rearrange on your phone.",
       "source": "./plugins/trip-planner",
       "category": "productivity"
     }

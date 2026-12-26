@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -25,4 +25,15 @@ test('trip-planner skill holds the page and the gate', () => {
   const plan = section(read('skills/trip-planner/SKILL.md'), '## 8. Trip page');
   assert.match(plan, /### Before you build/);
   assert.match(plan, /unchanged/);
+});
+
+test('every file that the skill and its agents name exists', () => {
+  const dir = 'skills/trip-planner/';
+  const docs = ['SKILL.md', ...readdirSync(new URL(dir + 'references', root)).map(f => 'references/' + f)];
+  for (const doc of docs)
+    for (const [, link] of read(dir + doc).matchAll(/\]\(((?!http)[^)]+\.md)\)/g))
+      assert.ok(existsSync(new URL(link, new URL(dir + doc, root))), `${doc} links to ${link}`);
+  for (const f of readdirSync(new URL('agents', root)))
+    for (const [, path] of read('agents/' + f).matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^`]+)/g))
+      assert.ok(existsSync(new URL(path, root)), `${f} names ${path}`);
 });
