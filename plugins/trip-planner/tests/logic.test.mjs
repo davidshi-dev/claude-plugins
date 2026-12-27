@@ -30,6 +30,17 @@ test('a reachable fixed item keeps its time with no clash', () => {
   assert.equal(rows[1].tight, false);
 });
 
+test('shows free time of 30 minutes or more, without the buffer, the airport time or the wait before the first item', () => {
+  const free = (...items) => plain(L.layoutDay('09:00', [{ id: 'a', durationMin: 60 }, ...items]).map(r => r.free));
+  assert.deepEqual(free({ id: 'b', notBefore: '11:30', travelMin: 10 }), [0, 80]);
+  assert.deepEqual(free({ id: 'b', notBefore: '10:25' }), [0, 0]);
+  assert.deepEqual(free({ id: 'b', fixedTime: '11:00', travelMin: 10 }), [0, 35]);
+  assert.deepEqual(free({ id: 'b', category: 'Travel', title: 'Flight to Lisbon', fixedTime: '13:00' }), [0, 0]);
+  assert.deepEqual(free({ id: 'b', category: 'Travel', title: 'Train to Porto', fixedTime: '12:00' }), [0, 90]);
+  assert.deepEqual(plain(L.layoutDay('09:00', [{ id: 'a', notBefore: '12:00' }]).map(r => r.free)), [0]);
+  assert.deepEqual(free({ id: 'b', fixedTime: '09:30' }), [0, 0]); // a clash has none
+});
+
 test('a fixed item the day cannot reach in time clashes by the minutes late', () => {
   const rows = L.layoutDay('10:00', [{ id: 'p', fixedTime: '09:30', durationMin: 60 }]);
   assert.deepEqual(pick(rows, 'clashMin'), [['p', '09:30', '10:30', 30]]);
