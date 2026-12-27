@@ -1,6 +1,6 @@
 ---
 name: trip-planner
-description: Use when someone wants a trip planned or changed - the best or cheapest dates to go, where to stay, car hire, a day-by-day plan with routes and costs, booking deadlines, the trip page they rearrange on a phone, replanning during the trip, or when a request or "Validate these bookings" comment arrives from a trip page.
+description: Use when someone wants a trip planned or changed - the best trip for a purpose, a choice between places or routes, the best or cheapest dates to go, where to stay, car hire, a day-by-day plan with routes and costs, booking deadlines, the trip page they rearrange on a phone, replanning during the trip, or when a request or "Validate these bookings" comment arrives from a trip page.
 ---
 
 # Trip planner
@@ -17,8 +17,9 @@ Get the most from the traveller's time and money, and do not make the traveller 
 
 ## 0. Mode
 
-Compare today's date with the trip dates. Then use one mode:
+Compare today's date with the trip dates. Then use the first mode that fits:
 
+- **Open choice:** the traveller has not chosen the trip, and asks for the best trip for a purpose or compares places or routes. Read [references/choosing-a-trip.md](references/choosing-a-trip.md) and use it first.
 - **Open dates:** the traveller has not chosen the dates, or asks for the best or cheapest dates. Read [references/open-dates.md](references/open-dates.md) and use it.
 - **Planning:** the trip starts in more than 7 days. Use sections 1 to 5.
 - **Final check:** the trip starts in 7 days or less. Use section 7.
