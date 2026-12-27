@@ -6,9 +6,9 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / 'skills/trip-planner/scripts'))
 import best_dates as b
 
-NEAR = {'lat': 46.3, 'lon': 7.5}
-SEARCH = {'origin': 'London', 'destinations': [{'name': 'Crans', 'airport': 'GVA', **NEAR}, {'name': 'Andermatt', 'airport': 'ZRH', **NEAR}],
-          'windows': [['2027-03-19', '2027-03-23'], ['2027-03-26', '2027-03-30']], 'holidays': ['2027-03-26', '2027-03-29'],
+NEAR = {'lat': 46.3, 'lon': 20.5}
+SEARCH = {'origin': 'Origin', 'destinations': [{'name': 'Cedar', 'airport': 'CCC', **NEAR}, {'name': 'Alder', 'airport': 'AAA', **NEAR}],
+          'windows': [['2029-10-19', '2029-10-23'], ['2029-10-26', '2029-10-30']], 'holidays': ['2029-10-26', '2029-10-29'],
           'currency': 'GBP', 'country': 'GB', 'adults': 2, 'leave_value': 100}
 
 
@@ -17,29 +17,29 @@ def stay(price, site='Booking.com', name='Room', rating=9, reviews=50, km=.8):
 
 
 def flight(price, out='08:00', home='20:00', scope='round_trip_total', day=19):
-    a, b = f'2027-03-{day}T', f'2027-03-{day + 4}T'
+    a, b = f'2029-10-{day}T', f'2029-10-{day + 4}T'
     return {'price': price, 'scope': scope, 'out': a + out, 'out_lands': a + '13:00', 'home': b + home, 'home_lands': b + '22:00'}
 
 
 def trip(place, day, leave, flights, booking, stays=()):
-    a, b = f'2027-03-{day}', f'2027-03-{day + 4}'
+    a, b = f'2029-10-{day}', f'2029-10-{day + 4}'
     return {'place': place, 'depart': a, 'checkin': a, 'fly_home': b, 'return': b, 'out_days': 0, 'home_days': 0, 'leave': leave,
             'flights': flights, 'next_from': None, 'booking': booking, 'stays': list(stays)}
 
 
 def data():
-    """Real prices, 26 December 2026."""
+    """Sample prices."""
     return {'search': copy.deepcopy(SEARCH), 'finalists': [
-        trip('Crans', 19, 3, [flight(129)], [stay(413), stay(438)]),
-        trip('Crans', 26, 1, [flight(386, day=26)], [stay(479)], [stay(435, 'Airbnb')]),
-        trip('Andermatt', 26, 1, [flight(247, day=26)], [stay(471), stay(750)], [stay(695, 'Airbnb')])]}
+        trip('Cedar', 19, 3, [flight(129)], [stay(413), stay(438)]),
+        trip('Cedar', 26, 1, [flight(386, day=26)], [stay(479)], [stay(435, 'Airbnb')]),
+        trip('Alder', 26, 1, [flight(247, day=26)], [stay(471), stay(750)], [stay(695, 'Airbnb')])]}
 
 
 class RankTest(unittest.TestCase):
     def test_fewer_leave_days_win_when_a_saved_day_costs_less_than_its_value(self):
         got = b.rank(data())
         self.assertEqual([r['total'] for r in got['rows']], [542, 718, 821])
-        self.assertEqual((got['best']['place'], got['best']['depart'], got['saved'], got['per_day']), ('Andermatt', '2027-03-26', 4, 44))
+        self.assertEqual((got['best']['place'], got['best']['depart'], got['saved'], got['per_day']), ('Alder', '2029-10-26', 4, 44))
 
     def test_the_cheapest_wins_when_a_leave_day_is_worth_less(self):
         d = data()
@@ -49,21 +49,21 @@ class RankTest(unittest.TestCase):
     def test_says_when_the_backup_stay_changes_the_recommendation(self):
         got = b.rank(data())
         self.assertEqual(got['best']['backup']['price'], 695)
-        self.assertEqual((got['without']['place'], got['without']['depart']), ('Crans', '2027-03-26'))
-        self.assertIn('the recommendation changes to Crans 2027-03-26', b.report(data(), got))
+        self.assertEqual((got['without']['place'], got['without']['depart']), ('Cedar', '2029-10-26'))
+        self.assertIn('the recommendation changes to Cedar 2029-10-26', b.report(data(), got))
 
     def test_a_room_that_goes_is_gone_for_overlapping_dates_too(self):
         d = data()
         for t in d['finalists']:
             for x in t['booking']:
                 x['name'] = f"{t['place']} {x['price']}"
-        d['finalists'].append(trip('Andermatt', 25, 1, [flight(283, day=25)], [stay(471, name='Andermatt 471'), stay(750)]))
+        d['finalists'].append(trip('Alder', 25, 1, [flight(283, day=25)], [stay(471, name='Alder 471'), stay(750)]))
         got = b.rank(d)['without']
-        self.assertEqual((got['place'], got['depart'], got['total']), ('Crans', '2027-03-26', 821))
+        self.assertEqual((got['place'], got['depart'], got['total']), ('Cedar', '2029-10-26', 821))
 
     def test_break_evens_agree_with_the_recommendation(self):
         d = data()
-        d['finalists'].append(trip('Crans', 22, 2, [flight(137, day=22)], [stay(425)]))
+        d['finalists'].append(trip('Cedar', 22, 2, [flight(137, day=22)], [stay(425)]))
         steps = b.rank(d)['break_evens']
         self.assertEqual([(v, t['total']) for v, t in steps], [(0, 542), (10, 562), (78, 718)])
         for value, total in [(9, 542), (11, 562), (77, 562), (79, 718)]:
@@ -78,7 +78,7 @@ class RankTest(unittest.TestCase):
     def test_refuses_missing_and_from_prices(self):
         for change, text in [({'flights': None}, 'flights: not filled in'), ({'booking': None}, 'booking: not filled in'),
                              ({'flights': [flight(90, scope='round_trip_from')]}, 'round_trip_from'),
-                             ({'next_from': 100}, 'not looked up'), ({'flights': [flight(90, day=20)]}, 'is not for 2027-03-19'),
+                             ({'next_from': 100}, 'not looked up'), ({'flights': [flight(90, day=20)]}, 'is not for 2029-10-19'),
                              ({'flights': [{**flight(90), 'home_lands': None}]}, 'home_lands not filled in')]:
             d = data()
             d['finalists'][0].update(change)
@@ -87,7 +87,7 @@ class RankTest(unittest.TestCase):
 
     def test_ignores_a_flight_that_cannot_change_the_result(self):
         d = data()
-        d['finalists'][1]['next_from'] = 300  # 300 + 435 is more than Andermatt's 718 for the same leave
+        d['finalists'][1]['next_from'] = 300  # 300 + 435 is more than Alder's 718 for the same leave
         self.assertEqual(b.rank(d)['best']['total'], 718)
         d['finalists'][1]['next_from'] = 250
         with self.assertRaisesRegex(ValueError, 'can change the result'):
@@ -109,7 +109,7 @@ class RankTest(unittest.TestCase):
         d['finalists'][0]['stays'] = [stay(300, 'Airbnb', 'New flat', rating=None, reviews=0)]
         got = b.rank(d)
         self.assertEqual(got['cheapest']['total'], 542)
-        self.assertIn('CHEAPER BUT NO RATING, so not used: Crans 2027-03-19 to 2027-03-23, New flat', b.report(d, got))
+        self.assertIn('CHEAPER BUT NO RATING, so not used: Cedar 2029-10-19 to 2029-10-23, New flat', b.report(d, got))
 
     def test_stay_limits(self):
         s = b.settings(SEARCH)
@@ -124,7 +124,7 @@ class ComfortTest(unittest.TestCase):
         d['search']['comfort_value'] = value
         for x in d['search']['destinations']:
             x['area'] = 4
-        d['finalists'] = [{**trip('Crans', 26, 1, [flight(100, day=26)], [stay(300, name='Far'), stay(400, name='Near')]), 'area': 4}]
+        d['finalists'] = [{**trip('Cedar', 26, 1, [flight(100, day=26)], [stay(300, name='Far'), stay(400, name='Near')]), 'area': 4}]
         d['checks'] = {'Booking.com: Far': {'walk': 25, 'quality': 2}, 'Booking.com: Near': {'walk': 5, 'quality': 4}}
         return d
 
@@ -133,7 +133,7 @@ class ComfortTest(unittest.TestCase):
         # 2 people, 4 nights: a point is 80. Far has 1 + 3 + 4 points, Near has 1 + 1.
         self.assertEqual((got['best']['stay']['name'], got['best']['total'], got['best']['worth']), ('Near', 500, 660))
         self.assertEqual((got['cheapest']['stay']['name'], got['cheapest']['total']), ('Far', 400))
-        self.assertIn('  0: Crans 2027-03-26 to 2027-03-30, Far, 400', b.report(self.data(), got))
+        self.assertIn('  0: Cedar 2029-10-26 to 2029-10-30, Far, 400', b.report(self.data(), got))
 
     def test_the_cheap_stay_wins_when_comfort_has_a_low_value(self):
         self.assertEqual(b.rank(self.data(1))['best']['stay']['name'], 'Far')
@@ -150,7 +150,7 @@ class ComfortTest(unittest.TestCase):
         d = self.data()
         d['finalists'].append({**copy.deepcopy(d['finalists'][0]), 'place': 'Poor', 'area': 1, 'flights': [flight(50, day=26)]})
         got = b.rank(d)
-        self.assertEqual((got['best']['place'], got['cheapest']['place']), ('Crans', 'Poor'))
+        self.assertEqual((got['best']['place'], got['cheapest']['place']), ('Cedar', 'Poor'))
 
     def test_asks_for_the_checks_and_the_area(self):
         d = self.data()
@@ -158,7 +158,7 @@ class ComfortTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checks: "Booking.com: Near"'):
             b.rank(d)
         del d['search']['destinations'][0]['area']
-        with self.assertRaisesRegex(ValueError, 'Crans: give area'):
+        with self.assertRaisesRegex(ValueError, 'Cedar: give area'):
             b.rank(d)
 
     def test_a_fact_that_was_not_found_is_reported(self):
@@ -167,16 +167,16 @@ class ComfortTest(unittest.TestCase):
         self.assertIn('NOT CONFIRMED', b.report(d, b.rank(d)))
 
     def test_scout_keeps_a_better_stay_that_costs_more(self):
-        near = {**place(99, 390), 'longitude': 7.5}
+        near = {**place(99, 390), 'longitude': 20.5}
         search = {**SEARCH, 'comfort_value': 10, 'max_km': 5, 'destinations': [{**SEARCH['destinations'][0], 'area': 3}]}
-        far = [{**place(n, 300 + n), 'longitude': 7.52} for n in range(20)]
+        far = [{**place(n, 300 + n), 'longitude': 20.52} for n in range(20)]
         got = b.scout(search, sources(far + [near]))['finalists'][0]['stays']
         self.assertEqual({got[0]['name'], got[-1]['name']}, {'P0', 'P99'})
 
 
 def place(n, price, rating='9.0', site='Airbnb'):
     return {'accommodation_id': str(n), 'accommodation_name': f'P{n}', 'review_rating': rating, 'review_count': '1,547' if rating else '',
-            'latitude': 46.3, 'longitude': 7.51, 'deals': [{'currency': 'GBP', 'advertiser': site, 'price_per_stay': f'£{price}'}]}
+            'latitude': 46.3, 'longitude': 20.51, 'deals': [{'currency': 'GBP', 'advertiser': site, 'price_per_stay': f'£{price}'}]}
 
 
 def sources(places, fail=()):
@@ -218,11 +218,11 @@ class ScoutTest(unittest.TestCase):
             b.rank(got)
 
     def test_says_when_a_source_failed(self):
-        got = b.scout(SEARCH, sources([place(1, 300)], fail=['ZRH']))
-        self.assertEqual({t['place'] for t in got['finalists']}, {'Crans'})
+        got = b.scout(SEARCH, sources([place(1, 300)], fail=['AAA']))
+        self.assertEqual({t['place'] for t in got['finalists']}, {'Cedar'})
         self.assertTrue(all(t['why'].startswith('source failed') for t in got['left_out']))
         with self.assertRaises(RuntimeError):
-            b.scout(SEARCH, sources([], fail=['ZRH', 'GVA']))
+            b.scout(SEARCH, sources([], fail=['AAA', 'CCC']))
 
     def test_finalists_have_the_cheapest_and_the_fewest_leave_days(self):
         s = b.settings(SEARCH)
@@ -233,13 +233,13 @@ class ScoutTest(unittest.TestCase):
     def test_an_overnight_flight_moves_the_check_in(self):
         search = {**SEARCH, 'destinations': [{'name': 'Far', 'airport': 'HND', **NEAR, 'out_days': 1}]}
         call = sources([place(1, 300)])
-        t = next(t for t in b.scout(search, call)['finalists'] if t['depart'] == '2027-03-19')
-        self.assertEqual((t['depart'], t['checkin'], t['fly_home'], t['rough_flight']), ('2027-03-19', '2027-03-20', '2027-03-23', 90))
+        t = next(t for t in b.scout(search, call)['finalists'] if t['depart'] == '2029-10-19')
+        self.assertEqual((t['depart'], t['checkin'], t['fly_home'], t['rough_flight']), ('2029-10-19', '2029-10-20', '2029-10-23', 90))
         self.assertFalse(any('dtime_to' in q for q in call.asked))
-        self.assertIn(('2027-03-20', '2027-03-23'), {(q['arrival'], q['departure']) for q in call.asked if 'arrival' in q})
+        self.assertIn(('2029-10-20', '2029-10-23'), {(q['arrival'], q['departure']) for q in call.asked if 'arrival' in q})
 
     def test_work_week_and_evening_departure_change_the_leave(self):
-        leave = lambda **kw: [t['leave'] for t in b.list_trips(b.settings({**SEARCH, 'destinations': SEARCH['destinations'][:1], 'windows': [['2027-03-18', '2027-03-21']], **kw}))]
+        leave = lambda **kw: [t['leave'] for t in b.list_trips(b.settings({**SEARCH, 'destinations': SEARCH['destinations'][:1], 'windows': [['2029-10-18', '2029-10-21']], **kw}))]
         self.assertEqual(leave(), [2])  # Thursday to Sunday
         self.assertEqual(leave(work_days=[6, 0, 1, 2, 3]), [2])  # Thursday and Sunday
         self.assertEqual(leave(after_work='18:00'), [1])
@@ -253,7 +253,7 @@ class ScoutTest(unittest.TestCase):
         self.assertIn('group_children=3&age=1&age=8&age=14', b.booking_url(b.settings(got['search']), got['finalists'][0]))
 
     def test_booking_link_asks_for_rated_rooms(self):
-        t = {'place': 'X', 'checkin': '2027-03-19', 'fly_home': '2027-03-23'}
+        t = {'place': 'X', 'checkin': '2029-10-19', 'fly_home': '2029-10-23'}
         self.assertTrue(b.booking_url(b.settings({**SEARCH, 'min_rating': 8.5}), t).endswith('&nflt=review_score%3D80'))
 
     def test_a_trip_without_a_flight(self):
@@ -266,15 +266,15 @@ class ScoutTest(unittest.TestCase):
         got = b.scout({**SEARCH, 'destinations': [{**SEARCH['destinations'][0], 'transfer_cost': 90}]}, sources([place(1, 300)]))
         self.assertEqual(got['finalists'][0]['rough_total'], 490)
         d = data()
-        d['finalists'][2]['transfer_cost'] = 300  # Andermatt: 718 + 300 is more than the 542 and 821 trips with their leave
-        self.assertEqual((b.rank(d)['best']['place'], b.rank(d)['best']['total']), ('Crans', 821))
+        d['finalists'][2]['transfer_cost'] = 300  # Alder: 718 + 300 is more than the 542 and 821 trips with their leave
+        self.assertEqual((b.rank(d)['best']['place'], b.rank(d)['best']['total']), ('Cedar', 821))
 
     def test_only_dates_when_the_place_is_open(self):
         trips = lambda first, last, **kw: [t['depart'] for t in b.list_trips(b.settings(
             {**SEARCH, 'destinations': [{**SEARCH['destinations'][0], 'open': [first, last]}], **kw}))]
-        self.assertEqual(trips('2026-12-01', '2027-03-31'), ['2027-03-19'])  # 30 March is too near the close
-        self.assertEqual(trips('2027-03-15', '2027-04-30'), ['2027-03-26'])  # 19 March is too near the start
-        self.assertEqual(trips('2027-03-19', '2027-03-30', season_margin=0), ['2027-03-19', '2027-03-26'])
+        self.assertEqual(trips('2029-07-01', '2029-10-31'), ['2029-10-19'])  # 30 October is too near the close
+        self.assertEqual(trips('2029-10-15', '2029-11-30'), ['2029-10-26'])  # 19 October is too near the start
+        self.assertEqual(trips('2029-10-19', '2029-10-30', season_margin=0), ['2029-10-19', '2029-10-26'])
 
     def test_refuses_the_wrong_currency(self):
         with self.assertRaisesRegex(RuntimeError, 'prices are in GBP, not JPY'):
@@ -296,7 +296,7 @@ class ScoutTest(unittest.TestCase):
 
     def test_asks_each_question_one_time(self):
         call = sources([place(1, 300)])
-        b.scout({**SEARCH, 'destinations': [{'name': n, 'airport': 'GVA', **NEAR} for n in 'ABC']}, call)
+        b.scout({**SEARCH, 'destinations': [{'name': n, 'airport': 'CCC', **NEAR} for n in 'ABC']}, call)
         self.assertEqual(sum('flyTo' in q for q in call.asked), 2)  # one for each window
 
     def test_refuses_a_misspelt_field(self):
@@ -308,8 +308,8 @@ class SeasonTest(unittest.TestCase):
     """A destination can stay open after the season has ended near one stay."""
     def data(self, **checks):
         d = data()
-        d['search']['destinations'][0]['open'] = ['2026-12-01', '2027-04-18']
-        d['finalists'] = [trip('Crans', 26, 1, [flight(100, day=26)], [stay(300, name='Low'), stay(400, name='High')])]
+        d['search']['destinations'][0]['open'] = ['2029-07-01', '2029-11-18']
+        d['finalists'] = [trip('Cedar', 26, 1, [flight(100, day=26)], [stay(300, name='Low'), stay(400, name='High')])]
         d['checks'] = {f'Booking.com: {k}': v for k, v in checks.items()}
         return d
 
@@ -318,20 +318,20 @@ class SeasonTest(unittest.TestCase):
             b.rank(self.data())
 
     def test_a_stay_whose_season_has_ended_is_not_used(self):
-        got = b.rank(self.data(Low={'open_until': '2027-04-05'}, High={'open_until': '2027-04-06'}))
+        got = b.rank(self.data(Low={'open_until': '2029-11-05'}, High={'open_until': '2029-11-06'}))
         self.assertEqual((got['best']['stay']['name'], got['cheapest']['stay']['name']), ('High', 'High'))
 
     def test_says_when_the_season_has_ended_at_every_stay(self):
         with self.assertRaisesRegex(ValueError, 'season at every stay'):
-            b.rank(self.data(Low={'open_until': '2027-03-30'}, High={'open_until': '2027-03-30'}))
+            b.rank(self.data(Low={'open_until': '2029-10-30'}, High={'open_until': '2029-10-30'}))
 
     def test_the_traveller_can_accept_the_end_of_the_season(self):
-        d = self.data(Low={'open_until': '2027-03-30'}, High={'open_until': '2027-04-18'})
+        d = self.data(Low={'open_until': '2029-10-30'}, High={'open_until': '2029-11-18'})
         d['search']['season_margin'] = 0
         self.assertEqual(b.rank(d)['best']['stay']['name'], 'Low')
 
     def test_reports_a_closing_date_that_was_not_found(self):
-        d = self.data(Low={'open_until': None}, High={'open_until': '2027-04-18'})
+        d = self.data(Low={'open_until': None}, High={'open_until': '2029-11-18'})
         self.assertIn('OPENING NOT CONFIRMED: Booking.com: Low', b.report(d, b.rank(d)))
 
 
@@ -349,9 +349,9 @@ class PaceTest(unittest.TestCase):
 
 class NearestPlaceTest(unittest.TestCase):
     def test_a_stay_counts_only_for_the_nearest_place(self):
-        places = [{**place(1, 300), 'longitude': 7.5}, {**place(2, 200), 'longitude': 7.52}]
-        search = {**SEARCH, 'destinations': [{'name': 'Low', 'airport': 'GVA', 'lat': 46.3, 'lon': 7.5},
-                                             {'name': 'High', 'airport': 'GVA', 'lat': 46.3, 'lon': 7.52, 'open': ['2026-12-01', '2027-03-01']}]}
+        places = [{**place(1, 300), 'longitude': 20.5}, {**place(2, 200), 'longitude': 20.52}]
+        search = {**SEARCH, 'destinations': [{'name': 'Low', 'airport': 'CCC', 'lat': 46.3, 'lon': 20.5},
+                                             {'name': 'High', 'airport': 'CCC', 'lat': 46.3, 'lon': 20.52, 'open': ['2029-07-01', '2029-10-01']}]}
         got = b.scout(search, sources(places))
         # High is closed on these dates. Its stay must not move to Low.
         self.assertEqual({x['name'] for t in got['finalists'] for x in t['stays']}, {'P1'})

@@ -21,7 +21,7 @@ Research the activity area one time, not each day. All activity days have the sa
 
 If the itinerary does not give a time, use the operator's typical time and mark the time as an estimate. Do not add sightseeing to a package day, unless the package leaves free time on that day.
 
-**Choosing a resort or package.** If the traveller has not chosen the resort or the package, find 3 to 5 that suit the dates, the travellers and the budget. If the traveller compares whole trips with more than one base, use [choosing-a-trip.md](choosing-a-trip.md) instead. With the Agent tool, send one `trip-researcher` agent for each candidate, all at the same time. Give each agent the points below as its numbered facts. Compare the candidates in one table, with the total cost for each person and what it includes. Then give one recommendation: "Choose X because Y." Give the best alternative and its tradeoff in one line. Do not plan the days until the traveller chooses.
+**Choosing a resort or package.** If the traveller has not chosen the resort or the package, find 3 to 5 that suit the dates, the travellers and the budget. If the traveller compares routes with more than one base, or a package with a self-made trip, use [choosing-a-trip.md](choosing-a-trip.md) instead. With the Agent tool, send one `trip-researcher` agent for each candidate, all at the same time. Give each agent the points below as its numbered facts. Compare the candidates in one table, with the total cost for each person and what it includes. Then give one recommendation: "Choose X because Y." Give the best alternative and its tradeoff in one line. Do not plan the days until the traveller chooses.
 
 Compare resorts on these points:
 

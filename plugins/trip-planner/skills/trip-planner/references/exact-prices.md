@@ -13,7 +13,7 @@ Use Google Flights through Firecrawl: provider `flights-google-com`, capability 
 3. **Search again** with `selected_outbound` set to the `selection` of that flight. Now each price is the total for both journeys (`round_trip_total`).
 4. **Write** the totals of the flights home that leave from `home_after` (any time if `home_days` is not 0) and land by `return`:
 
-   `{"price": 247, "scope": "round_trip_total", "out": "2027-03-26T07:25", "out_lands": "2027-03-26T10:05", "home": "2027-03-30T20:25", "home_lands": "2027-03-30T21:10", "route": "AAA-BBB"}`
+   `{"price": 210, "scope": "round_trip_total", "out": "2027-10-08T08:00", "out_lands": "2027-10-08T10:30", "home": "2027-10-12T19:00", "home_lands": "2027-10-12T21:30", "route": "AAA-BBB"}`
 
    `price` is for the whole group. Use local times. If no flight home fits, do steps 3 and 4 for the next outbound.
 5. **`next_from`** is the lowest "from" price of an outbound that fits step 2 and that you did not search. Write `null` if there is none.
