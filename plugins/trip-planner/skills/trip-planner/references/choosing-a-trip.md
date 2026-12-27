@@ -52,6 +52,8 @@ Use the same trip length, people and kind of stay for each trip. Use the same da
 - **Total for the group:** travel with bags, stays, all transport, passes, and tickets for the main sights. Name what the total leaves out. If the stays differ in kind, meals or cancellation, the totals are not equal. Add the missing items, such as meals. If people pay separately or start in different places, give the total for each person. The lowest maximum is the limit.
 - **Main sight or experience:** what the traveller sees or does on the dates. If it depends on the weather, count the separate chances. Example: one boat trip on one day is one chance.
 - **Effort:** door-to-door travel hours, changes of base, early starts, and the time home.
+- **Daily travel:** the minutes each way from the stay to the main activity, with the wait. Give the total for the trip.
+- **Bus only:** if a bus is the only way to make a journey, count it as a disadvantage, also if the bus is free or frequent. It counts most for a journey that the traveller makes each day, and less for one journey from the airport. If the other points are close, put the trip below a trip where the traveller can walk, or take a train or a lift near the stay. First try to remove the bus: a stay within a 10-minute walk, or a car or taxi with its cost in the total. Write "bus only" in the table.
 - **Time for the purpose:** full days, not calendar days.
 
 ## 4. Debate
@@ -87,7 +89,7 @@ For a page or slides, use this order:
 
 1. What all the trips share: dates, people, what the total includes and leaves out, and the day of the price check.
 2. One line about each place, for a reader who does not know it.
-3. One comparison table: stays, travel time, total, and the rows that matter to the priorities.
+3. One comparison table: stays, travel time, daily travel (with "bus only"), total, and the rows that matter to the priorities.
 4. For each trip: a title that says what the traveller sees or does, photos, the days, the costs, and the advantages and disadvantages.
 5. What to check before booking.
 

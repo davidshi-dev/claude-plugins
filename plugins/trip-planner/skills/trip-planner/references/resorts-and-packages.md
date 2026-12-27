@@ -28,7 +28,7 @@ Compare resorts on these points:
 - Snow or season on the dates: the altitude, the snow record for that week, and the opening dates.
 - Terrain for each traveller's level, and lessons that run on the dates (for children too).
 - The total cost: the pass, hire, lessons, accommodation and the transfer.
-- The transfer time from the arrival airport or station, and the walk from the accommodation to the lifts.
+- The transfer time from the arrival airport or station, and the walk from the accommodation to the lifts. If a bus is the only way to the lifts, count it as a disadvantage for each day, also if it is free.
 - Comfort: the condition of the lifts and the village, and the quality of the stays near the lifts.
 - Crowds on the dates (school holidays), and things to do for non-skiers, in the evening and in bad weather.
 
