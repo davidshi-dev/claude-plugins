@@ -13,7 +13,12 @@ Get the most from the traveller's time and money, and do not make the traveller 
 4. During the trip, change the plan for the current time, place, weather and energy.
 5. Put the plan on a trip page that the traveller changes on a phone.
 
-**Cheaper models.** With the Agent tool, give the lookups to the plugin's agents: `trip-lookup` (exact prices, travel times), `trip-researcher` (facts) and `plan-critic` (the rule check). They use cheaper models and keep long results out of this chat. Do not repeat their work. You make the decisions and talk to the traveller.
+**Cheaper models.** With the Agent tool, give the work to the plugin's agents: `trip-lookup` (exact prices, travel times), `trip-researcher` (facts and ideas), `trip-advocate` (the debate between trips) and `plan-critic` (the rule check). They use cheaper models and keep long results out of this chat. Do not repeat their work. You make the decisions and talk to the traveller.
+
+- Do not use general-purpose agents for a trip. They use the model of this chat and start with a much larger context.
+- Send a maximum of 4 agents at a time. If there are more subjects, put 2 or more in one agent's list. If the traveller asks for more agents, do it and say that it costs more.
+
+**A new chat for each stage.** Each step reads the whole chat again, so a long chat costs more. When a stage ends (the trip is chosen, the dates are chosen, or a deck is done), suggest a new chat for the next stage. Give a summary to paste there, 200 words or fewer: the constraints, the decisions, the prices with their check dates, the open questions, and the links. Suggest it one time for each stage. If the traveller stays here, continue. Do not suggest it after the trip page exists: the page sends its requests to the chat that made it.
 
 ## 0. Mode
 

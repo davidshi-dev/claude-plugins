@@ -60,7 +60,7 @@ Use the same trip length, people and kind of stay for each trip. Use the same da
 
 Do this if the trip is long or expensive, if the best trips are close, or if the traveller asks for it. It finds weak points that one point of view does not find. If none of these is true, find the weakest point of each trip yourself and correct it.
 
-With the Agent tool, send one general-purpose agent for each trip, all at the same time. Do not use `trip-researcher`: it only checks facts. Give each agent the same brief: the constraints from section 1, the facts and totals from section 3, and its trip. Do not include names, contact details or booking references. Tell the agents not to book, log in, or send messages.
+With the Agent tool, send one `trip-advocate` agent for each trip, all at the same time. Give each agent the same brief: the constraints from section 1, the facts and totals from section 3, and its trip. Do not include names, contact details or booking references. Tell the agents not to book, log in, or send messages.
 
 1. **Round 1, improve:** each agent finds the weakest point of its trip and corrects it (a different order, a different departure, one base fewer, a second chance at the main sight, a lower cost). It returns the improved plan, the new total with sources, and its strongest reason.
 2. **Round 2, challenge:** continue the same agents, or repeat the full brief. Send each agent the other plans. It returns the strongest reason against each one, by the constraints, and the largest weakness of its own trip.
