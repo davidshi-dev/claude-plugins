@@ -67,9 +67,9 @@ Write the data with your db write action: `db_write` (Claude Code) or `write_db`
 
 What the traveller can do on the page:
 
-- **Overview:** see the whole trip, with up to 4 highlights for each day. Keep the day `title` short, and give each item a clear `title`.
+- **Overview:** see the whole trip, with up to 4 highlights for each day. "Save offline copy" saves one HTML file that looks like the page, with each day, the bookings and the attached files. The file does not update: after a change, the traveller saves it again. Keep the day `title` short, and give each item a clear `title`.
 - **Days:** see one day's map and list, change the start time, drag items, switch to the backup plan, and see free time of 30 minutes or more.
-- **Bookings:** see the open bookings by deadline, add a booking link or file, and press "Validate with Claude" ("Validate bookings", below).
+- **Bookings:** see the open bookings by deadline, add a booking link or file, open a file inside the page, and press "Validate with Claude" ("Validate bookings", below).
 - **An item:** edit its details, mark it done or skipped, make it an extra, move it to another day, or delete it.
 - **"✨ Ask Claude"**, on every tab: "Ask in chat" sends a request to you, and "Quick change here" does one small change on the page itself ("The trip's chat", below).
 
@@ -83,7 +83,7 @@ Leave a field out when it has nothing useful. Do not write "-", "n/a" or "None".
 2. **Get travel times** ("Travel times", below).
 3. **Run the check:** `node scripts/check.mjs trip.json`. Fix every line that it prints: move or shorten items, start the day earlier, or ask the traveller. Run it again until it prints OK. Do not publish a plan that fails the check.
 4. **Publish** `assets/trip-page.html` as a new artifact. Title: "<Destination> <Mon YYYY> trip". Icon: "map". In Claude Code, use `publish_files`. In the Claude app, publish the file contents with the Artifact tool.
-5. **Declare the capabilities** `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}}`. The publish warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. For a page that exists, declare a new capability before you publish the page code that uses it.
+5. **Declare the capabilities** `{"db": {}, "user": {}, "sample": {}, "assets": {}, "comments": {}, "downloads": true}`. The publish warns that the page uses `db` without a declaration: this step is the answer. The default access rules are correct. `downloads` gives the Overview its "Save offline copy" button. For a page that exists, declare a new capability before you publish the page code that uses it.
 6. **Write the data:** `trip/meta` with `pageUrl` set to the page's link, then each `days/…` document, then the items. Put many documents in one write call (50 at most), and wait 2 seconds between calls. Read `days` and `items` back, and check the counts.
 7. **Make the day maps** (below) and publish them.
 8. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller to save the link on the phone, and how to ask for changes ("The trip's chat", below). The budget table stays in the chat.
