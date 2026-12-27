@@ -93,7 +93,7 @@ Give one recommendation: "Stay in X because Y. Do not stay in Z because W." Then
 
 Compare areas on these points:
 
-- Distance to the places in the plan. If a bus ride of more than 30 minutes is the only way to a place that the traveller goes to each day, prefer a nearer area, or an area near a train or metro.
+- Distance to the places in the plan. If a bus ride of 1 hour or more is the only way to a place that the traveller goes to each day, prefer a nearer area, or an area near a train or metro.
 - Transport to the arrival and departure points.
 - Total cost, with daily transport. A cheap room 40 minutes from the centre can cost more in time and taxis.
 - Safety, night noise, walking distances and food nearby.
