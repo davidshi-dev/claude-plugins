@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trip plan</title>
-<meta name="claude:search" content="A phone trip planner with an overview, a day-by-day plan and bookings. Each day has a zoomable map with numbered stops, walking and driving routes, arcs for trains and flights, and a button to open the route in Google Maps. People reorder stops, attach bookings and ask Claude for changes.">
+<meta name="claude:search" content="A phone trip planner with an overview, a day-by-day plan and bookings. Each day has a zoomable map with numbered stops, walking and driving routes, arcs for trains and flights, and a button to open the route in Google Maps. People reorder stops, attach and view booking files, save an offline copy and ask Claude for changes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -154,12 +154,16 @@ div.btitle{cursor:default}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .bfiles{display:flex;flex-wrap:wrap;gap:6px}
 .bfile{position:relative}
-.bfile a{display:block;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip);text-decoration:none}
+.bfile .bopen{display:block;padding:0;cursor:pointer;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--chip);text-decoration:none}
 .bfile img{width:100%;height:100%;object-fit:cover;display:block}
 .bfile .pdf{display:grid;place-items:center;height:100%;font:700 13px "Inter Tight",sans-serif;color:var(--accent);text-align:center;line-height:1.1}
 .bfile .pdf small{display:block;font:400 10px "Atkinson Hyperlegible",sans-serif;color:var(--soft);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;outline-offset:2px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-size:15px;line-height:1;cursor:pointer}
 dialog .bfiles{margin:6px 0}
+dialog.view{width:100%;max-width:900px;height:100dvh;max-height:100dvh;margin:auto;border-radius:0;padding:env(safe-area-inset-top) 12px 0}
+dialog.view[open]{display:flex;flex-direction:column}
+.pages{flex:1;overflow:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.pages img{display:block;width:100%;margin-bottom:8px;background:#fff}
 .bedit{min-height:44px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
 .linkbox{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .sect{font-size:15px;margin:18px 4px 4px}
@@ -550,6 +554,16 @@ function parseRoute(text) {
   });
   return { stops, note: k < 0 ? '' : text.slice(k + 3).trim(), totals };
 }
+// Every attached file once, stays first, with the stay or item it belongs to.
+function tripFiles(days, items) {
+  const all = [...staysOf(days).flatMap(s => s.files.map(f => ({ ...f, use: s.base }))), ...items.flatMap(i => (i.files || []).map(f => ({ ...f, use: i.title || 'Untitled' })))];
+  return all.filter((f, n) => all.findIndex(x => x.id === f.id) === n);
+}
+// What the offline copy adds to an item's card: the facts that the page keeps in the item sheet.
+function itemDetails(it) {
+  const by = !DONE.has(it.booking) && it.bookBy ? ' by ' + it.bookBy : '';
+  return [['', it.reason], ['Notes', it.notes], ['Place', it.mapsQuery], ['Last entry', it.lastStart], ['Booking', it.booking && it.booking + by]].filter(x => x[1]);
+}
 function defaultTab(today, ids) { return ids.includes(today) ? 'days' : 'overview'; }
 // Ask Claude chat: what it is about by default, from where the traveller is.
 function chatScope(tab, day, itemId) {
@@ -583,6 +597,41 @@ function linkBox(value, label, save) {
 // One stay's booking link goes on every night there.
 const saveStayUrl = (s, url) => act(url ? 'Booking link saved' : 'Booking link removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseUrl: url } })));
 const blob = f => '/_blob/' + encodeURIComponent(f.id);
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+// A file as pictures (data URLs), one for each page. The Claude app cannot open a /_blob/ link and a phone shows no
+// PDF in a frame, so the viewer and the offline copy both draw the file here.
+// shortcut: all pages are drawn at once, so a PDF of about 50+ pages may be slow on a phone; draw on scroll then.
+async function pictures(f) {
+  const res = await fetch(blob(f));
+  if (!res.ok) throw new Error('File not loaded: ' + res.status);
+  if (fileKind(f.type) === 'image') {
+    const rd = new FileReader(), body = await res.blob();
+    return new Promise((ok, no) => { rd.onload = () => ok([rd.result]); rd.onerror = () => no(rd.error); rd.readAsDataURL(body); });
+  }
+  const lib = await import(PDFJS + 'pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+  const task = lib.getDocument({ data: await res.arrayBuffer(), isEvalSupported: false }), out = [];
+  try {
+    const pdf = await task.promise;
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n), size = page.getViewport({ scale: 1 }), viewport = page.getViewport({ scale: 2000 / Math.max(size.width, size.height) });
+      const c = h('canvas', { width: Math.round(viewport.width), height: Math.round(viewport.height) });
+      await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+      out.push(c.toDataURL('image/jpeg', .9));
+      c.width = c.height = 0; // iPhones cap the memory of all canvases together
+    }
+  } finally { task.destroy(); }
+  return out;
+}
+// The file viewer: its own dialog, so an open item sheet stays under it.
+function openFile(f) {
+  const pages = h('div', { class: 'pages', tabindex: 0, 'aria-live': 'polite' }, 'Opening…');
+  const view = h('dialog', { class: 'view', 'aria-label': f.name }, h('div', { class: 'dlg-head' }, h('h2', {}, f.name), h('button', { class: 'dlg-x', 'aria-label': 'Close', on: { click: () => view.close() } }, '×')), pages);
+  view.addEventListener('close', () => view.remove());
+  document.body.append(view); view.showModal();
+  pictures(f).then(srcs => pages.replaceChildren(...srcs.map((src, i) => h('img', { src, alt: f.name + ', page ' + (i + 1) + ' of ' + srcs.length }))),
+    e => { console.error('file', e); pages.textContent = 'This file could not be opened. Check your connection and try again.'; });
+}
 // shortcut: removing a file only unlinks it (Undo can bring it back); the upload stays in the page's storage.
 const saveStayFiles = (s, files) => act(files.length ? 'File saved' : 'File removed', s.days.map(d => ({ path: 'days/' + d, patch: { baseFiles: files } })));
 const saveItemFiles = (it, files) => act(files.length ? 'Booked · file saved' : 'File removed', [{ path: 'items/' + it.id, patch: files.length ? { files, booking: 'Booked' } : { files } }]);
@@ -609,7 +658,7 @@ function bookingInputs(link, title, save, files, saveFiles) {
 }
 function fileRow(files, remove) {
   return files.length > 0 && h('div', { class: 'bfiles' }, files.map(f => h('span', { class: 'bfile' },
-    h('a', { href: blob(f), target: '_blank', rel: 'noopener', 'aria-label': 'Open ' + f.name },
+    h('button', { class: 'bopen', 'data-file': f.id, 'aria-label': 'Open ' + f.name, on: { click: () => openFile(f) } },
       fileKind(f.type) === 'image' ? h('img', { src: blob(f), alt: f.name, loading: 'lazy' }) : h('span', { class: 'pdf' }, 'PDF', h('small', {}, f.name))),
     remove && h('button', { class: 'bx', 'aria-label': 'Remove ' + f.name, on: { click: () => remove(f) } }, '×'))));
 }
@@ -634,9 +683,9 @@ function dayIds() {
 const itemsOf = day => Object.values(S.items).filter(i => (i.day ?? null) === day).sort(byOrder);
 const planOf = day => itemsOf(day).filter(i => inPlan(i, dayDoc(day).usePlan));
 const hasBackup = day => itemsOf(day).some(i => i.plan === 'backup');
-const mainOf = day => planOf(day).filter(i => i.kind !== 'extra' && i.status !== 'skipped');
+const mainOf = (day, plan = dayDoc(day).usePlan) => itemsOf(day).filter(i => inPlan(i, plan)).filter(i => i.kind !== 'extra' && i.status !== 'skipped');
 const dayDoc = day => S.days[day] || {};
-const layoutOf = day => { const d = dayDoc(day), m = mainOf(day); return { m, rows: layoutDay(dayStart(d), m, { sunset: d.sunset }) }; };
+const layoutOf = (day, plan = dayDoc(day).usePlan) => { const d = { ...dayDoc(day), usePlan: plan }, m = mainOf(day, plan); return { m, rows: layoutDay(dayStart(d), m, { sunset: d.sunset }) }; };
 
 // ---------- writes ----------
 const chains = {};
@@ -748,7 +797,7 @@ function badge(ns) {
   return s.length > 7 ? ns.length + ' stops' : s;
 }
 function drawMap(pts, opts) {
-  const wrap = $('mapwrap'); wrap.replaceChildren();
+  const wrap = opts.wrap || $('mapwrap'); wrap.replaceChildren();
   if (!pts.length) { wrap.append(h('div', { class: 'empty-map' }, opts.empty)); return; }
   const W = wrap.clientWidth, H = wrap.clientHeight, full = wrap.classList.contains('full');
   if (!W || !H) return; // hidden: the ResizeObserver draws it once it has a size
@@ -932,6 +981,7 @@ function drawMap(pts, opts) {
   const keep = mapView[key];
   if (keep && keep.ppd > ux * 1.01) { const q = f(keep.lat, keep.lng); v.k = keep.ppd / ux; v.x = W / 2 - q.x * v.k; v.y = H / 2 - q.y * v.k; }
   paint();
+  if (opts.wrap) return; // drawn for the offline copy: the page's own map keeps the taps
   // a card's tap: zoom to street level (never out from the current view) centred on the place, then a pulse ring on the pin
   mapFocus = (lat, lng) => {
     const q = f(lat, lng), k = Math.min(kMax, Math.max(v.k, W * kmPx / 1.5)); // about 1.5 km across
@@ -958,8 +1008,9 @@ function planLeg(it, row) {
   return it.category === 'Travel' && it.durationMin && JOURNEY.test(it.title || '') ? dur(it.durationMin) : '';
 }
 const catColour = c => getComputedStyle(document.documentElement).getPropertyValue(CAT[c] || '--t-stay').trim() || '#8f9594';
-function dayMap(day) {
-  const { m, rows } = layoutOf(day);
+// A day's pins and legs, and its Google Maps link.
+function dayRoute(day, plan) {
+  const { m, rows } = layoutOf(day, plan);
   // the day starts where the traveller slept: the previous night's base. The first day starts at its first item.
   // It ends at tonight's stay.
   const base = baseOf(lastNight(day)), end = baseOf(dayDoc(day)), pts = [];
@@ -979,8 +1030,12 @@ function dayMap(day) {
   // back to tonight's stay: on foot up to 2 km (as retravel and basemap.py assume), else by car; a far way back
   // is a drive only after a road leg, else an arc
   if (end && !(last && last.lat === end.lat && last.lng === end.lng)) pts.push({ lat: end.lat, lng: end.lng, base: true, mode: !last ? undefined : km <= 2 ? 'walk' : km <= 150 || ROAD.includes(last.mode) ? 'car' : undefined, noLeg: !prevPlaced });
+  return { pts, link: m.some(placedPt) || (base && end) ? mapsDayUrl(base, m, mode, end) : null };
+}
+function dayMap(day) {
+  const { pts, link } = dayRoute(day);
   loadBase(day);
-  mapDraw = () => !pts.length || mapReady(day) ? drawMap(pts, { key: day, base: S.maps[day], world: S.world || null, empty: 'No places to map for this day.', label: 'Map of the day', link: m.some(placedPt) || (base && end) ? mapsDayUrl(base, m, mode, end) : null }) : $('mapwrap').replaceChildren(h('div', { class: 'empty-map' }, 'Loading map…'));
+  mapDraw = () => !pts.length || mapReady(day) ? drawMap(pts, { key: day, base: S.maps[day], world: S.world || null, empty: 'No places to map for this day.', label: 'Map of the day', link }) : $('mapwrap').replaceChildren(h('div', { class: 'empty-map' }, 'Loading map…'));
   mapDraw();
 }
 
@@ -1109,7 +1164,9 @@ function viewOverview(main) {
     h('div', { class: 'ov-when' }, [range, ids.length + (ids.length === 1 ? ' day' : ' days'), m.travellers].filter(Boolean).join(' · ')),
     o.stays.length > 0 && h('div', { class: 'ov-stays' }, o.stays.map(st => h('span', {}, '🏠 ' + st.base + ' · ' + st.nights + (st.nights === 1 ? ' night' : ' nights')))),
     o.total > 0 && h('div', { class: 'bbar' }, h('span', { style: `width:${Math.round(o.booked / o.total * 100)}%` })),
-    o.total > 0 && h('div', { class: 'bsub' }, o.booked + ' of ' + o.total + ' booked')));
+    o.total > 0 && h('div', { class: 'bsub' }, o.booked + ' of ' + o.total + ' booked'),
+    S.downloads && S.got.days && S.got.items && h('button', { class: 'bval', on: { click: e => saveOffline(e.currentTarget) } }, 'Save offline copy'),
+    S.downloads && S.got.days && S.got.items && h('div', { class: 'bsub' }, 'One file with the plan, links and documents. It opens with no signal.')));
   main.append(h('ol', { class: 'tl' }, o.days.map(d => {
     const dt = parseISO(d.id), open = () => go(d.id);
     return h('li', { class: d.id === today ? 'today' : '', role: 'link', tabindex: 0, 'aria-label': dayLabel(d.id) + (d.title ? ', ' + d.title : ''), on: { click: open, keydown: e => { if (e.key === 'Enter') open(); } } },
@@ -1374,6 +1431,104 @@ function keyMove(e, id) {
   requestAnimationFrame(() => document.querySelector(`#it-${CSS.escape(id)} .handle`)?.focus());
 }
 
+// ---------- offline copy ----------
+// One HTML file made from the page's own views and styles. The file has no script and
+// loads nothing, so a phone's file viewer opens it with no signal. The iPhone's viewer runs no #link and cuts off a bar
+// at the bottom: a label checks its screen's radio button, CSS shows that screen, and the tabs are at the top.
+const OFF_CSS = `body{padding:0}.pg{display:none;height:100dvh;overflow:auto;padding-bottom:130px}.scr{position:fixed;top:0;opacity:0;pointer-events:none}
+.pg label{cursor:pointer}.pg .tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line)}.pg .top{position:static;padding-top:10px}.pg .daterow{position:sticky;top:57px;z-index:5}
+.tabs label,.chips label,.plans label{display:grid;place-items:center}.tabs label[aria-current=true]{box-shadow:inset 0 -3px var(--accent)}
+.pg .mapwrap{height:auto;aspect-ratio:4/3;max-width:720px;margin:0 auto}.pg .it{grid-template-columns:64px 1fr;padding-right:12px}
+.pg .body{cursor:auto}.off{font-size:14px;margin:4px 0 0;overflow-wrap:anywhere}.offl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.offl>*{background:var(--chip);border-radius:20px;padding:7px 12px;font-size:14px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.tl .go{position:absolute;inset:0;z-index:2}.pages{padding:0}.pages img{border-radius:8px}
+@media print{.pg .tabs,.pg .daterow,.scr{display:none}.pg{display:block;height:auto;padding:0;break-after:page}}`;
+function offlineScreens(pages, maps, saved) {
+  const ids = dayIds(), files = tripFiles(S.days, Object.values(S.items)), link = (href, text, attrs) => href && h('a', { href, ...attrs }, text);
+  const to = (id, text, attrs) => h('label', { for: 's-' + id, ...attrs }, text); // opens a screen
+  const screen = (id, tab, head, ...kids) => h('section', { id, class: 'pg' + (tab === 'days' ? ' days' : '') },
+    h('nav', { class: 'tabs' }, to('overview', 'Overview', { 'aria-current': String(tab === 'overview') }), to(ids.length ? 'day-' + ids[0] : 'overview', 'Days', { 'aria-current': String(tab === 'days') }), to('bookings', 'Bookings', { 'aria-current': String(tab === 'book') })), head, kids);
+  const top = (title, sub) => h('header', { class: 'top' }, h('h1', {}, title), h('div', { class: 'sub' }, sub));
+  const item = (it, r, n) => {
+    const li = itemRow(it, r || { start: 0 }, n), place = placedPt(it) ? it.lat + ',' + it.lng : it.mapsQuery;
+    if (!r) { li.querySelector('.t').textContent = ''; li.querySelector('.ti').textContent = it.title || 'Untitled'; }
+    li.querySelector('.again')?.remove(); li.querySelector('.handle')?.remove();
+    li.querySelector('.body').append(...itemDetails(it).map(([label, text]) => h('p', { class: 'off' }, label && h('b', {}, label + ': '), text)),
+      h('div', { class: 'offl' }, (it.files || []).map(f => to('doc-' + f.id, '📄 ' + f.name)), link(safe(it.bookingUrl), 'Operator ↗'), place && link('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), 'Google Maps ↗')));
+    return li;
+  };
+  const day = (id, plan) => {
+    const d = { ...dayDoc(id), usePlan: plan }, { m, rows } = layoutOf(id, plan), rest = itemsOf(id).filter(i => inPlan(i, plan) && !m.includes(i)), both = hasBackup(id), map = maps[id + (plan || '')];
+    const group = (title, list) => list.length > 0 && [h('h2', { class: 'sect' }, title), h('ul', { class: 'list' }, list.map(i => item(i)))];
+    return screen((plan ? 'backup-' : 'day-') + id, 'days',
+      h('div', { class: 'daterow' }, h('div', { class: 'chips' }, ids.map(x => to('day-' + x, dayLabel(x), { 'aria-current': String(x === id) })))),
+      map && h('div', { class: 'mapwrap' }, map.svg, map.link && link(map.link, 'Open route in Google Maps', { class: 'glink' }), map.credit),
+      h('main', {},
+        h('div', { class: 'dayhead' }, h('h1', {}, dayLabel(id) + (d.title ? ' · ' + d.title : '')), h('div', { class: 'sub' }, d.base && h('span', {}, 'Base: ' + d.base), d.sunrise && d.sunset && h('span', {}, 'Daylight ' + d.sunrise + '–' + d.sunset))),
+        both && h('div', { class: 'plans' }, to('day-' + id, 'Main plan', { 'aria-pressed': String(!plan) }), to('backup-' + id, 'Backup plan', { class: 'bk-btn', 'aria-pressed': String(!!plan) })),
+        both && d.backupWhen && h('p', { class: 'plan-when' }, 'Backup if: ' + d.backupWhen),
+        h('div', { class: 'startrow' }, h('b', {}, 'Start ' + dayStart(d))),
+        h('ul', { class: 'list' }, m.flatMap((it, i) => [legRow(it, rows[i]), item(it, rows[i], i + 1)])),
+        group('Extras', rest.filter(i => i.status !== 'skipped')), group('Skipped', rest.filter(i => i.status === 'skipped')),
+        routeCard(plan ? d.backupRouteText : d.routeText, false),
+        facts([['✂️', 'Cut first if late', !plan && d.cutText], ['☔', 'Weather', d.swapText], ['💷', 'Day cost', plan ? d.backupCostText : d.dayCostText]])));
+  };
+  const over = h('main'), book = h('main'), ideas = itemsOf(null);
+  viewOverview(over); viewBook(book);
+  over.querySelectorAll('.tl li').forEach((li, i) => li.append(to('day-' + ids[i], '', { class: 'go', 'aria-label': li.getAttribute('aria-label') })));
+  over.querySelector('.ideas')?.replaceWith(h('h2', { class: 'sect' }, 'Ideas, not on a day'), h('ul', { class: 'list' }, ideas.map(i => item(i))));
+  const screens = [screen('overview', 'overview', top((S.meta || {}).title || 'Trip', 'Offline copy, saved ' + saved), over),
+    ...ids.flatMap(id => [day(id, null), hasBackup(id) && day(id, 'backup')]), screen('bookings', 'book', top('Bookings', ''), book),
+    ...files.map(f => screen('doc-' + f.id, 'book', top(f.name, f.use), h('main', { class: 'pages' }, pages[f.id] ? pages[f.id].map((src, i) => h('img', { src, alt: f.name + ', page ' + (i + 1) }))
+      : h('p', { class: 'note warn' }, 'This file could not be added. Open it on the trip page.'))))].filter(Boolean);
+  const root = h('div', {}, screens.map((x, i) => h('input', { type: 'radio', name: 'screen', class: 'scr', id: 's-' + x.id, checked: i === 0, 'aria-label': (x.querySelector('h1') || x).textContent })), screens,
+    h('style', {}, screens.map(x => `@media screen{#s-${CSS.escape(x.id)}:checked~#${CSS.escape(x.id)}{display:block}}`).join('')));
+  // nothing here can run: file buttons become labels that open their screen, titles become text, other controls go
+  for (const b of root.querySelectorAll('button.bopen')) { const f = files.find(x => x.id === b.dataset.file); b.replaceWith(to('doc-' + f.id, h('span', { class: 'pdf' }, fileKind(f.type) === 'image' ? 'Photo' : 'PDF', h('small', {}, f.name)), { class: 'bopen', 'aria-label': 'Open ' + f.name })); }
+  root.querySelectorAll('button.btitle').forEach(b => b.replaceWith(h('div', { class: 'btitle' }, b.textContent)));
+  root.querySelectorAll('.bval + .bsub, button').forEach(b => b.remove());
+  root.querySelectorAll('[role=button], [role=link]').forEach(e => { e.removeAttribute('role'); e.removeAttribute('tabindex'); });
+  return root;
+}
+// A day's map as a still picture, drawn out of sight; null when its background does not load in 15 seconds.
+async function stillMap(day, plan) {
+  const { pts, link } = dayRoute(day, plan);
+  if (!pts.length) return null;
+  loadBase(day);
+  for (let n = 0; !mapReady(day); n++) { if (n > 150) throw new Error('Map not loaded: ' + day); await new Promise(ok => setTimeout(ok, 100)); }
+  const wrap = h('div', { class: 'mapwrap', style: 'position:fixed;left:-9999px;width:480px;height:360px' });
+  document.body.append(wrap);
+  drawMap(pts, { wrap, key: 'offline', base: S.maps[day], world: S.world || null, label: 'Map of the day', link });
+  wrap.remove();
+  const svg = wrap.querySelector('svg');
+  svg.querySelectorAll('g[style*="none"]').forEach(g => g.remove()); // street detail hidden at this zoom
+  return { svg, link, credit: wrap.querySelector('.attr') };
+}
+async function saveOffline(btn) {
+  const files = tripFiles(S.days, Object.values(S.items)), pages = {}, maps = {}, missing = [], label = btn.textContent;
+  btn.disabled = true; undo = null;
+  try {
+    for (const [i, f] of files.entries()) {
+      btn.textContent = 'Adding file ' + (i + 1) + ' of ' + files.length + '…';
+      try { pages[f.id] = await pictures(f); } catch (e) { console.error('offline', e); missing.push(f.name); }
+    }
+    btn.textContent = 'Drawing maps…';
+    for (const d of dayIds()) for (const plan of hasBackup(d) ? [null, 'backup'] : [null]) {
+      try { maps[d + (plan || '')] = await stillMap(d, plan); } catch (e) { console.error('offline', e); missing.push('the map of ' + dayLabel(d)); }
+    }
+    const title = (S.meta || {}).title || 'Trip', saved = new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    // labels in the copy stand where the page has buttons
+    const css = document.querySelector('style').textContent.replace(/\.(tabs|chips|plans) button/g, '.$1 label') + OFF_CSS;
+    const text = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + h('title', {}, title).outerHTML + '<style>' + css + '</style></head><body>' + offlineScreens(pages, maps, saved).innerHTML + '</body></html>';
+    await S.downloads.save({ filename: title.replace(/[\\/:]/g, ' ') + ' offline.html', data: new Blob([text], { type: 'text/html' }) });
+    toast(missing.length ? 'Saved without ' + [...new Set(missing)].join(', ') + '. Try again with a better connection.' : 'Offline copy saved.');
+  } catch (e) {
+    console.error('offline', e);
+    const code = e && e.code;
+    toast(code === 'declined' ? 'Not saved.' : code === 'host_unavailable' ? 'This app cannot save files. Open this page in a web browser to save it.' : 'The offline copy could not be saved. Try again.');
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+
 // ---------- dialogs ----------
 const dlg = $('dlg');
 // Every dialog gets a header: its title and a close X. A leading h2 becomes the title.
@@ -1611,6 +1766,7 @@ route();
   const user = await window.claude.use('user');
   window.claude.use('sample').then(x => { S.sample = x; if (x) render(); }).catch(() => {});
   window.claude.use('assets').then(x => { S.assets = x; if (x) render(); }).catch(() => {});
+  window.claude.use('downloads').then(x => { S.downloads = x; if (x) render(); }).catch(() => {});
   window.claude.use('comments').then(async c => {
     S.comments = c;
     S.canSend = c ? await c.canSendToClaude().catch(() => 'off') : 'off'; render();
