@@ -83,6 +83,7 @@ main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
 .handle{width:44px;height:44px;border:0;background:none;color:var(--soft);font-size:22px;cursor:grab;touch-action:none;align-self:center}
 .leg{font-size:13px;color:var(--soft);padding:0 0 0 78px}
 .leg.stale{color:var(--accent)}
+.leg.free{font-weight:700;padding-top:4px;padding-bottom:4px}
 .foot{margin-top:10px;display:grid;gap:6px;font-size:15px}
 .foot p{margin:0}
 .lbl{font-weight:700;color:var(--soft);font-size:13px;margin-right:6px}
@@ -240,16 +241,19 @@ function layoutDay(dayStart, items, opts = {}) {
   let cursor = toMin(dayStart), prev = 'base';
   return items.map(it => {
     const travel = it.travelMin || 0, arrive = cursor + travel;
-    let start, clashMin = 0, tight = false;
+    let start, clashMin = 0, tight = false, free = 0;
     if (it.fixedTime) {
       start = toMin(it.fixedTime);
       clashMin = Math.max(0, arrive - start);
       const buffer = travel > 30 || it.travelMode === 'car' ? 30 : 15;
       tight = clashMin === 0 && travel > 0 && start - arrive < buffer;
+      free -= /flight|\bfly\b/i.test(it.title || '') ? 180 : it.category === 'Travel' ? 30 : buffer; // airport and station time is not free
     } else start = ceil5(Math.max(arrive, it.notBefore ? toMin(it.notBefore) : 0));
     const end = start + (it.durationMin || 0);
+    free += start - arrive;
     const row = {
       id: it.id, start, end, fixed: !!it.fixedTime, clashMin, tight,
+      free: prev !== 'base' && free >= 30 ? free : 0, // minutes to show as free time before the item
       tooLate: !!(it.lastStart && start > toMin(it.lastStart)),
       staleTravel: (it.travelFrom ?? prev) !== prev,
       afterDark: !!(it.needsDaylight && sunset !== null && end > sunset + 15), // 15 min: a sunset item ends at sunset by design
@@ -1090,6 +1094,7 @@ function legRow(it, r) {
   if (!it.travelText && !it.travelMin) return null;
   return h('li', { class: 'leg' + (r.staleTravel ? ' stale' : '') }, (it.travelText || it.travelMin + ' min') + (r.staleTravel ? ' · no map point, time unknown' : ''));
 }
+const freeRow = r => r.free ? h('li', { class: 'leg free' }, 'Free time · ' + dur(r.free)) : null;
 function viewDay(main) {
   const day = S.day, d = dayDoc(day), { m, rows } = layoutOf(day);
   const changed = d.updatedBy === 'page', backup = d.usePlan === 'backup';
@@ -1107,7 +1112,7 @@ function viewDay(main) {
   }
   if (m.length) main.append(startRow(d, m));
   const list = h('ul', { class: 'list', id: 'daylist' });
-  m.forEach((it, i) => { list.append(legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
+  m.forEach((it, i) => { list.append(freeRow(rows[i]) || '', legRow(it, rows[i]) || '', itemRow(it, rows[i], i + 1)); });
   if (!m.length) main.append(h('p', { class: 'note' }, 'Nothing planned for this day yet.'));
   main.append(list);
   const extras = planOf(day).filter(i => i.kind === 'extra' && i.status !== 'skipped');

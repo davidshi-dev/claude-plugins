@@ -13,10 +13,10 @@ test('the plan checklist ships inside the skill folder, so the Claude app zip ha
   assert.ok(existsSync(new URL('skills/trip-planner/references/plan-checklist.md', root)));
 });
 
-test('the plan-critic agent carries the same checklist as the skill', () => {
-  const agent = section(read('agents/plan-critic.md'), '## Checklist');
-  const ref = section(read('skills/trip-planner/references/plan-checklist.md'), '## Checklist');
-  assert.equal(agent, ref);
+test('the plan-critic agent reads the checklist from the skill and can open files', () => {
+  const agent = read('agents/plan-critic.md');
+  assert.match(agent, /references\/plan-checklist\.md/);
+  assert.match(agent, /^tools:.*\bRead\b/m);
 });
 
 test('trip-planner skill holds the page and the gate', () => {

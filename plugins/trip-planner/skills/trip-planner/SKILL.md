@@ -1,6 +1,6 @@
 ---
 name: trip-planner
-description: Use when someone wants a trip planned or changed - the best or cheapest dates to go, where to stay, car hire, a day-by-day plan with routes and costs, booking deadlines, the trip page they rearrange on a phone, replanning during the trip, or when a request or "Validate these bookings" comment arrives from a trip page.
+description: Use when someone wants a trip planned or changed - the best trip for a purpose, a choice between places or routes, the best or cheapest dates to go, where to stay, car hire, a day-by-day plan with routes and costs, booking deadlines, the trip page they rearrange on a phone, replanning during the trip, or when a request or "Validate these bookings" comment arrives from a trip page.
 ---
 
 # Trip planner
@@ -17,15 +17,16 @@ Get the most from the traveller's time and money, and do not make the traveller 
 
 ## 0. Mode
 
-Compare today's date with the trip dates. Then use one mode:
+Compare today's date with the trip dates. Then use the first mode that fits:
 
+- **Open choice:** the trip has not started, the traveller has not chosen where to go, and the traveller asks for the best trip for a purpose or compares places or routes. For one resort or package against another, use [references/resorts-and-packages.md](references/resorts-and-packages.md). Read [references/choosing-a-trip.md](references/choosing-a-trip.md) and use it.
 - **Open dates:** the traveller has not chosen the dates, or asks for the best or cheapest dates. Read [references/open-dates.md](references/open-dates.md) and use it.
 - **Planning:** the trip starts in more than 7 days. Use sections 1 to 5.
 - **Final check:** the trip starts in 7 days or less. Use section 7.
 - **On the trip:** today is a trip date. Use section 7.
 - **After the trip:** do not plan. Answer the question.
 
-If a trip page exists (section 8), the trip page is the plan. Read only the part of it that the request needs (reference, "Read only what changes"). To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If no plan exists, make a plan with sections 1 to 5.
+If a trip page exists (section 8), the trip page is the plan. Change its data, and never make a second page for the same trip. Read only the part of it that the request needs (reference, "Read only what changes"). To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you cannot search or find nothing, ask for the link. If more than one page matches, ask which one. If no plan exists, make a plan with sections 1 to 5.
 
 ## 1. Intake
 
@@ -92,7 +93,7 @@ Give one recommendation: "Stay in X because Y. Do not stay in Z because W." Then
 
 Compare areas on these points:
 
-- Distance to the places in the plan.
+- Distance to the places in the plan. If a bus ride of 1 hour or more is the only way to a place that the traveller goes to each day, prefer a nearer area, or an area near a train or metro.
 - Transport to the arrival and departure points.
 - Total cost, with daily transport. A cheap room 40 minutes from the centre can cost more in time and taxis.
 - Safety, night noise, walking distances and food nearby.
@@ -114,10 +115,10 @@ If the accommodation is booked, plan from that base. If the base is in a bad loc
 
 - **Arrival day:** plan a maximum of one easy sightseeing item. Meals do not count as items for the pace. Allow 1.5 hours from landing to leaving the airport, and 30 minutes more for car hire. If the car collection time is booked, use the booked time. After a long-haul or overnight flight, add 2 hours. If the drive from the airport to the base is more than 45 minutes and the route has good stops, use the travel-day rules. A must-see on the route is one of the stops.
 - **Travel days** (a change of base): plan a line with 2 or 3 stops on the route. On an activity trip, the stops can be tasks for the activity (example: collect hire equipment and passes). Arrive 60 minutes before the next fixed item. The 12-hour limit applies, and a booked evening item is part of the active day. If booked items make the day longer, say so in one line. Then leave a rest gap of 1 to 2 hours (a `notBefore` on the next item).
-- **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, market, show or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
+- **Middle days:** plan the number of items for the pace, with meals and buffers. On a full pace, add an evening item (a tour, night market, show, live music or stargazing) if the area has one. Dinner alone is not an evening item. Do not put two strenuous items on one day. Keep the active day to a maximum of 12 hours, with meals.
 - **Late nights:** if a fixed item is late (example: midnight fireworks), plan a normal morning and early afternoon. Leave a 2-hour rest gap before the evening (a `notBefore` on the evening item). The 12-hour limit does not apply to that day. The next day starts late.
 - **Light days:** make a day light only after a late night or a long travel day. A light day has a late start and 2 items.
-- **Last day:** fill the time until the departure buffer. Leave the bags at the hotel. Put the items in a line toward the station or airport. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
+- **Last day:** plan 1 or 2 easy items in a line toward the station or airport, and leave the other time free. Leave the bags at the hotel. Arrive at the airport 2 hours before a short-haul flight and 3 hours before a long-haul flight. Arrive at the station 30 minutes before the train.
 - **Day shape:** put active items in the morning. End the day at a free sunset spot (example: a viewpoint, a beach or a short walk), then an evening back at the base.
 - **Energy:** put strenuous days early in the trip. End the trip with an easy item. After eastward travel across time zones, start the first 2 mornings late.
 
@@ -134,7 +135,7 @@ Do these steps before you put items on days:
    - Seasonal events on the trip dates: Christmas markets, festivals, light shows, seasonal openings.
    - Evening things to do: tours, shows, markets, night views.
    - Food: local dishes and the places that serve them.
-   Do one more search for each interest that the traveller gives. Make the list 2 to 3 times longer than the plan needs. Then choose.
+   Unique things come first in the plan. Things that the traveller can do at home come last. Do one more search for each interest that the traveller gives. Make the list 2 to 3 times longer than the plan needs. Then choose.
 2. Check the coverage before you choose. Each interest that the traveller gives must have items in the plan in proportion to its priority. Each seasonal event on the dates near a base must be in the plan, in the extras, or in "Left out". If the traveller asks for unique things, give each day a minimum of one unique item.
 3. Put the places into zones. A zone is a neighbourhood, valley or town. Record the travel time between zones and to the base.
 4. Give each day one zone, or two adjacent zones. Use one of these two route shapes for each day:
@@ -166,14 +167,7 @@ Compare these points for each part:
 
 Recommend a car if the car gets to unique places or saves 1 hour or more each day, and the cost is acceptable for the tier. Recommend no car in a city with good transit and expensive parking. If the car is necessary for only 1 or 2 days, compare a short hire with a guided tour.
 
-Plan the hire times to pay for the fewest days. Hire companies charge for each 24-hour period from the collection time:
-
-- Count the 24-hour periods from the collection time to the return time. Give the count in the car section.
-- Plan the return before the end of the last period. Example: collect at 12:30, return by 12:30 on the last car day.
-- If a return 1 or 2 hours later adds a full day, move items so that the car goes back in time. Use the company's grace period only if you verified it.
-- If one extra day costs less than the time it saves (example: a taxi and a train), say so and recommend the extra day.
-- If a later collection removes a day, collect the car when the plan first needs it, not on arrival.
-- Fewer hire days have priority over the travel-day stops. Offer the extra day as an option with its cost and what it adds.
+Plan the hire times to pay for the fewest 24-hour periods, counted from the collection time. Collect the car when the plan first needs it, and return it before the last period ends (example: collect at 12:30, return by 12:30). Give the count in the car section. Add a period only if it costs less than the time it saves, or offer it as an option with its cost.
 
 Recommend the return point:
 
@@ -204,16 +198,13 @@ Add time to all estimates:
 
 ### Value from the destination
 
-- **Unique items first:** landscapes, food, traditions and events that this place has on these dates come first. Items that the traveller can do at home come last.
 - **Daylight:** use the sunrise and sunset times for each day. Put each item in one of these groups:
   - Needs daylight: views, walks, scenic drives and outdoor sights. Finish before sunset. Drive unfamiliar mountain or winter roads in daylight if possible.
   - Better at dusk or in the dark: nocturnal wildlife, stargazing, lit streets, night views, ghost tours.
   - Any time: museums, indoor attractions, spas and meals.
   Put the daylight items in the daylight hours first. Put the other items in the dark hours. If an item depends on light, say so in the item line (example: "lit hide, best after dark").
-- **Sunset:** put the sunset item last in the outdoor part of the day.
 - **Crowds and light:** go to popular sights at opening time or in the last 2 hours before closing. Go to viewpoints at sunrise or sunset. Go to markets on weekday mornings.
-- **Transit as part of the trip:** if a scenic train, ferry or coast road adds only a short time, use it. Plan walks between stops on the best streets, and name the streets. On a travel day, stop at good places on the route.
-- **Evenings:** add night markets, night views, live music or a food street, within the pacing rules.
+- **Transit as part of the trip:** if a scenic train, ferry or coast road adds only a short time, use it. Plan walks between stops on the best streets, and name the streets.
 - **Meals:** put real meals into long days. Name 1 or 2 places in the correct area and price band. Mark the meals that need a reservation.
 
 ### Money
@@ -242,12 +233,12 @@ The plan has a few fixed items and many options.
 - **Exact times for fixed items only:** flights, trains, car hire, booked or timed tickets, last entry and sunset.
 - **Approximate times for all other items:** write "~10:00". The traveller can move these items.
 - **No time for an unbooked meal:** write `Lunch, Tascantiga · €€`. A booked meal is a fixed item with 🔒 and its time.
-- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`. In a day block, do not write the gap as a line. The later "~time" of the next item shows the gap.
+- **Check-in, bag drops and rest are not items.** Put check-in and bags in the note of the travel item ("bags at the hotel, check-in from 15:00"). Plan rest as a gap: give the next item a `notBefore`.
 - **Buffers:**
   - Arrive 15 minutes before a timed entry. If the journey to it is more than 30 minutes or uses a car, arrive 30 minutes before.
   - For flights, trains and car returns, use the times in "Day structure" and "Transport between places".
   - Between two fixed items, always include a buffer and the transfer time.
-  - Keep approximately 15% of each active day free.
+- **Free time:** keep approximately 15% of each active day free. Do not fill it. Show each gap of 30 minutes or more as free time. The trip page shows it automatically. In a day block, write one line: `Free time ~15:30–17:00`. The ➕ extras are ideas for it.
 - **Alternatives:** give an alternative for each item that weather, a closure or a full booking can stop.
 - **Backup plan:** if the whole day depends on the weather or a condition (snow and open lifts, wind for a boat, a clear sky for a summit), write a backup plan for the day. Give full items with times, travel and bookings, not one line. Say when to use the backup plan ("No snow or the lifts are shut").
 - **Cut line:** for each day, give the items to remove first if the traveller is late. Never remove a booked item or a meal.
@@ -295,6 +286,7 @@ Write one block for each day. Use the local currency, not the currency in this e
 ~11:30 Moorish Castle walls: views over Pena and the coast · ~€12 pp
 Lunch, Tascantiga, Sintra: petiscos · €€
 ~14:30 Quinta da Regaleira: initiation well and tunnels · ~€15 pp · Wet: Sintra National Palace
+Free time ~17:30–19:30
 Dinner, Chiado · €€ · ~21:30 Fado at a small tasca ⚠️ book
 ✂️ Late: skip the Moorish Castle, keep Pena and Regaleira
 ➕ Travesseiro pastry at Piriquita · Cabo da Roca by bus 403 at sunset
@@ -308,12 +300,11 @@ Each day block contains:
 - One line for each item: time, item, one reason, cost, and ⚠️ if the item needs booking. For an item that needs booking, add the operator's booking link. If the travellers pay different amounts, give the cost for each person.
   - Write "~€20" for an estimated price.
   - Use 🔒 and an exact time for a fixed item. If the operator gives the time only at booking, write "🔒 ~18:00 (time on booking)".
+- A free-time line for each gap of 30 minutes or more.
 - An alternative (↪ or "Wet:") only where weather or a closure is a risk.
 - A ✂️ cut line, a ➕ extras line, and the day cost for each person.
 
 Put hard items (walks of more than 2 hours, steep climbs, cold-water swims) in the ➕ extras line, unless the traveller asks for them. If the traveller has no mobility limit, a short climb to a top viewpoint can be a main item. Give its time, the daylight it needs, and the easy alternative.
-
-Do not fill the free time.
 
 ### Book-by checklist
 Put the nearest deadline first. If two items have the same deadline, put first the item that sells out faster. Example:
@@ -351,9 +342,6 @@ Before the traveller sees a plan, check the plan against the rules:
 
 Without the Agent tool, check the plan yourself against [references/plan-checklist.md](references/plan-checklist.md).
 
-### Map links
-Give Google Maps links for a maximum of 6 places that are hard to find. Give the destination only: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=<mode>`. Use `driving` for places that the traveller drives to. Use `walking` or `transit` for other places.
-
 ### Assumptions and open questions
 List the defaults you used. Then give the 1 or 2 decisions that change the plan most.
 
@@ -373,7 +361,7 @@ Read [references/on-trip.md](references/on-trip.md).
 
 Make the trip page when the first full plan is ready and the traveller has confirmed each stay (section 3). Do not wait for the traveller to accept the plan.
 
-The trip page is a phone page for one trip. It has three tabs: Overview, Days and Bookings. On the page, the traveller rearranges the plan, pastes booking links and files, and asks Claude for changes. Every trip uses the same page file, `assets/trip-page.html`. All trip data goes in the page's database.
+Every trip uses the same page file, `assets/trip-page.html`. All trip data goes in the page's database.
 
 Before you make or change a trip page, read [references/trip-page.md](references/trip-page.md). The reference gives the data fields and the steps.
 
@@ -382,37 +370,20 @@ Before you make or change a trip page, read [references/trip-page.md](references
 Make the page only when the plan has all of these:
 
 1. A day for every trip date.
-2. A stay for every night, confirmed by the traveller: an address, or a town or area if that is all the traveller knows. Never guess a stay.
+2. A confirmed stay for every night (section 3).
 3. A time for every fixed booking: flights, trains, tours, tickets and booked tables.
 4. A minimum of one main item with a duration on each day.
 
 If one is missing, do not make the page. Ask the traveller for the missing facts in one message, and list them.
 
-### Make the page in one go
+### Make the page
 
-Do these steps in order. Do not stop to show drafts.
-
-1. **Write `trip.json`** in a scratch folder: `{"meta": {...}, "days": {...}, "items": {...}}`. These are the exact documents that you write to the page.
-   - Every field the reference lists for a day: title, stay with position, daylight, start, `routeText` in the route format, `cutText`, `dayCostText`, and the backup fields for a weather day.
-   - Every item: a short clear title (the Overview shows it), duration, category, order, travel from the previous stop, and a position for each place.
-   - Meals without a booking have no time. Booked items have `fixedTime` and `booking: "Booked"`.
-2. **Get travel times** (reference, "Travel times"). Short walks need no lookup.
-3. **Run the check:** `node scripts/check.mjs trip.json`. Fix every line that the check prints: move or shorten items, start the day earlier, or ask the traveller. Run the check again until it prints OK. Do not publish a plan that fails the check.
-4. **Publish** `assets/trip-page.html` unchanged. Never edit the file, restyle it or add trip text to it. Then declare the capabilities. Then write the documents from `trip.json`.
-5. **Make the day maps** and publish them.
-6. **Read the data back** and count the days and items.
-7. **Give the link** with a 3-line summary: the days, what is still to book, and the changes that the check caused. Tell the traveller that this chat answers "Validate with Claude". For a page made in Claude Code, see "Validate bookings". Tell the traveller that this chat is the trip's chat: "✨ Ask Claude", then "Ask in chat", on any tab sends a request here. "Quick change here" does one small change on the page itself.
-
-The page is done when the check prints OK, the counts match, and each day has a map.
+Follow "Make the page" in the reference, in one go. Do not stop to show drafts. Publish `assets/trip-page.html` unchanged: never edit it, restyle it or add trip text to it.
 
 ### Changes and requests
 
 A request or a "Validate these bookings" comment from the page: follow the reference. A request about the page itself (layout, control, wording, bug): read [references/improve-page.md](references/improve-page.md).
 
-### One page for each trip
-
-Never make a second page for the same trip. Change the data of the page that exists. To find the page, search your artifacts for the title "<Destination> <Mon YYYY> trip". If you find nothing, ask for the link.
-
 ### No artifact tool
 
-If you cannot make artifacts, give the plan as day blocks (section 5) in the chat.
+If you cannot make artifacts, give the plan as day blocks (section 5) in the chat. Add Google Maps links for the places that are hard to find, 6 at most: `https://www.google.com/maps/dir/?api=1&destination=<place>&travelmode=<driving, walking or transit>`.
