@@ -2,11 +2,15 @@
 
 Use this file if the traveller has not chosen the trip. Examples: "the best trip for a birthday", or a choice between two routes. Compare whole trips, not places. Make the day-by-day plan only after the traveller chooses.
 
-**Quick answer.** If the traveller wants a quick answer, state your assumptions, compare 2 or 3 trips, skip section 4 and recommend one. This is also sufficient for a short, low-cost trip.
+**Ask first.** An open request ("a trip in April, anywhere") has too many answers. Your first reply is the questions of section 1, and nothing else. Do not search, get prices or send agents before the traveller answers.
+
+**Quick answer.** If the traveller asks for a quick answer ("just pick one"), do not ask. State your assumptions, compare 2 or 3 trips, skip section 4 and recommend one. This is also sufficient for a short, low-cost trip.
 
 ## 1. Constraints
 
-Get these facts in one message, with short options. Use the facts that the conversation or memory gives.
+Get these facts in one message, with short options. If you have a question tool, use it for the 3 or 4 facts that change the answer most. These are usually who goes, what matters most, the maximum price, and the dates.
+
+A fact from memory or from an earlier trip is a suggestion, not an answer. Show it as the first option, or list it for the traveller to confirm. Who goes, the purpose and the budget are different for each trip: always ask.
 
 - **Purpose:** the reason for the trip, in one sentence, and the priorities in order.
 - **Start:** where each traveller starts.
@@ -19,7 +23,7 @@ Get these facts in one message, with short options. Use the facts that the conve
 - **Passes, memberships and points:** who has one, and what it covers. Ask if the trip must use it.
 - **Rejected:** places and activities that the traveller does not want.
 
-Then show the constraints in this form, and ask the traveller to correct it. Write it before you compare trips.
+After the answers, show the constraints in this form. If an answer leaves a large choice open, ask one more time. Then search.
 
 ```
 Must have:       … (a trip that breaks one of these is out)
