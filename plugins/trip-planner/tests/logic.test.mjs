@@ -529,3 +529,20 @@ test('editPatch: one field of the item sheet, refused when it does not fit, null
   assert.equal(L.editPatch(it, 'fixedTime', '25:00'), undefined);
   assert.deepEqual(plain(L.editPatch(it, 'fixedTime', '')), { fixedTime: null });
 });
+
+test('tripFiles lists each attached file once, with what it is for', () => {
+  const f = { id: 'x1', name: 'stay.pdf', type: 'application/pdf' }, g = { id: 'x2', name: 'tour.png', type: 'image/png' };
+  const days = { '2030-05-27': { base: 'Inn', baseFiles: [f] }, '2030-05-28': { base: 'Inn', baseFiles: [f] } };
+  assert.deepEqual(plain(L.tripFiles(days, [{ id: 'a', title: 'Tour', files: [g] }, { id: 'b', title: 'Walk' }])), [{ ...f, use: 'Inn' }, { ...g, use: 'Tour' }]);
+});
+
+test('itemDetails gives the offline card the facts of the item sheet, and leaves out empty ones', () => {
+  assert.deepEqual(plain(L.itemDetails({ reason: 'Best view', notes: 'Ref 123', mapsQuery: 'Harbour 1', lastStart: '16:00', booking: 'Book now', bookBy: '2030-05-01' })),
+    [['', 'Best view'], ['Notes', 'Ref 123'], ['Place', 'Harbour 1'], ['Last entry', '16:00'], ['Booking', 'Book now by 2030-05-01']]);
+  assert.deepEqual(plain(L.itemDetails({ booking: 'Booked', bookBy: '2030-05-01' })), [['Booking', 'Booked']]);
+  assert.deepEqual(plain(L.itemDetails({ title: 'Walk' })), []);
+});
+
+test('attached files open inside the page, never through a link out of it', () => {
+  assert.ok(!/href: blob\(/.test(html));
+});
