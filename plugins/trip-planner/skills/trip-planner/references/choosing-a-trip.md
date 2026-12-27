@@ -4,7 +4,7 @@ Use this file if the traveller has not chosen the trip. Examples: "the best trip
 
 **Ask first.** An open request ("a trip in April, anywhere") has too many answers. Your first reply is the questions of section 1, and nothing else. Do not search, get prices or send agents before the traveller answers.
 
-**Quick answer.** If the traveller asks for a quick answer ("just pick one"), do not ask. State your assumptions, compare 2 or 3 trips, skip section 4 and recommend one. This is also sufficient for a short, low-cost trip.
+**Quick answer.** If the traveller asks for a quick answer ("just pick one"), do not ask. State your assumptions, compare 2 or 3 trips, skip section 4 and recommend one. For a short, low-cost trip, ask first, and then compare in the same short way.
 
 ## 1. Constraints
 
