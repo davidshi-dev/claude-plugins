@@ -53,7 +53,7 @@ Use the same trip length, people and kind of stay for each trip. Use the same da
 - **Main sight or experience:** what the traveller sees or does on the dates. If it depends on the weather, count the separate chances. Example: one boat trip on one day is one chance.
 - **Effort:** door-to-door travel hours, changes of base, early starts, and the time home.
 - **Daily travel:** the minutes each way from the stay to the main activity, with the wait. Give the total for the trip.
-- **Long bus only:** if a bus ride of more than 30 minutes is the only way to make a journey, count it as a disadvantage. Long bus rides are unreliable and uncomfortable, and can cause motion sickness. It counts more if the traveller makes the journey each day, or must catch a flight or train after it. A short bus ride is not a disadvantage. First look for a train, a car or a taxi, with its cost in the total, or a nearer stay. If no other way exists, write "long bus only" in the table, and add spare time before a fixed item.
+- **Long bus only:** if a bus ride of more than 30 minutes is the only way to make a journey, count it as a small disadvantage. It can decide between two trips that are almost equal, but it does not remove a trip. Long bus rides are unreliable and uncomfortable, and can cause motion sickness. It counts more if the traveller makes the journey each day, or must catch a flight or train after it. A short bus ride is not a disadvantage. First look for a train, a car or a taxi, with its cost in the total, or a nearer stay. If no other way exists, write "long bus only" in the table, and add spare time before a fixed item.
 - **Time for the purpose:** full days, not calendar days.
 
 ## 4. Debate
